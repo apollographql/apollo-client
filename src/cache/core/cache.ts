@@ -941,22 +941,29 @@ export abstract class ApolloCache {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >({
     // spread in type definitions for discoverability in the docs
     fragment,
     variables,
+    fragmentVariables,
     fragmentName,
     id,
     from,
     optimistic,
     returnPartialData,
-  }: Cache.ReadFragmentOptions<TData, TVariables>): Unmasked<TData> | null;
+  }: Cache.ReadFragmentOptions<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >): Unmasked<TData> | null;
 
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.ReadFragmentOptions<TData, TVariables>,
+    options: Cache.ReadFragmentOptions<TData, TVariables, TFragmentVariables>,
     /**
      * @deprecated Pass the `optimistic` argument as part of the first argument
      * instead of passing it as a separate option.
@@ -967,8 +974,9 @@ export abstract class ApolloCache {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.ReadFragmentOptions<TData, TVariables>,
+    options: Cache.ReadFragmentOptions<TData, TVariables, TFragmentVariables>,
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
     const { from, fragment, fragmentName, variables } = options;
@@ -1094,8 +1102,9 @@ export abstract class ApolloCache {
   public updateFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.UpdateFragmentOptions<TData, TVariables>,
+    options: Cache.UpdateFragmentOptions<TData, TVariables, TFragmentVariables>,
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null {
     return this.batch({

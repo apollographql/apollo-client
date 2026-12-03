@@ -3023,8 +3023,14 @@ describe.skip("Type Tests", () => {
 
     useFragment({ fragment, from: null });
     useFragment({ fragment, from: null, fragmentVariables: {} });
-    // @ts-expect-error unknown fragment variable
-    useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
   });
 
   test("is invalid with TFragmentVariables as `never`", () => {
@@ -3033,10 +3039,20 @@ describe.skip("Type Tests", () => {
 
     // @ts-expect-error
     useFragment({ fragment, from: null });
-    // @ts-expect-error
-    useFragment({ fragment, from: null, fragmentVariables: {} });
-    // @ts-expect-error no fragmentVariables argument allowed
-    useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error
+      fragmentVariables: {},
+    });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error no fragmentVariables argument allowed
+      fragmentVariables: {
+        foo: "bar",
+      },
+    });
   });
 
   test("optional fragment variables are optional to useFragment", () => {
@@ -3075,8 +3091,12 @@ describe.skip("Type Tests", () => {
 
     // @ts-expect-error missing fragmentVariables argument
     useFragment({ fragment, from: null });
-    // @ts-expect-error empty fragmentVariables
-    useFragment({ fragment, from: null, fragmentVariables: {} });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
     useFragment({ fragment, from: null, fragmentVariables: { id: "1" } });
     useFragment({
       fragment,
@@ -3105,8 +3125,12 @@ describe.skip("Type Tests", () => {
 
     // @ts-expect-error missing fragmentVariables argument
     useFragment({ fragment, from: null });
-    // @ts-expect-error empty fragmentVariables
-    useFragment({ fragment, from: null, fragmentVariables: {} });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
     useFragment({ fragment, from: null, fragmentVariables: { id: "1" } });
     useFragment({
       fragment,
@@ -3162,9 +3186,17 @@ describe.skip("Type Tests", () => {
       fragmentVariables: { size: 32 },
     });
     // @ts-expect-error missing variables argument
-    useFragment({ fragment, from: null, fragmentVariables: { size: 32 } });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 32 },
+    });
     // @ts-expect-error missing fragmentVariables argument
-    useFragment({ fragment, from: null, variables: { locale: "en" } });
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+    });
     useFragment({
       fragment,
       from: null,

@@ -6,6 +6,7 @@ import type {
   DocumentNode,
   OperationVariables,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import type { ApolloCache } from "@apollo/client/cache";
 import type { MaybeMasked } from "@apollo/client/masking";
@@ -13,6 +14,7 @@ import type { FragmentKey } from "@apollo/client/react/internal";
 import { getSuspenseCache } from "@apollo/client/react/internal";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
+  FragmentVariablesOption,
   ObjectWithFragmentInfo,
   VariablesOption,
 } from "@apollo/client/utilities/internal";
@@ -25,14 +27,21 @@ import { useApolloClient } from "./useApolloClient.js";
 export declare namespace useSuspenseFragment {
   import _self = useSuspenseFragment;
   export namespace Base {
-    export type Options<TData, TVariables extends OperationVariables> = {
+    export type Options<
+      TData,
+      TVariables extends OperationVariables,
+      TFragmentVariables extends OperationVariables,
+    > = {
       /**
        * A GraphQL document created using the `gql` template string tag from
        * `graphql-tag` with one or more fragments which will be used to determine
        * the shape of data to read. If you provide more than one fragment in this
        * document then you must also specify `fragmentName` to select a single.
        */
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
       /**
        * The name of the fragment in your GraphQL document to be used. If you do
@@ -67,15 +76,20 @@ export declare namespace useSuspenseFragment {
   export type Options<
     TData,
     TVariables extends OperationVariables,
-  > = Base.Options<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
+    TFragmentVariables extends OperationVariables,
+  > = Base.Options<TData, TVariables, TFragmentVariables> &
+    VariablesOption<NoInfer<TVariables>> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>>;
 
   export namespace DocumentationTypes {
     export namespace useSuspenseFragment {
       export interface Options<
         TData = unknown,
         TVariables extends OperationVariables = OperationVariables,
-      > extends Base.Options<TData, TVariables>,
-          UtilityDocumentationTypes.VariableOptions<TVariables> {}
+        TFragmentVariables extends OperationVariables = OperationVariables,
+      > extends Base.Options<TData, TVariables, TFragmentVariables>,
+          UtilityDocumentationTypes.VariableOptions<TVariables>,
+          UtilityDocumentationTypes.FragmentVariableOptions<TFragmentVariables> {}
     }
   }
 
@@ -108,8 +122,13 @@ export declare namespace useSuspenseFragment {
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -118,8 +137,13 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -128,8 +152,13 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -138,8 +167,13 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -148,8 +182,13 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -158,8 +197,13 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables> & {
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;
@@ -168,15 +212,17 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables>
+  options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>
 ): useSuspenseFragment.Result<TData>;
 
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables>
+  options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>
 ): useSuspenseFragment.Result<TData | null> {
   "use no memo";
   return wrapHook(
@@ -189,8 +235,9 @@ export function useSuspenseFragment<
 function useSuspenseFragment_<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables>
+  options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>
 ): useSuspenseFragment.Result<TData | null> {
   const client = useApolloClient(options.client);
   const { from, ...rest } = options;

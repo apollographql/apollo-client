@@ -59,7 +59,7 @@ export namespace ApolloCache {
         fragmentName?: string;
         from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
         optimistic?: boolean;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     // Warning: (ae-forgotten-export) The symbol "IsAny" needs to be exported by the entry point index.d.ts
     // Warning: (ae-forgotten-export) The symbol "Prettify" needs to be exported by the entry point index.d.ts
@@ -504,9 +504,9 @@ export namespace ApolloClient {
         };
     };
     // (undocumented)
-    export type ReadFragmentOptions<TData, TVariables extends OperationVariables> = Base.ReadFragmentOptions<TData, TVariables> & VariablesOption<TVariables> & Cache_2.CacheIdentifierOption<TData>;
+    export type ReadFragmentOptions<TData, TVariables extends OperationVariables> = Base.ReadFragmentOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
-    export type ReadQueryOptions<TData, TVariables extends OperationVariables> = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+    export type ReadQueryOptions<TData, TVariables extends OperationVariables> = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     export interface RefetchQueriesOptions<TCache extends Cache_2.Implementation, TResult> {
         include?: RefetchQueriesInclude;
         onQueryUpdated?: OnQueryUpdated<TResult> | null;
@@ -557,9 +557,9 @@ export namespace ApolloClient {
         [variablesUnknownSymbol]?: boolean;
     } & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
-    export type WriteFragmentOptions<TData, TVariables extends OperationVariables> = Base.WriteFragmentOptions<TData, TVariables> & VariablesOption<TVariables> & Cache_2.CacheIdentifierOption<TData>;
+    export type WriteFragmentOptions<TData, TVariables extends OperationVariables> = Base.WriteFragmentOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
-    export type WriteQueryOptions<TData, TVariables extends OperationVariables> = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+    export type WriteQueryOptions<TData, TVariables extends OperationVariables> = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
 }
 
 // @public
@@ -895,7 +895,7 @@ namespace Cache_2 {
     type ReadFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
         returnPartialData?: boolean;
         optimistic?: boolean;
     } & Cache_2.CacheIdentifierOption<TData>;
@@ -919,7 +919,7 @@ namespace Cache_2 {
         optimistic?: boolean;
         query: DocumentNode | TypedDocumentNode<TData, TVariables>;
         returnPartialData?: boolean;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     // (undocumented)
     interface ResetOptions {
@@ -948,7 +948,7 @@ namespace Cache_2 {
     type WriteFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
         data: Unmasked<TData>;
         broadcast?: boolean;
         overwrite?: boolean;
@@ -974,7 +974,7 @@ namespace Cache_2 {
         id?: string;
         overwrite?: boolean;
         query: DocumentNode | TypedDocumentNode<TData, TVariables>;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     // (undocumented)
     namespace WriteQueryOptions {

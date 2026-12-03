@@ -79,6 +79,33 @@
   > [!NOTE]
   > This MUST be called before any GraphQL documents are parsed. We recommend calling this in your application's entry file.
 
+## 4.3.9
+
+### Patch Changes
+
+- [#13539](https://github.com/apollographql/apollo-client/pull/13539) [`1682553`](https://github.com/apollographql/apollo-client/commit/16825538dc58175328cf886b6364e12aa3619904) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix accidental widening of `TVariables` type in some APIs that inferred `TVariables` from the `variables` option. `TVariables` is now inferred only from the `TypedDocumentNode`.
+
+  Affected APIs include:
+
+  - `client.readFragment`
+  - `client.writeFragment`
+  - `client.watchFragment`
+  - `client.readQuery`
+  - `client.writeQuery`
+  - `cache.readFragment`
+  - `cache.writeFragment`
+  - `cache.updateFragment`
+  - `cache.watchFragment`
+  - `cache.readQuery`
+  - `cache.writeQuery`
+  - `cache.updateQuery`
+
+## 4.3.8
+
+### Patch Changes
+
+- [#13470](https://github.com/apollographql/apollo-client/pull/13470) [`6bc13c8`](https://github.com/apollographql/apollo-client/commit/6bc13c88e4bf798083094c4ad0d492af83693ea1) Thanks [@phryneas](https://github.com/phryneas)! - Add a new option, `batchHybridRequests` to `BatchHttpLink`. This allows it to combine persisted and non-persisted queries in one shared batch.
+
 ## 4.3.7
 
 ### Patch Changes

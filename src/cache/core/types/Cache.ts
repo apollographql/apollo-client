@@ -332,7 +332,7 @@ export declare namespace Cache {
     /**
      * Any variables that your GraphQL fragments depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
     /**
      * The data to write to the store.
      */

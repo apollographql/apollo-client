@@ -6,6 +6,7 @@ export type { FragmentInfo } from "./types/FragmentInfo.js";
 export type { ObjectWithFragmentInfo } from "./types/ObjectWithFragmentInfo.js";
 export type { FragmentMap } from "./types/FragmentMap.js";
 export type { FragmentMapFunction } from "./types/FragmentMapFunction.js";
+export type { FragmentVariablesOption } from "./types/FragmentVariablesOption.js";
 export type { FulfilledPromise } from "./types/FulfilledPromise.js";
 export type { IsAny } from "./types/IsAny.js";
 export type { IsLooselyEqual } from "./types/IsLooselyEqual.js";

@@ -241,7 +241,7 @@ export declare namespace Cache {
     /**
      * Any variables that your GraphQL fragments depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
 
     /**
      * Whether to return incomplete data rather than null.

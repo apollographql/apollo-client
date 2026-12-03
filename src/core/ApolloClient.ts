@@ -898,7 +898,8 @@ export declare namespace ApolloClient {
   export type WriteQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+  > = Base.WriteQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
 
   export namespace DocumentationTypes {
     export interface WriteQueryOptions<

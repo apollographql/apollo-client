@@ -145,7 +145,7 @@ export declare namespace ApolloCache {
      *
      * @docGroup 2. Cache options
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
     /**
      * The name of the fragment defined in the fragment document.
      *

@@ -600,3 +600,12 @@ export interface SubscriptionResultDocumentation {
    */
   error: unknown;
 }
+
+export interface FragmentOptionsDocumentation {
+  /**
+   * An object containing all of the GraphQL variables a fragment requires.
+   *
+   * Each key in the object corresponds to a variable name, and that key's value corresponds to the variable value.
+   */
+  fragmentVariables: unknown;
+}

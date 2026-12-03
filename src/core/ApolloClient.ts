@@ -760,7 +760,8 @@ export declare namespace ApolloClient {
   export type ReadQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+  > = Base.ReadQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
 
   export namespace DocumentationTypes {
     export interface ReadQueryOptions<

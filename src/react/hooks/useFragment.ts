@@ -7,11 +7,13 @@ import type {
   GetDataState,
   OperationVariables,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import type { ApolloCache, MissingTree } from "@apollo/client/cache";
 import type { MaybeMasked } from "@apollo/client/masking";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
+  FragmentVariablesOption,
   ObjectWithFragmentInfo,
   VariablesOption,
 } from "@apollo/client/utilities/internal";
@@ -23,14 +25,21 @@ import { useSyncExternalStore } from "./useSyncExternalStore.js";
 
 export declare namespace useFragment {
   export namespace Base {
-    export interface Options<TData, TVariables extends OperationVariables> {
+    export interface Options<
+      TData,
+      TVariables extends OperationVariables,
+      TFragmentVariables extends OperationVariables,
+    > {
       /**
        * A GraphQL document created using the `gql` template string tag from
        * `graphql-tag` with one or more fragments which will be used to determine
        * the shape of data to read. If you provide more than one fragment in this
        * document then you must also specify `fragmentName` to select a single.
        */
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
       /**
        * The name of the fragment in your GraphQL document to be used. If you do
@@ -73,15 +82,20 @@ export declare namespace useFragment {
   export type Options<
     TData,
     TVariables extends OperationVariables,
-  > = Base.Options<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
+    TFragmentVariables extends OperationVariables,
+  > = Base.Options<TData, TVariables, TFragmentVariables> &
+    VariablesOption<NoInfer<TVariables>> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>>;
 
   namespace DocumentationTypes {
     namespace useFragment {
       export interface Options<
         TData = unknown,
         TVariables extends OperationVariables = OperationVariables,
-      > extends Base.Options<TData, TVariables>,
-          UtilityDocumentationTypes.VariableOptions<TVariables> {}
+        TFragmentVariables extends OperationVariables = OperationVariables,
+      > extends Base.Options<TData, TVariables, TFragmentVariables>,
+          UtilityDocumentationTypes.VariableOptions<TVariables>,
+          UtilityDocumentationTypes.FragmentVariableOptions<TFragmentVariables> {}
     }
   }
 
@@ -150,8 +164,9 @@ export declare namespace useFragment {
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -160,8 +175,9 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -170,8 +186,9 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -180,13 +197,17 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
->(options: useFragment.Options<TData, TVariables>): useFragment.Result<TData>;
+  TFragmentVariables extends OperationVariables = OperationVariables,
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables>
+): useFragment.Result<TData>;
 
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
+  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables>
+  options: useFragment.Options<TData, TVariables, TFragmentVariables>
 ): useFragment.Result<TData> | useFragment.Result<Array<TData | null>> {
   "use no memo";
   return wrapHook(
@@ -196,8 +217,12 @@ export function useFragment<
   )(options);
 }
 
-function useFragment_<TData, TVariables extends OperationVariables>(
-  options: useFragment.Options<TData, TVariables>
+function useFragment_<
+  TData,
+  TVariables extends OperationVariables,
+  TFragmentVariables extends OperationVariables,
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables>
 ): useFragment.Result<TData> | useFragment.Result<Array<TData | null>> {
   const client = useApolloClient(options.client);
   const { from, ...rest } = options;

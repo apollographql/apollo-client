@@ -953,7 +953,7 @@ export declare namespace ApolloClient {
     TData,
     TVariables extends OperationVariables,
   > = Base.WriteFragmentOptions<TData, TVariables> &
-    VariablesOption<TVariables> &
+    VariablesOption<NoInfer<TVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {

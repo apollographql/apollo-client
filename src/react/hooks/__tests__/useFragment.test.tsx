@@ -1852,7 +1852,9 @@ describe("useFragment", () => {
     const { takeSnapshot, rerender } = await renderHookToSnapshotStream(
       ({ from }) => useFragment({ fragment, from }),
       {
-        initialProps: { from: null as useFragment.Options<any, never>["from"] },
+        initialProps: {
+          from: null as useFragment.Options<any, never, never>["from"],
+        },
         wrapper: ({ children }) => (
           <ApolloProvider client={client}>{children}</ApolloProvider>
         ),
@@ -2915,9 +2917,9 @@ describe.skip("Type Tests", () => {
   });
 
   test("UseFragmentOptions interface shape", <TData, TVariables extends
-    OperationVariables>() => {
+    OperationVariables, TFragmentVariables extends OperationVariables>() => {
     expectTypeOf<
-      useFragment.Base.Options<TData, TVariables>
+      useFragment.Base.Options<TData, TVariables, TFragmentVariables>
     >().branded.toEqualTypeOf<{
       from:
         | string
@@ -2926,7 +2928,10 @@ describe.skip("Type Tests", () => {
         | FragmentType<TData>
         | null
         | Array<string | StoreObject | Reference | FragmentType<TData> | null>;
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
       fragmentName?: string;
       optimistic?: boolean;
       client?: ApolloClient;

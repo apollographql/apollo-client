@@ -1,5 +1,26 @@
 # @apollo/client
 
+## 4.3.9
+
+### Patch Changes
+
+- [#13539](https://github.com/apollographql/apollo-client/pull/13539) [`1682553`](https://github.com/apollographql/apollo-client/commit/16825538dc58175328cf886b6364e12aa3619904) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix accidental widening of `TVariables` type in some APIs that inferred `TVariables` from the `variables` option. `TVariables` is now inferred only from the `TypedDocumentNode`.
+
+  Affected APIs include:
+
+  - `client.readFragment`
+  - `client.writeFragment`
+  - `client.watchFragment`
+  - `client.readQuery`
+  - `client.writeQuery`
+  - `cache.readFragment`
+  - `cache.writeFragment`
+  - `cache.updateFragment`
+  - `cache.watchFragment`
+  - `cache.readQuery`
+  - `cache.writeQuery`
+  - `cache.updateQuery`
+
 ## 4.3.8
 
 ### Patch Changes

@@ -1,4 +1,8 @@
-import type { OperationVariables, TypedDocumentNode } from "@apollo/client";
+import type {
+  OperationVariables,
+  TypedDocumentNode,
+  TypedFragmentDocumentNode,
+} from "@apollo/client";
 import { ApolloClient, ApolloLink, gql, InMemoryCache } from "@apollo/client";
 
 describe.skip("type tests", () => {
@@ -198,6 +202,319 @@ describe.skip("type tests", () => {
         language: "en",
         // @ts-expect-error unknown variable
         foo: "bar",
+      },
+    });
+  });
+
+  test("NoInfer prevents adding arbitrary additional fragment variables", () => {
+    const fragment = {} as TypedFragmentDocumentNode<
+      { foo: string },
+      { bar: number }
+    >;
+    client.readFragment({
+      fragment,
+      id: "ROOT_QUERY",
+      fragmentVariables: {
+        bar: 4,
+        // @ts-expect-error
+        nonExistingVariable: "string",
+      },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+    const fragment = gql``;
+
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { foo: "bar" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { bar: "baz" },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+    const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
+      gql``;
+
+    client.readFragment({ fragment, id: "User:1", variables: { id: "1" } });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: {},
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }> = gql``;
+
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { foo: "bar" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { bar: "baz" },
+    });
+  });
+
+  test("variables are optional and do not allow unknown variables with unspecified TOperationVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      { size: number }
+    > = gql``;
+
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { size: 1 },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: {},
+      fragmentVariables: { size: 1 },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: {
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      fragmentVariables: { size: 1 },
+    });
+  });
+
+  test("fragmentVariables are optional when TFragmentVariables are empty", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      Record<string, never>
+    > = gql``;
+
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("is invalid with TFragmentVariables as `never`", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
+      gql``;
+
+    // @ts-expect-error
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      // @ts-expect-error
+      fragmentVariables: {},
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      // @ts-expect-error no fragmentVariables argument allowed
+      fragmentVariables: {
+        foo: "bar",
+      },
+    });
+  });
+
+  test("optional fragment variables are optional to client.readFragment", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { posts: string[] },
+      { limit?: number }
+    > = gql``;
+
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { limit: 10 },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        limit: 10,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("enforces required fragment variables when TFragmentVariables includes required variables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { id: "1" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("requires fragmentVariables with mixed TFragmentVariables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string; language?: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    client.readFragment({ fragment, id: "User:1" });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { id: "1" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      // @ts-expect-error missing required fragment variable
+      fragmentVariables: { language: "en" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { id: "1", language: "en" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: {
+        id: "1",
+        language: "en",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("types variables and fragmentVariables separately", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing variables argument
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables argument
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: { locale: "en" },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: {
+        locale: "en",
+        // @ts-expect-error fragment variable passed to variables
+        size: 32,
+      },
+      fragmentVariables: { size: 32 },
+    });
+    client.readFragment({
+      fragment,
+      id: "User:1",
+      variables: { locale: "en" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error operation variable passed to fragmentVariables
+        locale: "en",
       },
     });
   });

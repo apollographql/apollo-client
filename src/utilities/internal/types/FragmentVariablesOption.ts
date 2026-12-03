@@ -1,13 +1,15 @@
 import type { OperationVariables } from "@apollo/client";
 
 /** @internal */
-export type FragmentVariablesOption<TVariables extends OperationVariables> =
-  {} extends TVariables ?
+export type FragmentVariablesOption<
+  TFragmentVariables extends OperationVariables,
+> =
+  {} extends TFragmentVariables ?
     {
       /** {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member} */
-      fragmentVariables?: TVariables;
+      fragmentVariables?: TFragmentVariables;
     }
   : {
       /** {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member} */
-      fragmentVariables: TVariables;
+      fragmentVariables: TFragmentVariables;
     };

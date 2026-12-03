@@ -196,7 +196,7 @@ export declare namespace Cache {
     /**
      * Any variables that the GraphQL query may depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
 
     /**
      * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the

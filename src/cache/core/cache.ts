@@ -1027,6 +1027,7 @@ export abstract class ApolloCache {
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >({
     // spread in type definitions for discoverability in the docs
     data,
@@ -1037,13 +1038,16 @@ export abstract class ApolloCache {
     id,
     from,
     broadcast,
-  }: Cache.WriteFragmentOptions<TData, TVariables>): Reference | undefined;
+  }: Cache.WriteFragmentOptions<TData, TVariables, TFragmentVariables>):
+    | Reference
+    | undefined;
 
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.WriteFragmentOptions<TData, TVariables>
+    options: Cache.WriteFragmentOptions<TData, TVariables, TFragmentVariables>
   ): Reference | undefined {
     const { data, fragment, fragmentName, from } = options;
     const id = from !== undefined ? this.toCacheId(from) : options.id;

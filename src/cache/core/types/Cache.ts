@@ -322,6 +322,7 @@ export declare namespace Cache {
   export type WriteFragmentOptions<
     TData,
     TVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables,
   > = {
     /**
      * A GraphQL document created using the `gql` template string
@@ -330,7 +331,10 @@ export declare namespace Cache {
      * document then you must also specify `fragmentName` to specify specify which
      * fragment is the root fragment.
      */
-    fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+    fragment:
+      | DocumentNode
+      | TypedDocumentNode<TData, TVariables>
+      | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
     /**
      * The name of the fragment in your GraphQL document to be used. If you do
@@ -338,6 +342,11 @@ export declare namespace Cache {
      * `fragment` document then that fragment will be used.
      */
     fragmentName?: string;
+
+    /**
+     * Any fragment variables that your GraphQL fragments depend on.
+     */
+    fragmentVariables?: NoInfer<TFragmentVariables>;
 
     /**
      * Any variables that your GraphQL fragments depend on.
@@ -375,7 +384,7 @@ export declare namespace Cache {
     TFragmentVariables extends OperationVariables,
   > = Omit<
     ReadFragmentOptions<TData, TVariables, TFragmentVariables> &
-      WriteFragmentOptions<TData, TVariables>,
+      WriteFragmentOptions<TData, TVariables, TFragmentVariables>,
     "data" | "id" | "from"
   > &
     Cache.CacheIdentifierOption<TData>;

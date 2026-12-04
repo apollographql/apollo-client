@@ -573,12 +573,22 @@ export class InMemoryCache extends ApolloCache {
   public diff<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  >(options: Cache.DiffOptions<TData, TVariables>): Cache.DiffResult<TData> {
-    const { variables } = options;
+  >(
+    options: Cache.DiffOptions<TData, TVariables> & {
+      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+    }
+  ): Cache.DiffResult<TData> {
+    const { variables, [rootFragmentVariablesSymbol]: rootFragmentVariables } =
+      options;
 
     return this.storeReader.diffQueryAgainstStore({
       ...options,
       variables: this.serializeVariables(options.query, variables),
+      [rootFragmentVariablesSymbol]:
+        this.serializeVariables<OperationVariables>(
+          options.query,
+          rootFragmentVariables
+        ),
       store: options.optimistic ? this.optimisticData : this.data,
       rootId: options.id || "ROOT_QUERY",
       config: this.config,

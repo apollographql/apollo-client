@@ -1042,13 +1042,10 @@ export abstract class ApolloCache {
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  >({
-    data,
-    fragment,
-    fragmentName,
-    from,
-    ...options
-  }: Cache.WriteFragmentOptions<TData, TVariables>): Reference | undefined {
+  >(
+    options: Cache.WriteFragmentOptions<TData, TVariables>
+  ): Reference | undefined {
+    const { data, fragment, fragmentName, from } = options;
     const id = from !== undefined ? this.toCacheId(from) : options.id;
 
     return this.write(
@@ -1056,7 +1053,7 @@ export abstract class ApolloCache {
         query: this.getFragmentDoc(fragment, fragmentName),
         dataId: id,
         result: data,
-        ...this.getFragmentVariablesOptions({ ...options, fragment }),
+        ...this.getFragmentVariablesOptions(options),
       })
     );
   }

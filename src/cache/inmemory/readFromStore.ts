@@ -41,6 +41,7 @@ import {
   isArray,
   isDeferredFragment,
   isField,
+  isFragmentRoot,
   isNonEmptyObject,
   isNonNullObject,
   isStreamField,
@@ -1297,21 +1298,6 @@ function mergeDataState(
   }
 
   return DATA_STATE_MERGES[current][next] || current;
-}
-
-function isFragmentRoot(fragmentSpread: FragmentSpreadNode) {
-  return (
-    fragmentSpread.directives?.some(
-      (directive) =>
-        directive.name.value === "_apollo" &&
-        directive.arguments?.some(
-          (arg) =>
-            arg.name.value === "fragmentRoot" &&
-            arg.value.kind === Kind.BOOLEAN &&
-            arg.value.value
-        )
-    ) ?? false
-  );
 }
 
 function isMaskedSpread(fragmentSpread: FragmentSpreadNode) {

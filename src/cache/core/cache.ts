@@ -1053,7 +1053,7 @@ export abstract class ApolloCache {
         query: this.getFragmentDoc(fragment, fragmentName),
         dataId: id,
         result: data,
-        ...this.getFragmentVariablesOptions(options),
+        ...this.getFragmentVariablesOptions({ ...options, from: data }),
       })
     );
   }
@@ -1107,10 +1107,10 @@ export abstract class ApolloCache {
     fragmentName?: string | undefined;
     variables?: TVariables | undefined;
     fragmentVariables?: TFragmentVariables | undefined;
-    from?: ApolloCache.FromOptionValue<any>;
+    from?: unknown;
   }) {
     const { fragment, fragmentVariables, variables, from } = options;
-    const fragmentInfo = (from as ObjectWithFragmentInfo | null)?.[
+    const fragmentInfo = (from as ObjectWithFragmentInfo | null | undefined)?.[
       fragmentInfoSymbol
     ];
     const fragmentName =

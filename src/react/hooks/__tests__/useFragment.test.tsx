@@ -3218,4 +3218,362 @@ describe.skip("Type Tests", () => {
       },
     });
   });
+
+  type UserFragment = {
+    __typename: "User";
+    id: string;
+    avatar: string;
+  } & { " $fragmentName"?: "UserFragment" };
+
+  test("variables and fragmentVariables are optional when from is a FragmentType", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = {} as FragmentType<UserFragment>;
+
+    useFragment({
+      fragment,
+      from,
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+    });
+  });
+
+  test("variables and fragmentVariables are optional when from is an array of FragmentType", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = [] as Array<FragmentType<UserFragment>>;
+
+    useFragment({
+      fragment,
+      from,
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+    });
+  });
+
+  test("variables and fragmentVariables are optional when from is a FragmentType or null", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = {} as FragmentType<UserFragment> | null;
+
+    useFragment({
+      fragment,
+      from,
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+    });
+  });
+
+  test("variables and fragmentVariables are optional when from is an object", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is a string", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    useFragment({
+      fragment,
+      from: "User:1",
+    });
+    // @ts-expect-error missing variables
+    useFragment({
+      fragment,
+      from: "User:1",
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables
+    useFragment({
+      fragment,
+      from: "User:1",
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from: "User:1",
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is a Reference", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = {} as Reference;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    useFragment({
+      fragment,
+      from,
+    });
+    // @ts-expect-error missing variables
+    useFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is null", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    useFragment({
+      fragment,
+      from: null,
+    });
+    // @ts-expect-error missing variables
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is an array of strings", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    useFragment({
+      fragment,
+      from: ["User:1"],
+    });
+    // @ts-expect-error missing variables
+    useFragment({
+      fragment,
+      from: ["User:1"],
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables
+    useFragment({
+      fragment,
+      from: ["User:1"],
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from: ["User:1"],
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+  });
 });

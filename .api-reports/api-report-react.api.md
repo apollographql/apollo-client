@@ -17,6 +17,7 @@ import type { ErrorLike } from '@apollo/client';
 import type { ErrorPolicy } from '@apollo/client';
 import type { FetchMoreFunction } from '@apollo/client/react/internal';
 import type { FetchPolicy } from '@apollo/client';
+import type { FragmentVariablesOption } from '@apollo/client/utilities/internal';
 import type { GetDataState } from '@apollo/client';
 import type { HookWrappers } from '@apollo/client/react/internal';
 import type { IgnoreModifier } from '@apollo/client/cache';
@@ -50,6 +51,7 @@ import type { SignatureStyle } from '@apollo/client/utilities/internal';
 import type { SubscribeToMoreFunction } from '@apollo/client';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import type { TypedDocumentNode as TypedDocumentNode_2 } from '@apollo/client';
+import type { TypedFragmentDocumentNode } from '@apollo/client';
 import type { Unmasked } from '@apollo/client';
 import type { UpdateQueryMapFn } from '@apollo/client';
 import type { VariablesOption } from '@apollo/client/utilities/internal';
@@ -616,31 +618,31 @@ export const useBackgroundQuery: useBackgroundQuery.Signature;
 export type UseBackgroundQueryResult<TData = unknown, TVariables extends OperationVariables = OperationVariables> = useBackgroundQuery.Result<TData, TVariables>;
 
 // @public
-export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useFragment.FromOptionValue<TData>>;
 }): useFragment.Result<Array<TData>>;
 
 // @public
-export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<null>;
 }): useFragment.Result<Array<null>>;
 
 // @public
-export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
 }): useFragment.Result<Array<TData | null>>;
 
 // @public
-export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables>): useFragment.Result<TData>;
+export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables, TFragmentVariables>): useFragment.Result<TData>;
 
 // @public (undocumented)
 export namespace useFragment {
     // (undocumented)
     export namespace Base {
         // (undocumented)
-        export interface Options<TData, TVariables extends OperationVariables> {
+        export interface Options<TData, TVariables extends OperationVariables, TFragmentVariables extends OperationVariables> {
             client?: ApolloClient;
-            fragment: DocumentNode_2 | TypedDocumentNode_2<TData, TVariables>;
+            fragment: DocumentNode_2 | TypedDocumentNode_2<TData, TVariables> | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
             fragmentName?: string;
             from: useFragment.FromOptionValue<TData> | Array<useFragment.FromOptionValue<TData> | null> | null;
             optimistic?: boolean;
@@ -651,7 +653,7 @@ export namespace useFragment {
         // (undocumented)
         export namespace useFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables, TFragmentVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions<TFragmentVariables> {
             }
         }
     }
@@ -675,7 +677,7 @@ export namespace useFragment {
     }
     export type FromOptionValue<TData> = ApolloCache.FromOptionValue<TData>;
     // (undocumented)
-    export type Options<TData, TVariables extends OperationVariables> = Base.Options<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
+    export type Options<TData, TVariables extends OperationVariables, TFragmentVariables extends OperationVariables> = Base.Options<TData, TVariables, TFragmentVariables> & VariablesOption<NoInfer<TVariables>> & FragmentVariablesOption<NoInfer<TFragmentVariables>>;
     // (undocumented)
     export type Result<TData> = ({
         complete: true;
@@ -689,7 +691,7 @@ export namespace useFragment {
 }
 
 // @public @deprecated (undocumented)
-export type UseFragmentOptions<TData, TVariables extends OperationVariables> = useFragment.Options<TData, TVariables>;
+export type UseFragmentOptions<TData, TVariables extends OperationVariables> = useFragment.Options<TData, TVariables, Record<string, never>>;
 
 // @public @deprecated (undocumented)
 export type UseFragmentResult<TData> = useFragment.Result<TData>;
@@ -1426,37 +1428,37 @@ export namespace useSubscription {
 }
 
 // @public
-export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
 }): useSuspenseFragment.Result<Array<TData>>;
 
 // @public
-export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<null>;
 }): useSuspenseFragment.Result<Array<null>>;
 
 // @public
-export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
 }): useSuspenseFragment.Result<Array<TData | null>>;
 
 // @public
-export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: useSuspenseFragment.FromOptionValue<TData>;
 }): useSuspenseFragment.Result<TData>;
 
 // @public
-export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: null;
 }): useSuspenseFragment.Result<null>;
 
 // @public
-export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables> & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
 }): useSuspenseFragment.Result<TData | null>;
 
 // @public
-export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables>): useSuspenseFragment.Result<TData>;
+export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>): useSuspenseFragment.Result<TData>;
 
 // @public (undocumented)
 export namespace useSuspenseFragment {
@@ -1464,8 +1466,8 @@ export namespace useSuspenseFragment {
     // (undocumented)
     export namespace Base {
         // (undocumented)
-        export type Options<TData, TVariables extends OperationVariables> = {
-            fragment: DocumentNode_2 | TypedDocumentNode_2<TData, TVariables>;
+        export type Options<TData, TVariables extends OperationVariables, TFragmentVariables extends OperationVariables> = {
+            fragment: DocumentNode_2 | TypedDocumentNode_2<TData, TVariables> | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
             fragmentName?: string;
             from: useSuspenseFragment.FromOptionValue<TData> | Array<useSuspenseFragment.FromOptionValue<TData> | null> | null;
             optimistic?: boolean;
@@ -1477,7 +1479,7 @@ export namespace useSuspenseFragment {
         // (undocumented)
         export namespace useSuspenseFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables, TFragmentVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions<TFragmentVariables> {
             }
         }
     }
@@ -1496,7 +1498,7 @@ export namespace useSuspenseFragment {
     }
     export type FromOptionValue<TData> = ApolloCache.FromOptionValue<TData>;
     // (undocumented)
-    export type Options<TData, TVariables extends OperationVariables> = Base.Options<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
+    export type Options<TData, TVariables extends OperationVariables, TFragmentVariables extends OperationVariables> = Base.Options<TData, TVariables, TFragmentVariables> & VariablesOption<NoInfer<TVariables>> & FragmentVariablesOption<NoInfer<TFragmentVariables>>;
     // (undocumented)
     export interface Result<TData> {
         // (undocumented)
@@ -1505,7 +1507,7 @@ export namespace useSuspenseFragment {
 }
 
 // @public @deprecated (undocumented)
-export type UseSuspenseFragmentOptions<TData, TVariables extends OperationVariables> = useSuspenseFragment.Options<TData, TVariables>;
+export type UseSuspenseFragmentOptions<TData, TVariables extends OperationVariables> = useSuspenseFragment.Options<TData, TVariables, Record<string, never>>;
 
 // @public @deprecated (undocumented)
 export type UseSuspenseFragmentResult<TData> = useSuspenseFragment.Result<TData>;

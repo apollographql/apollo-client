@@ -5,17 +5,22 @@ import {
   gql,
 } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { ObservableStream } from "@apollo/client/testing/internal";
+import {
+  ObservableStream,
+  spyOnConsole,
+} from "@apollo/client/testing/internal";
 
 enableExperimentalFragmentVariables();
 
-test("ignores fragmentVariables in a root fragment that declares variables", async () => {
+test("warns and ignores fragmentVariables in a root fragment that declares variables", async () => {
   const fragment = gql`
     fragment UserCard($size: Int) on User {
       id
       avatar(size: $size)
     }
   `;
+
+  using _ = spyOnConsole("warn");
 
   const client = new ApolloClient({
     link: ApolloLink.empty(),
@@ -68,4 +73,11 @@ test("ignores fragmentVariables in a root fragment that declares variables", asy
   });
 
   await expect(stream).not.toEmitAnything();
+
+  expect(console.warn).toHaveBeenCalledTimes(1);
+  expect(console.warn).toHaveBeenNthCalledWith(
+    1,
+    "`fragmentVariables` is ignored for the '%s' fragment because fragment arguments require GraphQL 17. Use `variables` instead.",
+    "UserCard"
+  );
 });

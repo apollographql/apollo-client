@@ -1124,11 +1124,14 @@ export abstract class ApolloCache {
   >(options: {
     fragment: DocumentNode;
     fragmentName?: string | undefined;
-    fragmentInfo?: FragmentInfo | undefined;
     variables?: TVariables | undefined;
     fragmentVariables?: TFragmentVariables | undefined;
+    from?: ApolloCache.FromOptionValue<any>;
   }) {
-    const { fragment, fragmentInfo, fragmentVariables, variables } = options;
+    const { fragment, fragmentVariables, variables, from } = options;
+    const fragmentInfo = (from as ObjectWithFragmentInfo | null)?.[
+      fragmentInfoSymbol
+    ];
     const fragmentName =
       options.fragmentName ?? getFragmentDefinition(fragment).name.value;
     const fragmentDefs = getFragmentDefinitions(fragment);

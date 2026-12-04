@@ -730,7 +730,10 @@ export abstract class ApolloCache {
     });
 
     if (!Array.isArray(from)) {
-      const observable = this.watchSingleFragment(ids[0], query, options);
+      const observable = this.watchSingleFragment(ids[0], query, {
+        ...options,
+        ...this.getFragmentVariablesOptions(options),
+      });
       // Unfortunately we forgot to allow for `null` on watchFragment in 4.0
       // when `from` is a single record. As such, we need to fallback to {}
       // when diff.result is null to maintain backwards compatibility. We

@@ -1226,6 +1226,14 @@ test("binds fragment arguments for each item from query results passed to from a
 
   client.writeFragment({
     fragment,
+    fragmentVariables: { size: 48 },
+    data: { __typename: "User", id: "1", avatar: "medium.png" },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeFragment({
+    fragment,
     fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
@@ -4588,6 +4596,51 @@ test("binds operation variables of a nested fragment shadowed by a parent fragme
     complete: true,
   });
 
+  client.writeFragment({
+    fragment: fooFragment,
+    fragmentName: "Foo",
+    variables: { x: 5 },
+    fragmentVariables: { x: 3 },
+    data: { __typename: "User", id: "1", fooValue: 3, value: 5 },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeFragment({
+    fragment: fooFragment,
+    fragmentName: "Foo",
+    variables: { x: 99 },
+    fragmentVariables: { x: 2 },
+    data: { __typename: "User", id: "2", fooValue: 20, value: 100 },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      {
+        __typename: "User",
+        id: "1",
+        fooValue: 1,
+        value: 99,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 99 },
+          fragments: {},
+        },
+      },
+      {
+        __typename: "User",
+        id: "2",
+        fooValue: 20,
+        value: 100,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 99 },
+          fragments: {},
+        },
+      },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
   await expect(stream).not.toEmitAnything();
 });
 
@@ -4677,6 +4730,14 @@ test("binds the operation variables of each item from query results with differe
     dataState: "complete",
     complete: true,
   });
+
+  client.writeFragment({
+    fragment,
+    variables: { size: 48 },
+    data: { __typename: "User", id: "1", avatar: "medium.png" },
+  });
+
+  await expect(stream).not.toEmitAnything();
 
   client.writeFragment({
     fragment,

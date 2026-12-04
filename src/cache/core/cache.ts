@@ -1119,14 +1119,23 @@ export abstract class ApolloCache {
     return this.batch({
       update(cache) {
         const value = cache.readFragment(
-          options as Cache.ReadFragmentOptions<TData, TVariables>
+          options as Cache.ReadFragmentOptions<
+            TData,
+            TVariables,
+            TFragmentVariables
+          >
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
+        const fragmentVariablesOptions =
+          cache.getFragmentVariablesOptions(options);
         cache.writeFragment({
           ...options,
           data,
-        } as Cache.WriteFragmentOptions<TData, TVariables>);
+          variables: fragmentVariablesOptions.variables as TVariables,
+          fragmentVariables:
+            fragmentVariablesOptions[rootFragmentVariablesSymbol],
+        } as Cache.WriteFragmentOptions<TData, TVariables, TFragmentVariables>);
         return data;
       },
     });

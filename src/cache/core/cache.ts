@@ -47,8 +47,8 @@ import {
   fragmentInfoSymbol,
   getApolloCacheMemoryInternals,
   getFragmentDefinition,
+  getFragmentDefinitions,
   getFragmentQueryDocument,
-  isNonEmptyObject,
   mapObservableFragmentMemoized,
   rootFragmentVariablesSymbol,
   supportsFragmentVariablesSymbol,
@@ -979,7 +979,7 @@ export abstract class ApolloCache {
     options: Cache.ReadFragmentOptions<TData, TVariables, TFragmentVariables>,
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
-    const { from, fragment, fragmentName, variables } = options;
+    const { from, fragment, fragmentName } = options;
     const id = from !== undefined ? this.toCacheId(from) : options.id;
 
     return this.read({
@@ -987,11 +987,7 @@ export abstract class ApolloCache {
       query: this.getFragmentDoc(fragment, fragmentName),
       rootId: id,
       optimistic,
-      ...this.getFragmentVariablesOptions(
-        fragmentName ?? getFragmentDefinition(fragment).name.value,
-        (from as ObjectWithFragmentInfo | null)?.[fragmentInfoSymbol],
-        variables
-      ),
+      ...this.getFragmentVariablesOptions(options),
     });
   }
 
@@ -1124,22 +1120,36 @@ export abstract class ApolloCache {
 
   private getFragmentVariablesOptions<
     TVariables extends OperationVariables = OperationVariables,
-  >(
-    fragmentName: string,
-    fragmentInfo: FragmentInfo | undefined,
-    variables: TVariables | undefined
-  ) {
-    if (
-      this[supportsFragmentVariablesSymbol] &&
-      fragmentInfo &&
-      !isNonEmptyObject(variables)
-    ) {
-      return {
-        variables: fragmentInfo.operationVariables as TVariables,
-        [rootFragmentVariablesSymbol]:
-          fragmentInfo.fragments[fragmentName]?.variables,
-      };
+    TFragmentVariables extends OperationVariables = OperationVariables,
+  >(options: {
+    fragment: DocumentNode;
+    fragmentName?: string | undefined;
+    fragmentInfo?: FragmentInfo | undefined;
+    variables?: TVariables | undefined;
+    fragmentVariables?: TFragmentVariables | undefined;
+  }) {
+    const { fragment, fragmentInfo, fragmentVariables, variables } = options;
+    const fragmentName =
+      options.fragmentName ?? getFragmentDefinition(fragment).name.value;
+    const fragmentDefs = getFragmentDefinitions(fragment);
+    const fragmentDef =
+      fragmentDefs.length === 1 ?
+        fragmentDefs[0]
+      : fragmentDefs.find((def) => def.name.value === fragmentName);
+
+    const fragmentOptions: {
+      variables: OperationVariables | undefined;
+      [rootFragmentVariablesSymbol]?: OperationVariables;
+    } = { variables: variables ?? fragmentInfo?.operationVariables };
+
+    if (fragmentDef?.variableDefinitions) {
+      fragmentOptions[rootFragmentVariablesSymbol] =
+        fragmentVariables ??
+        fragmentInfo?.fragments[fragmentName]?.variables ??
+        {};
     }
+
+    return fragmentOptions;
   }
 
   /**

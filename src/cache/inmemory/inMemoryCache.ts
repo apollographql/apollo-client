@@ -460,6 +460,7 @@ export class InMemoryCache extends ApolloCache {
     const {
       query,
       variables,
+      [rootFragmentVariablesSymbol]: fragmentVariables,
       // Since read returns data or null, without any additional metadata
       // about whether/where there might have been missing fields, the
       // default behavior cannot be returnPartialData = true (like it is
@@ -472,6 +473,10 @@ export class InMemoryCache extends ApolloCache {
 
     return this.storeReader.diffQueryAgainstStore<TData>({
       ...options,
+      [rootFragmentVariablesSymbol]: this.serializeVariables(
+        query,
+        fragmentVariables
+      ),
       variables: this.serializeVariables(query, variables),
       store: options.optimistic ? this.optimisticData : this.data,
       config: this.config,

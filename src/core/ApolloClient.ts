@@ -927,6 +927,7 @@ export declare namespace ApolloClient {
     export interface WriteFragmentOptions<
       TData,
       TVariables extends OperationVariables,
+      TFragmentVariables extends OperationVariables,
     > {
       /**
        * A GraphQL document created using the `gql` template string tag from
@@ -935,7 +936,10 @@ export declare namespace ApolloClient {
        * document then you must also specify `fragmentName` to specify which
        * fragment is the root fragment.
        */
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
       /**
        * The name of the fragment in your GraphQL document to be used. If you do
@@ -964,15 +968,18 @@ export declare namespace ApolloClient {
   export type WriteFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.WriteFragmentOptions<TData, TVariables> &
+    TFragmentVariables extends OperationVariables,
+  > = Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
+    FragmentVariablesOption<TFragmentVariables> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {
     export interface WriteFragmentOptions<
       TData,
       TVariables extends OperationVariables,
-    > extends Base.WriteFragmentOptions<TData, TVariables> {
+      TFragmentVariables extends OperationVariables,
+    > extends Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> {
       /**
        * The root id to be used. This id should take the same form as the
        * value returned by the `cache.identify` function. If a value with your
@@ -995,6 +1002,11 @@ export declare namespace ApolloClient {
        * Any variables that your GraphQL fragments depend on.
        */
       variables?: TVariables;
+
+      /**
+       * Any fragment variables that your GraphQL fragments depend on.
+       */
+      fragmentVariables?: TFragmentVariables;
     }
   }
 
@@ -1774,8 +1786,13 @@ export class ApolloClient {
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WriteFragmentOptions<TData, TVariables>
+    options: ApolloClient.WriteFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ): Reference | undefined {
     const ref = this.cache.writeFragment<TData, TVariables>(options);
 

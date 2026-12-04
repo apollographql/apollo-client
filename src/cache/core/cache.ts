@@ -7,6 +7,7 @@ import type {
   InlineFragmentNode,
   OperationTypeNode,
 } from "graphql";
+import { Kind } from "graphql";
 import { wrap } from "optimism";
 import {
   distinctUntilChanged,
@@ -706,6 +707,14 @@ export abstract class ApolloCache {
     const fragmentName =
       options.fragmentName || getFragmentDefinition(fragment).name.value;
 
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
+
     const fromArray = Array.isArray(from) ? from : [from];
 
     const ids = fromArray.map((value) => {
@@ -1020,6 +1029,14 @@ export abstract class ApolloCache {
     const { from, fragment, fragmentName } = options;
     const id = from !== undefined ? this.toCacheId(from) : options.id;
 
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
+
     return this.read({
       ...options,
       query: this.getFragmentDoc(fragment, fragmentName),
@@ -1101,6 +1118,14 @@ export abstract class ApolloCache {
     const { data, fragment, fragmentName, from } = options;
     const id = from !== undefined ? this.toCacheId(from) : options.id;
 
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
+
     return this.write(
       Object.assign(options, {
         query: this.getFragmentDoc(fragment, fragmentName),
@@ -1148,8 +1173,12 @@ export abstract class ApolloCache {
           ...options,
           data,
           variables: fragmentVariablesOptions.variables as TVariables,
+          // Without fragment arguments, `fragmentVariables` is ignored, so
+          // avoid passing the resolved value which would cause a warning.
           fragmentVariables:
-            fragmentVariablesOptions[rootFragmentVariablesSymbol],
+            Kind.FRAGMENT_ARGUMENT === undefined ?
+              undefined
+            : fragmentVariablesOptions[rootFragmentVariablesSymbol],
         });
         return data;
       },
@@ -1240,3 +1269,16 @@ const emptyArrayObservable: ApolloCache.ObservableFragment<any[]> =
     }),
     { getCurrentResult: () => emptyArrayResult }
   );
+
+function warnOnUnsupportedFragmentVariables(
+  fragment: DocumentNode,
+  fragmentName: string | undefined,
+  fragmentVariables: OperationVariables | undefined
+) {
+  if (Kind.FRAGMENT_ARGUMENT === undefined && fragmentVariables !== undefined) {
+    invariant.warn(
+      "`fragmentVariables` is ignored for the '%s' fragment because fragment arguments require GraphQL 17. Use `variables` instead.",
+      fragmentName || getFragmentDefinition(fragment).name.value
+    );
+  }
+}

@@ -5,6 +5,7 @@ import {
   gql,
 } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
+import { spyOnConsole } from "@apollo/client/testing/internal";
 
 enableExperimentalFragmentVariables();
 
@@ -107,13 +108,15 @@ test("ignores default values in a nested fragment that declares variables", () =
   });
 });
 
-test("ignores fragmentVariables in a root fragment that declares variables", () => {
+test("warns and ignores fragmentVariables in a root fragment that declares variables", () => {
   const fragment = gql`
     fragment UserCard($size: Int) on User {
       id
       avatar(size: $size)
     }
   `;
+
+  using _ = spyOnConsole("warn");
 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
@@ -153,4 +156,16 @@ test("ignores fragmentVariables in a root fragment that declares variables", () 
       'avatar({"size":96})': "large.png",
     },
   });
+
+  expect(console.warn).toHaveBeenCalledTimes(2);
+  expect(console.warn).toHaveBeenNthCalledWith(
+    1,
+    "`fragmentVariables` is ignored for the '%s' fragment because fragment arguments require GraphQL 17. Use `variables` instead.",
+    "UserCard"
+  );
+  expect(console.warn).toHaveBeenNthCalledWith(
+    2,
+    "`fragmentVariables` is ignored for the '%s' fragment because fragment arguments require GraphQL 17. Use `variables` instead.",
+    "UserCard"
+  );
 });

@@ -493,13 +493,21 @@ export class InMemoryCache extends ApolloCache {
       [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Reference | undefined {
-    const { query, variables } = options;
+    const {
+      query,
+      variables,
+      [rootFragmentVariablesSymbol]: fragmentVariables,
+    } = options;
 
     try {
       ++this.txCount;
       return this.storeWriter.writeToStore(this.data, {
         ...options,
         variables: this.serializeVariables(query, variables),
+        [rootFragmentVariablesSymbol]: this.serializeVariables(
+          query,
+          fragmentVariables as TVariables
+        ),
       });
     } finally {
       if (!--this.txCount && options.broadcast !== false) {

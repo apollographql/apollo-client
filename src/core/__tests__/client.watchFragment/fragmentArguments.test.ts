@@ -4757,6 +4757,195 @@ test("binds the operation variables of each item from query results with differe
   await expect(stream).not.toEmitAnything();
 });
 
+test("binds the fragment arguments and operation variables of each item from query results with different fragment arguments and operation variables passed to from as an array", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  type User = {
+    __typename: "User";
+    id: string;
+    fooValue: number;
+    value: number;
+  };
+
+  const leadQuery: TypedDocumentNode<
+    WithFragmentInfo<{ lead: User }>,
+    { x: number }
+  > = gql`
+    query Lead($x: Int) {
+      lead {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const memberQuery: TypedDocumentNode<
+    WithFragmentInfo<{ member: User }>,
+    { x: number }
+  > = gql`
+    query Member($x: Int) {
+      member {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query: leadQuery,
+    variables: { x: 99 },
+    data: { lead: { __typename: "User", id: "1", fooValue: 1, value: 99 } },
+  });
+
+  client.writeQuery({
+    query: memberQuery,
+    variables: { x: 5 },
+    data: { member: { __typename: "User", id: "2", fooValue: 2, value: 5 } },
+  });
+
+  const leadData = client.readQuery({ query: leadQuery, variables: { x: 99 } });
+
+  expect(leadData).toStrictEqualTyped({
+    lead: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+  assert(leadData);
+
+  const memberData = client.readQuery({
+    query: memberQuery,
+    variables: { x: 5 },
+  });
+
+  expect(memberData).toStrictEqualTyped({
+    member: {
+      __typename: "User",
+      id: "2",
+      fooValue: 2,
+      value: 5,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: { Foo: { variables: { x: 2 } } },
+      },
+    },
+  });
+  assert(memberData);
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment: fooFragment,
+      fragmentName: "Foo",
+      from: [leadData.lead, memberData.member],
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      {
+        __typename: "User",
+        id: "1",
+        fooValue: 1,
+        value: 99,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 99 },
+          fragments: {},
+        },
+      },
+      {
+        __typename: "User",
+        id: "2",
+        fooValue: 2,
+        value: 5,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query: leadQuery,
+    variables: { x: 5 },
+    data: { lead: { __typename: "User", id: "1", fooValue: 1, value: 55 } },
+  });
+
+  client.writeQuery({
+    query: memberQuery,
+    variables: { x: 99 },
+    data: { member: { __typename: "User", id: "2", fooValue: 2, value: 100 } },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeQuery({
+    query: memberQuery,
+    variables: { x: 5 },
+    data: { member: { __typename: "User", id: "2", fooValue: 2, value: 6 } },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      {
+        __typename: "User",
+        id: "1",
+        fooValue: 1,
+        value: 99,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 99 },
+          fragments: {},
+        },
+      },
+      {
+        __typename: "User",
+        id: "2",
+        fooValue: 2,
+        value: 6,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});
+
 test("binds fragment arguments of a nested fragment for each item from fragment results passed to from as an array", async () => {
   const avatarFragment = gql`
     fragment UserAvatar($size: Int) on User {

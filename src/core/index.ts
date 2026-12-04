@@ -55,6 +55,7 @@ export type {
   RefetchQueryDescriptor,
   SubscriptionObservable,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
   TypeOverrides,
 } from "./types.js";
 export {

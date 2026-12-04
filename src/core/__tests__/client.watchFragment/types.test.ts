@@ -6,6 +6,7 @@ import type {
   Reference,
   StoreObject,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import { ApolloClient, ApolloLink, gql, InMemoryCache } from "@apollo/client";
 import type { MissingTree } from "@apollo/client/cache";
@@ -465,6 +466,301 @@ describe.skip("type tests", () => {
         language: "en",
         // @ts-expect-error unknown variable
         foo: "bar",
+      },
+    });
+  });
+
+  test("NoInfer prevents adding arbitrary additional fragment variables", () => {
+    const fragment = {} as TypedFragmentDocumentNode<
+      { foo: string },
+      { bar: number }
+    >;
+    client.watchFragment({
+      fragment,
+      from: { __typename: "Query" },
+      fragmentVariables: {
+        bar: 4,
+        // @ts-expect-error
+        nonExistingVariable: "string",
+      },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+    const fragment = gql``;
+
+    client.watchFragment({ fragment, from: null });
+    client.watchFragment({ fragment, from: null, fragmentVariables: {} });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { foo: "bar" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { bar: "baz" },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+    const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
+      gql``;
+
+    client.watchFragment({ fragment, from: null, variables: { id: "1" } });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      fragmentVariables: {},
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    });
+  });
+
+  test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }> = gql``;
+
+    client.watchFragment({ fragment, from: null });
+    client.watchFragment({ fragment, from: null, fragmentVariables: {} });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { foo: "bar" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { bar: "baz" },
+    });
+  });
+
+  test("variables are optional and do not allow unknown variables with unspecified TOperationVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      { size: number }
+    > = gql``;
+
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 1 },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: {},
+      fragmentVariables: { size: 1 },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: {
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      fragmentVariables: { size: 1 },
+    });
+  });
+
+  test("fragmentVariables are optional when TFragmentVariables are empty", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      Record<string, never>
+    > = gql``;
+
+    client.watchFragment({ fragment, from: null });
+    client.watchFragment({ fragment, from: null, fragmentVariables: {} });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("is invalid with TFragmentVariables as `never`", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
+      gql``;
+
+    client.watchFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error
+      fragmentVariables: {},
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error no fragmentVariables argument allowed
+      fragmentVariables: {
+        foo: "bar",
+      },
+    });
+  });
+
+  test("optional fragment variables are optional to client.watchFragment", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { posts: string[] },
+      { limit?: number }
+    > = gql``;
+
+    client.watchFragment({ fragment, from: null });
+    client.watchFragment({ fragment, from: null, fragmentVariables: {} });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { limit: 10 },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        limit: 10,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("enforces required fragment variables when TFragmentVariables includes required variables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string }
+    > = gql``;
+
+    client.watchFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("requires fragmentVariables with mixed TFragmentVariables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string; language?: string }
+    > = gql``;
+
+    client.watchFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error missing required fragment variable
+      fragmentVariables: { language: "en" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1", language: "en" },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        language: "en",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("types variables and fragmentVariables separately", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: {
+        locale: "en",
+        // @ts-expect-error fragment variable passed to variables
+        size: 32,
+      },
+      fragmentVariables: { size: 32 },
+    });
+    client.watchFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error operation variable passed to fragmentVariables
+        locale: "en",
       },
     });
   });

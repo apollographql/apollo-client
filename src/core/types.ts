@@ -22,7 +22,10 @@ import type {
 import type { ApolloClient } from "./ApolloClient.js";
 import type { ObservableQuery } from "./ObservableQuery.js";
 
-export type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+export type {
+  TypedDocumentNode,
+  TypedFragmentDocumentNode,
+} from "@graphql-typed-document-node/core";
 
 export interface TypeOverrides {}
 

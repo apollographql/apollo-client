@@ -27,7 +27,7 @@ type MaskedUser = {
   id: string;
 };
 
-test("binds variables to the fragment arguments of the root fragment", async () => {
+test("binds fragmentVariables to the fragment arguments of the root fragment", async () => {
   const fragment = gql`
     fragment UserCard($size: Int) on User {
       id
@@ -42,13 +42,13 @@ test("binds variables to the fragment arguments of the root fragment", async () 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -56,7 +56,7 @@ test("binds variables to the fragment arguments of the root fragment", async () 
     client.watchFragment({
       fragment,
       from: { __typename: "User", id: "1" },
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -66,7 +66,25 @@ test("binds variables to the fragment arguments of the root fragment", async () 
     complete: true,
   });
 
+  using variablesStream = new ObservableStream(
+    client.watchFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: { size: 96 },
+    })
+  );
+
+  await expect(variablesStream).toEmitTypedValue({
+    data: { __typename: "User", id: "1" },
+    dataState: "partial",
+    complete: false,
+    missing: {
+      avatar: "Can't find field 'avatar' on User:1 object",
+    },
+  });
+
   await expect(stream).not.toEmitAnything();
+  await expect(variablesStream).not.toEmitAnything();
 });
 
 test("only emits when the data for its own root fragment arguments changes", async () => {
@@ -84,13 +102,13 @@ test("only emits when the data for its own root fragment arguments changes", asy
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -98,7 +116,7 @@ test("only emits when the data for its own root fragment arguments changes", asy
     client.watchFragment({
       fragment,
       from: { __typename: "User", id: "1" },
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -110,7 +128,7 @@ test("only emits when the data for its own root fragment arguments changes", asy
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
 
@@ -118,7 +136,7 @@ test("only emits when the data for its own root fragment arguments changes", asy
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -146,13 +164,13 @@ test("watches the same entity with different root fragment arguments", async () 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -160,7 +178,7 @@ test("watches the same entity with different root fragment arguments", async () 
     client.watchFragment({
       fragment,
       from: { __typename: "User", id: "1" },
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -168,7 +186,7 @@ test("watches the same entity with different root fragment arguments", async () 
     client.watchFragment({
       fragment,
       from: { __typename: "User", id: "1" },
-      variables: { size: 32 },
+      fragmentVariables: { size: 32 },
     })
   );
 
@@ -186,7 +204,7 @@ test("watches the same entity with different root fragment arguments", async () 
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
 
@@ -200,7 +218,7 @@ test("watches the same entity with different root fragment arguments", async () 
   await expect(smallStream).not.toEmitAnything();
 });
 
-test("applies fragment argument defaults of the root fragment when variables omit them", async () => {
+test("applies fragment argument defaults of the root fragment when fragmentVariables omit them", async () => {
   const fragment = gql`
     fragment UserCard($size: Int = 48) on User {
       id
@@ -215,7 +233,7 @@ test("applies fragment argument defaults of the root fragment when variables omi
 
   client.writeFragment({
     fragment,
-    variables: { size: 48 },
+    fragmentVariables: { size: 48 },
     data: { __typename: "User", id: "1", avatar: "medium.png" },
   });
 
@@ -250,7 +268,7 @@ test("emits partial data until data for the root fragment arguments is written",
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
@@ -258,7 +276,7 @@ test("emits partial data until data for the root fragment arguments is written",
     client.watchFragment({
       fragment,
       from: { __typename: "User", id: "1" },
-      variables: { size: 32 },
+      fragmentVariables: { size: 32 },
     })
   );
 
@@ -273,7 +291,7 @@ test("emits partial data until data for the root fragment arguments is written",
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -306,7 +324,7 @@ test("passes a root fragment argument through a nested fragment spread", async (
   client.writeFragment({
     fragment,
     fragmentName: "UserCard",
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
@@ -315,7 +333,7 @@ test("passes a root fragment argument through a nested fragment spread", async (
       fragment,
       fragmentName: "UserCard",
       from: { __typename: "User", id: "1" },
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -325,7 +343,7 @@ test("passes a root fragment argument through a nested fragment spread", async (
       id: "1",
       avatar: "large.png",
       [fragmentInfoSymbol]: {
-        operationVariables: { size: 96 },
+        operationVariables: {},
         fragments: { UserAvatar: { variables: { size: 96 } } },
       },
     },
@@ -337,7 +355,7 @@ test("passes a root fragment argument through a nested fragment spread", async (
     fragment,
     fragmentName: "UserAvatar",
     id: "User:1",
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", avatar: "large-updated.png" },
   });
 
@@ -347,7 +365,7 @@ test("passes a root fragment argument through a nested fragment spread", async (
       id: "1",
       avatar: "large-updated.png",
       [fragmentInfoSymbol]: {
-        operationVariables: { size: 96 },
+        operationVariables: {},
         fragments: { UserAvatar: { variables: { size: 96 } } },
       },
     },
@@ -373,19 +391,19 @@ test("binds root fragment arguments for each item when from is an array", async 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "user-1-large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "2", avatar: "user-2-large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "2", avatar: "user-2-small.png" },
   });
 
@@ -396,7 +414,7 @@ test("binds root fragment arguments for each item when from is an array", async 
         { __typename: "User", id: "1" },
         { __typename: "User", id: "2" },
       ],
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -411,7 +429,7 @@ test("binds root fragment arguments for each item when from is an array", async 
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "2", avatar: "user-2-small-updated.png" },
   });
 
@@ -419,7 +437,7 @@ test("binds root fragment arguments for each item when from is an array", async 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "2", avatar: "user-2-large-updated.png" },
   });
 
@@ -458,7 +476,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
     fragment,
     fragmentName: "UserCard",
     id: "User:1",
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: {
       __typename: "User",
       id: "1",
@@ -472,7 +490,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
       fragment,
       fragmentName: "UserCard",
       from: { __typename: "User", id: "1" },
-      variables: { size: 96 },
+      fragmentVariables: { size: 96 },
     })
   );
 
@@ -482,7 +500,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
       id: "1",
       avatar: "large.png",
       [fragmentInfoSymbol]: {
-        operationVariables: { size: 96 },
+        operationVariables: {},
         fragments: { UserAvatar: { variables: { size: 32 } } },
       },
     },
@@ -494,7 +512,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
     fragment,
     fragmentName: "UserAvatar",
     id: "User:1",
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", smallAvatar: "small-updated.png" },
   });
 
@@ -504,7 +522,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
     fragment,
     fragmentName: "UserCard",
     id: "User:1",
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: {
       __typename: "User",
       id: "1",
@@ -519,7 +537,7 @@ test("masks nested fragment spreads with arguments when data masking is enabled"
       id: "1",
       avatar: "large-updated.png",
       [fragmentInfoSymbol]: {
-        operationVariables: { size: 96 },
+        operationVariables: {},
         fragments: { UserAvatar: { variables: { size: 32 } } },
       },
     },
@@ -610,7 +628,7 @@ test("binds fragment arguments from a query result passed to from", async () => 
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -618,7 +636,7 @@ test("binds fragment arguments from a query result passed to from", async () => 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -718,7 +736,7 @@ test("binds fragment arguments from a query result passed to from without data m
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -726,7 +744,7 @@ test("binds fragment arguments from a query result passed to from without data m
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -1208,7 +1226,7 @@ test("binds fragment arguments for each item from query results passed to from a
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
 
@@ -3233,7 +3251,7 @@ test("binds fragment arguments of an unmasked fragment from a query result passe
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -4003,7 +4021,7 @@ test("binds custom scalar fragment arguments from a query result passed to from"
   await expect(stream).not.toEmitAnything();
 });
 
-test("serializes custom scalar variables bound to root fragment arguments", async () => {
+test("serializes custom scalar fragmentVariables bound to root fragment arguments", async () => {
   const fragment = gql`
     fragment EventFields($since: Date!) on Event {
       id
@@ -4036,7 +4054,7 @@ test("serializes custom scalar variables bound to root fragment arguments", asyn
     client.watchFragment({
       fragment,
       from: { __typename: "Event", id: "1" },
-      variables: { since: new Date(2026, 0, 1) },
+      fragmentVariables: { since: new Date(2026, 0, 1) },
     })
   );
 
@@ -4124,7 +4142,7 @@ test("binds fragment arguments for fragments from the fragment registry from a q
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -4132,7 +4150,7 @@ test("binds fragment arguments for fragments from the fragment registry from a q
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -4251,7 +4269,7 @@ test("binds fragment arguments of a nested fragment from the fragment registry f
 
   client.writeFragment({
     fragment: avatarFragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -4259,7 +4277,7 @@ test("binds fragment arguments of a nested fragment from the fragment registry f
 
   client.writeFragment({
     fragment: avatarFragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -4889,7 +4907,7 @@ test("binds different fragment arguments for the same entity from separate query
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
 
@@ -5026,7 +5044,7 @@ test("emits when data selected with a root fragment argument used in @include ch
 
   client.writeFragment({
     fragment,
-    variables: { showName: true },
+    fragmentVariables: { showName: true },
     data: { __typename: "User", id: "1", name: "Alice (updated)" },
   });
 
@@ -5243,4 +5261,520 @@ test("returns a different observable for query results with different operation 
   expect(
     client.watchFragment({ fragment, from: smallResult.data!.lead })
   ).not.toBe(client.watchFragment({ fragment, from: largeResult.data!.lead }));
+});
+
+test("uses explicit fragmentVariables instead of the fragment info of a query result passed to from", async () => {
+  const fragment = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: { __typename: "User"; id: string; avatar: string };
+    }>,
+    Record<string, never>
+  > = gql`
+    query Example {
+      user {
+        id
+        ...UserCard(size: 96)
+      }
+    }
+
+    ${fragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    data: { user: { __typename: "User", id: "1", avatar: "large.png" } },
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "small.png" },
+  });
+
+  const data = client.readQuery({ query });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      avatar: "large.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: {},
+        fragments: { UserCard: { variables: { size: 96 } } },
+      },
+    },
+  });
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment,
+      from: data!.user,
+      fragmentVariables: { size: 32 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: { __typename: "User", id: "1", avatar: "small.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 96 },
+    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});
+
+test("uses explicit variables with the fragment info of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 55 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment: fooFragment,
+      fragmentName: "Foo",
+      from: data!.user,
+      variables: { x: 5 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 55,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 100 },
+    },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 56 },
+    },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 56,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});
+
+test("uses explicit fragmentVariables with the operation variables of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const otherQuery = gql`
+    query Other($x: Int) {
+      user {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 22, value: 99 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment: fooFragment,
+      fragmentName: "Foo",
+      from: data!.user,
+      fragmentVariables: { x: 2 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 22,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 10, value: 99 },
+    },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 23, value: 99 },
+    },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 23,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});
+
+test("uses explicit variables and fragmentVariables instead of the fragment info of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const otherQuery = gql`
+    query Other($x: Int) {
+      user {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 22, value: 55 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment: fooFragment,
+      fragmentName: "Foo",
+      from: data!.user,
+      variables: { x: 5 },
+      fragmentVariables: { x: 2 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 22,
+      value: 55,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query: query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 10, value: 100 },
+    },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 23, value: 56 },
+    },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 23,
+      value: 56,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
 });

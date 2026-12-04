@@ -19,6 +19,7 @@ import { getFragmentFromSelection } from "./getFragmentFromSelection.js";
 import { getFragmentScope } from "./getFragmentScope.js";
 import { getMainDefinition } from "./getMainDefinition.js";
 import { isField } from "./isField.js";
+import { isFragmentRoot } from "./isFragmentRoot.js";
 import { resultKeyNameFromField } from "./resultKeyNameFromField.js";
 import { shouldInclude } from "./shouldInclude.js";
 import type { FragmentMap } from "./types/FragmentMap.js";
@@ -32,9 +33,22 @@ export function equalByQuery(
   variables?: OperationVariables,
   rootFragmentVariables?: OperationVariables
 ): boolean {
+  const definition = getMainDefinition(query);
+
+  // We might be comparing a fragment document which creates a query with a root
+  // selection as the fragment annotated with `@_apollo(fragmentRoot: true)`. In
+  // that case, the variables for the fragment are bound to the rootFragmentVariables
+  // argument so we want to make sure the variablesScope is set correctly.
+  if (
+    definition.variableDefinitions &&
+    definition.selectionSet.selections.some(isFragmentRoot)
+  ) {
+    rootFragmentVariables ??= {};
+  }
+
   return (
     equal(aRest, bRest) &&
-    equalBySelectionSet(getMainDefinition(query).selectionSet, aData, bData, {
+    equalBySelectionSet(definition.selectionSet, aData, bData, {
       fragmentMap: createFragmentMap(getFragmentDefinitions(query)),
       variables,
       variablesScope: rootFragmentVariables ?? variables,

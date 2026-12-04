@@ -649,7 +649,8 @@ export declare namespace ApolloClient {
   export type WatchFragmentOptions<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  > = ApolloCache.WatchFragmentOptions<TData, TVariables>;
+    TFragmentVariables extends OperationVariables = OperationVariables,
+  > = ApolloCache.WatchFragmentOptions<TData, TVariables, TFragmentVariables>;
 
   export type WatchFragmentResult<TData = unknown> =
     ApolloCache.WatchFragmentResult<MaybeMasked<TData>>;
@@ -1599,8 +1600,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1609,8 +1615,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1618,8 +1629,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1628,8 +1644,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1638,8 +1659,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;
@@ -1648,15 +1674,25 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables>
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ): ApolloClient.ObservableFragment<TData | null>;
 
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables>
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ):
     | ApolloClient.ObservableFragment<TData>
     | ApolloClient.ObservableFragment<Array<TData>> {

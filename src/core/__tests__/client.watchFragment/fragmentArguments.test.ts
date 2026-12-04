@@ -5778,3 +5778,301 @@ test("uses explicit variables and fragmentVariables instead of the fragment info
 
   await expect(stream).not.toEmitAnything();
 });
+
+test("uses explicit fragmentVariables instead of the fragment info of each item from query results passed to from as an array", async () => {
+  const fragment = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      lead: { __typename: "User"; id: string; avatar: string };
+      member: { __typename: "User"; id: string; avatar: string };
+    }>,
+    Record<string, never>
+  > = gql`
+    query Team {
+      lead {
+        id
+        ...UserCard(size: 96)
+      }
+      member {
+        id
+        ...UserCard(size: 48)
+      }
+    }
+
+    ${fragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    data: {
+      lead: { __typename: "User", id: "1", avatar: "user-1-large.png" },
+      member: { __typename: "User", id: "2", avatar: "user-2-medium.png" },
+    },
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "user-1-small.png" },
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "2", avatar: "user-2-small.png" },
+  });
+
+  const data = client.readQuery({ query });
+
+  expect(data).toStrictEqualTyped({
+    lead: {
+      __typename: "User",
+      id: "1",
+      avatar: "user-1-large.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: {},
+        fragments: { UserCard: { variables: { size: 96 } } },
+      },
+    },
+    member: {
+      __typename: "User",
+      id: "2",
+      avatar: "user-2-medium.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: {},
+        fragments: { UserCard: { variables: { size: 48 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment,
+      from: [data.lead, data.member],
+      fragmentVariables: { size: 32 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      { __typename: "User", id: "1", avatar: "user-1-small.png" },
+      { __typename: "User", id: "2", avatar: "user-2-small.png" },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 48 },
+    data: { __typename: "User", id: "2", avatar: "user-2-medium-updated.png" },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "2", avatar: "user-2-small-updated.png" },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      { __typename: "User", id: "1", avatar: "user-1-small.png" },
+      { __typename: "User", id: "2", avatar: "user-2-small-updated.png" },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});
+
+test("uses explicit variables with the fragment info of each item from query results passed to from as an array", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  type User = {
+    __typename: "User";
+    id: string;
+    fooValue: number;
+    value: number;
+  };
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{ lead: User; member: User }>,
+    { x: number }
+  > = gql`
+    query Team($x: Int) {
+      lead {
+        id
+        ...Foo(x: 1)
+      }
+      member {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      lead: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+      member: { __typename: "User", id: "2", fooValue: 2, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 5 },
+    data: {
+      lead: { __typename: "User", id: "1", fooValue: 1, value: 55 },
+      member: { __typename: "User", id: "2", fooValue: 2, value: 56 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    lead: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+    member: {
+      __typename: "User",
+      id: "2",
+      fooValue: 2,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 2 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using stream = new ObservableStream(
+    client.watchFragment({
+      fragment: fooFragment,
+      fragmentName: "Foo",
+      from: [data.lead, data.member],
+      variables: { x: 5 },
+    })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      {
+        __typename: "User",
+        id: "1",
+        fooValue: 1,
+        value: 55,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+      {
+        __typename: "User",
+        id: "2",
+        fooValue: 2,
+        value: 56,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      lead: { __typename: "User", id: "1", fooValue: 1, value: 100 },
+      member: { __typename: "User", id: "2", fooValue: 2, value: 100 },
+    },
+  });
+
+  await expect(stream).not.toEmitAnything();
+
+  client.writeQuery({
+    query,
+    variables: { x: 5 },
+    data: {
+      lead: { __typename: "User", id: "1", fooValue: 1, value: 57 },
+      member: { __typename: "User", id: "2", fooValue: 2, value: 56 },
+    },
+  });
+
+  await expect(stream).toEmitTypedValue({
+    data: [
+      {
+        __typename: "User",
+        id: "1",
+        fooValue: 1,
+        value: 57,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+      {
+        __typename: "User",
+        id: "2",
+        fooValue: 2,
+        value: 56,
+        [fragmentInfoSymbol]: {
+          operationVariables: { x: 5 },
+          fragments: {},
+        },
+      },
+    ],
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(stream).not.toEmitAnything();
+});

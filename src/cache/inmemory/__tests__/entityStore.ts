@@ -2528,3 +2528,186 @@ describe("EntityStore", () => {
     expect(cache.extract()).toEqual(snapshot);
   });
 });
+
+test("removes result cache keys for entities removed by cache.gc()", () => {
+  const cache = new InMemoryCache({
+    typePolicies: { Query: { fields: { feed: { merge: false } } } },
+  });
+  const query = gql`
+    query {
+      feed {
+        id
+        body
+      }
+    }
+  `;
+
+  cache.writeQuery({
+    query,
+    data: {
+      feed: [
+        { __typename: "Comment", id: 1, body: "first" },
+        { __typename: "Comment", id: 2, body: "second" },
+      ],
+    },
+  });
+
+  cache.readQuery({ query });
+  cache.readQuery({ query }, true);
+
+  const root = cache["data"] as InstanceType<typeof EntityStore.Root>;
+  const rootKeys = root.group["entityKeyMaker"];
+  const stumpKeys = root.stump.group["entityKeyMaker"];
+
+  expect(rootKeys.peek("Comment:1")).toBeDefined();
+  expect(stumpKeys.peek("Comment:1")).toBeDefined();
+
+  cache.writeQuery({
+    query,
+    data: { feed: [{ __typename: "Comment", id: 2, body: "second" }] },
+  });
+
+  expect(cache.gc()).toStrictEqual(["Comment:1"]);
+  expect(rootKeys.peek("Comment:1")).toBeUndefined();
+  expect(stumpKeys.peek("Comment:1")).toBeUndefined();
+  expect(rootKeys.peek("Comment:2")).toBeDefined();
+  expect(stumpKeys.peek("Comment:2")).toBeDefined();
+});
+
+test("removes field storage for entities removed by cache.gc()", () => {
+  const cache = new InMemoryCache();
+  const root = cache["data"];
+
+  cache.writeQuery({
+    query: gql`
+      query {
+        comment {
+          id
+        }
+      }
+    `,
+    data: { comment: { __typename: "Comment", id: 1 } },
+  });
+
+  const storage = root.getStorage("Comment:1", "likes");
+  storage.marker = true;
+
+  expect(root.getStorage("Comment:1", "likes")).toBe(storage);
+
+  cache.evict({ fieldName: "comment" });
+
+  expect(cache.gc()).toStrictEqual(["Comment:1"]);
+  expect(root.getStorage("Comment:1", "likes")).not.toBe(storage);
+  expect(root.getStorage("Comment:1", "likes")).toStrictEqual(
+    Object.create(null)
+  );
+});
+
+test("removes result cache keys and field storage for entities removed by cache.evict()", () => {
+  const cache = new InMemoryCache();
+  const query = gql`
+    query {
+      comment {
+        id
+        body
+      }
+    }
+  `;
+
+  cache.writeQuery({
+    query,
+    data: { comment: { __typename: "Comment", id: 1, body: "first" } },
+  });
+
+  cache.readQuery({ query });
+  cache.readQuery({ query }, true);
+
+  const root = cache["data"] as InstanceType<typeof EntityStore.Root>;
+  const storage = root.getStorage("Comment:1", "likes");
+
+  expect(root.group["entityKeyMaker"].peek("Comment:1")).toBeDefined();
+  expect(root.stump.group["entityKeyMaker"].peek("Comment:1")).toBeDefined();
+
+  expect(cache.evict({ id: "Comment:1" })).toBe(true);
+  expect(root.group["entityKeyMaker"].peek("Comment:1")).toBeUndefined();
+  expect(root.stump.group["entityKeyMaker"].peek("Comment:1")).toBeUndefined();
+  expect(root.getStorage("Comment:1", "likes")).not.toBe(storage);
+});
+
+test("keeps field storage when an optimistic layer removes an entity", () => {
+  const cache = new InMemoryCache();
+  const root = cache["data"];
+
+  cache.writeQuery({
+    query: gql`
+      query {
+        comment {
+          id
+        }
+      }
+    `,
+    data: { comment: { __typename: "Comment", id: 1 } },
+  });
+
+  const storage = root.getStorage("Comment:1", "likes");
+
+  cache.recordOptimisticTransaction((proxy) => {
+    proxy.modify({
+      id: "Comment:1",
+      fields: (_, { DELETE }) => DELETE,
+    });
+  }, "layer");
+
+  expect(cache.extract(true)).toStrictEqual({
+    ROOT_QUERY: { __typename: "Query", comment: { __ref: "Comment:1" } },
+    "Comment:1": undefined,
+  });
+  expect(root.getStorage("Comment:1", "likes")).toBe(storage);
+
+  cache.removeOptimistic("layer");
+
+  expect(root.getStorage("Comment:1", "likes")).toBe(storage);
+});
+
+test("removes optimistic dependency keys for entities removed by cache.gc()", () => {
+  const cache = new InMemoryCache({
+    typePolicies: { Query: { fields: { feed: { merge: false } } } },
+  });
+  const query = gql`
+    query {
+      feed {
+        id
+        body
+      }
+    }
+  `;
+
+  cache.writeQuery({
+    query,
+    data: {
+      feed: [
+        { __typename: "Comment", id: 1, body: "first" },
+        { __typename: "Comment", id: 2, body: "second" },
+      ],
+    },
+  });
+
+  cache.readQuery({ query }, true);
+
+  const root = cache["data"] as InstanceType<typeof EntityStore.Root>;
+  const dirty = jest.spyOn(root.stump.group["d"]!, "dirty");
+
+  cache.writeQuery({
+    query,
+    data: { feed: [{ __typename: "Comment", id: 2, body: "second" }] },
+  });
+  dirty.mockClear();
+
+  expect(cache.gc()).toStrictEqual(["Comment:1"]);
+  expect(dirty.mock.calls).toStrictEqual([
+    ["id#Comment:1", "setDirty"],
+    ["__typename#Comment:1", "setDirty"],
+    ["body#Comment:1", "setDirty"],
+    ["__exists#Comment:1", "forget"],
+  ]);
+});

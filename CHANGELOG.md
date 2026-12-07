@@ -1,5 +1,29 @@
 # @apollo/client
 
+## 4.4.0-alpha.2
+
+### Minor Changes
+
+- [#13535](https://github.com/apollographql/apollo-client/pull/13535) [`705e698`](https://github.com/apollographql/apollo-client/commit/705e6988c42cbdd83aa471038f607aaa65e2d7a5) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Allow the `@unmask` directive on fragment definitions. This unmasks fragment data for every fragment spread that uses the fragment.
+
+  ```graphql
+  query GetPosts {
+    posts {
+      id
+      # PostDetails data is unmasked
+      ...PostDetails
+    }
+  }
+
+  fragment PostDetails on Post @unmask {
+    title
+  }
+  ```
+
+  An `@unmask` directive on a fragment spread takes precedence over an `@unmask` directive on the fragment definition. `@unmask(mode: "migrate")` is also supported on fragment definitions.
+
+  This change also adds a `--target` option to decide where the `@unmask` directive is added.
+
 ## 4.4.0-alpha.1
 
 ### Minor Changes

@@ -20,7 +20,7 @@ import type { MaybeMasked, Unmasked } from "@apollo/client/masking";
 import { DocumentTransform } from "@apollo/client/utilities";
 import { __DEV__ } from "@apollo/client/utilities/environment";
 import type {
-  FragmentVariablesOption,
+  FragmentVariablesOptions,
   LazyType,
   OptionWithFallback,
   Prettify,
@@ -849,10 +849,10 @@ export declare namespace ApolloClient {
     TData,
     TVariables extends OperationVariables,
     TFragmentVariables extends OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   > = Base.ReadFragmentOptions<TData, TVariables, TFragmentVariables> &
-    VariablesOption<NoInfer<TVariables>> &
-    FragmentVariablesOption<NoInfer<TFragmentVariables>> &
-    Cache.CacheIdentifierOption<TData>;
+    FragmentVariablesOptions<TFrom, TVariables, TFragmentVariables> &
+    Cache.CacheIdentifierOption<TData> & { from?: TFrom };
 
   export namespace DocumentationTypes {
     export interface WriteQueryOptions<
@@ -970,10 +970,10 @@ export declare namespace ApolloClient {
     TData,
     TVariables extends OperationVariables,
     TFragmentVariables extends OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   > = Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> &
-    VariablesOption<NoInfer<TVariables>> &
-    FragmentVariablesOption<NoInfer<TFragmentVariables>> &
-    Cache.CacheIdentifierOption<TData>;
+    FragmentVariablesOptions<TFrom, TVariables, TFragmentVariables> &
+    Cache.CacheIdentifierOption<TData> & { from?: TFrom };
 
   export namespace DocumentationTypes {
     export interface WriteFragmentOptions<
@@ -1744,11 +1744,13 @@ export class ApolloClient {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   >(
     options: ApolloClient.ReadFragmentOptions<
       TData,
       TVariables,
-      TFragmentVariables
+      TFragmentVariables,
+      TFrom
     >
   ): Unmasked<TData> | null;
   /**
@@ -1761,11 +1763,13 @@ export class ApolloClient {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   >(
     options: ApolloClient.ReadFragmentOptions<
       TData,
       TVariables,
-      TFragmentVariables
+      TFragmentVariables,
+      TFrom
     >,
     optimistic: boolean
   ): Unmasked<TData> | null;
@@ -1774,11 +1778,13 @@ export class ApolloClient {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   >(
     options: ApolloClient.ReadFragmentOptions<
       TData,
       TVariables,
-      TFragmentVariables
+      TFragmentVariables,
+      TFrom
     >,
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
@@ -1823,11 +1829,13 @@ export class ApolloClient {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TFrom extends ApolloCache.FromOptionValue<TData> | undefined = undefined,
   >(
     options: ApolloClient.WriteFragmentOptions<
       TData,
       TVariables,
-      TFragmentVariables
+      TFragmentVariables,
+      TFrom
     >
   ): Reference | undefined {
     const ref = this.cache.writeFragment<TData, TVariables>(options);

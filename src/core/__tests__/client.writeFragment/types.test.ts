@@ -1,5 +1,7 @@
 import type {
+  FragmentType,
   OperationVariables,
+  Reference,
   TypedDocumentNode,
   TypedFragmentDocumentNode,
 } from "@apollo/client";
@@ -697,6 +699,246 @@ describe.skip("type tests", () => {
         // @ts-expect-error operation variable passed to fragmentVariables
         locale: "en",
       },
+    });
+  });
+
+  type UserFragment = {
+    __typename: "User";
+    id: string;
+    avatar: string;
+  } & { " $fragmentName"?: "UserFragment" };
+
+  test("variables and fragmentVariables are optional when from is a FragmentType", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = {} as FragmentType<UserFragment>;
+
+    client.writeFragment({
+      fragment,
+      from,
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+  });
+
+  test("variables and fragmentVariables are optional when from is an object", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: { locale: "en" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      variables: {
+        locale: "en",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: { __typename: "User", id: "1" },
+      fragmentVariables: {
+        // @ts-expect-error wrong type for fragment variable
+        size: "32",
+      },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is a string", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    client.writeFragment({
+      fragment,
+      from: "User:1",
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing variables
+    client.writeFragment({
+      fragment,
+      from: "User:1",
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing fragmentVariables
+    client.writeFragment({
+      fragment,
+      from: "User:1",
+      variables: { locale: "en" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from: "User:1",
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+  });
+
+  test("requires variables and fragmentVariables when from is a Reference", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+    const from = {} as Reference;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    client.writeFragment({
+      fragment,
+      from,
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing variables
+    client.writeFragment({
+      fragment,
+      from,
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing fragmentVariables
+    client.writeFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      from,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+  });
+
+  test("requires variables and fragmentVariables when id is used", () => {
+    const fragment: TypedFragmentDocumentNode<
+      UserFragment,
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    // @ts-expect-error missing variables and fragmentVariables
+    client.writeFragment({
+      fragment,
+      id: "User:1",
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing variables
+    client.writeFragment({
+      fragment,
+      id: "User:1",
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    // @ts-expect-error missing fragmentVariables
+    client.writeFragment({
+      fragment,
+      id: "User:1",
+      variables: { locale: "en" },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
+    });
+    client.writeFragment({
+      fragment,
+      id: "User:1",
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+      data: { __typename: "User", id: "1", avatar: "avatar.png" },
     });
   });
 });

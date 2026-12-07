@@ -13,9 +13,8 @@ import type { ApolloCache, MissingTree } from "@apollo/client/cache";
 import type { MaybeMasked } from "@apollo/client/masking";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
-  FragmentVariablesOption,
+  FragmentVariablesOptions,
   ObjectWithFragmentInfo,
-  VariablesOption,
 } from "@apollo/client/utilities/internal";
 import { fragmentInfoSymbol } from "@apollo/client/utilities/internal";
 
@@ -83,9 +82,14 @@ export declare namespace useFragment {
     TData,
     TVariables extends OperationVariables,
     TFragmentVariables extends OperationVariables,
-  > = Base.Options<TData, TVariables, TFragmentVariables> &
-    VariablesOption<NoInfer<TVariables>> &
-    FragmentVariablesOption<NoInfer<TFragmentVariables>>;
+    TFrom extends Base.Options<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >["from"] = Base.Options<TData, TVariables, TFragmentVariables>["from"],
+  > = Base.Options<TData, TVariables, TFragmentVariables> & {
+    from: TFrom;
+  } & FragmentVariablesOptions<TFrom, TVariables, TFragmentVariables>;
 
   namespace DocumentationTypes {
     namespace useFragment {
@@ -165,8 +169,17 @@ export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables, TFrom> & {
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -176,8 +189,17 @@ export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables, TFrom> & {
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -187,8 +209,17 @@ export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables, TFragmentVariables, TFrom> & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -198,8 +229,17 @@ export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables>
+  options: useFragment.Options<TData, TVariables, TFragmentVariables, TFrom>
 ): useFragment.Result<TData>;
 
 export function useFragment<

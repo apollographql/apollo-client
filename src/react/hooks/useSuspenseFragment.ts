@@ -14,9 +14,8 @@ import type { FragmentKey } from "@apollo/client/react/internal";
 import { getSuspenseCache } from "@apollo/client/react/internal";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
-  FragmentVariablesOption,
+  FragmentVariablesOptions,
   ObjectWithFragmentInfo,
-  VariablesOption,
 } from "@apollo/client/utilities/internal";
 import { fragmentInfoSymbol } from "@apollo/client/utilities/internal";
 
@@ -77,9 +76,14 @@ export declare namespace useSuspenseFragment {
     TData,
     TVariables extends OperationVariables,
     TFragmentVariables extends OperationVariables,
-  > = Base.Options<TData, TVariables, TFragmentVariables> &
-    VariablesOption<NoInfer<TVariables>> &
-    FragmentVariablesOption<NoInfer<TFragmentVariables>>;
+    TFrom extends Base.Options<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >["from"] = Base.Options<TData, TVariables, TFragmentVariables>["from"],
+  > = Base.Options<TData, TVariables, TFragmentVariables> & {
+    from: TFrom;
+  } & FragmentVariablesOptions<TFrom, TVariables, TFragmentVariables>;
 
   export namespace DocumentationTypes {
     export namespace useSuspenseFragment {
@@ -123,11 +127,21 @@ export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
@@ -138,11 +152,21 @@ export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: Array<null>;
   }
@@ -153,11 +177,21 @@ export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
@@ -168,11 +202,21 @@ export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
@@ -183,11 +227,21 @@ export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: null;
   }
@@ -198,11 +252,21 @@ export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
   options: useSuspenseFragment.Options<
     TData,
     TVariables,
-    TFragmentVariables
+    TFragmentVariables,
+    TFrom
   > & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
@@ -213,8 +277,22 @@ export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TFrom extends useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"] = useSuspenseFragment.Base.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  >["from"],
 >(
-  options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables,
+    TFrom
+  >
 ): useSuspenseFragment.Result<TData>;
 
 export function useSuspenseFragment<

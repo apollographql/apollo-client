@@ -20,6 +20,7 @@ import type { MaybeMasked, Unmasked } from "@apollo/client/masking";
 import { DocumentTransform } from "@apollo/client/utilities";
 import { __DEV__ } from "@apollo/client/utilities/environment";
 import type {
+  FragmentVariablesOption,
   LazyType,
   OptionWithFallback,
   Prettify,
@@ -64,6 +65,7 @@ import type {
   RefetchQueriesPromiseResults,
   SubscriptionObservable,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "./types.js";
 import type {
   ErrorPolicy,
@@ -647,7 +649,8 @@ export declare namespace ApolloClient {
   export type WatchFragmentOptions<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  > = ApolloCache.WatchFragmentOptions<TData, TVariables>;
+    TFragmentVariables extends OperationVariables = OperationVariables,
+  > = ApolloCache.WatchFragmentOptions<TData, TVariables, TFragmentVariables>;
 
   export type WatchFragmentResult<TData = unknown> =
     ApolloCache.WatchFragmentResult<MaybeMasked<TData>>;
@@ -780,6 +783,7 @@ export declare namespace ApolloClient {
     export interface ReadFragmentOptions<
       TData,
       TVariables extends OperationVariables,
+      TFragmentVariables extends OperationVariables,
     > {
       /**
        * A GraphQL document created using the `gql` template string tag
@@ -788,7 +792,10 @@ export declare namespace ApolloClient {
        * document then you must also specify `fragmentName` to specify which
        * fragment is the root fragment.
        */
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
       /**
        * The name of the fragment in your GraphQL document to be used. If you do
@@ -816,7 +823,8 @@ export declare namespace ApolloClient {
     export interface ReadFragmentOptions<
       TData,
       TVariables extends OperationVariables,
-    > extends Base.ReadFragmentOptions<TData, TVariables> {
+      TFragmentVariables extends OperationVariables,
+    > extends Base.ReadFragmentOptions<TData, TVariables, TFragmentVariables> {
       /**
        * The root id to be used. This id should take the same form as the
        * value returned by the `cache.identify` function. If a value with your
@@ -840,8 +848,10 @@ export declare namespace ApolloClient {
   export type ReadFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.ReadFragmentOptions<TData, TVariables> &
+    TFragmentVariables extends OperationVariables,
+  > = Base.ReadFragmentOptions<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {
@@ -918,6 +928,7 @@ export declare namespace ApolloClient {
     export interface WriteFragmentOptions<
       TData,
       TVariables extends OperationVariables,
+      TFragmentVariables extends OperationVariables,
     > {
       /**
        * A GraphQL document created using the `gql` template string tag from
@@ -926,7 +937,10 @@ export declare namespace ApolloClient {
        * document then you must also specify `fragmentName` to specify which
        * fragment is the root fragment.
        */
-      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      fragment:
+        | DocumentNode
+        | TypedDocumentNode<TData, TVariables>
+        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
 
       /**
        * The name of the fragment in your GraphQL document to be used. If you do
@@ -955,15 +969,18 @@ export declare namespace ApolloClient {
   export type WriteFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.WriteFragmentOptions<TData, TVariables> &
+    TFragmentVariables extends OperationVariables,
+  > = Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {
     export interface WriteFragmentOptions<
       TData,
       TVariables extends OperationVariables,
-    > extends Base.WriteFragmentOptions<TData, TVariables> {
+      TFragmentVariables extends OperationVariables,
+    > extends Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> {
       /**
        * The root id to be used. This id should take the same form as the
        * value returned by the `cache.identify` function. If a value with your
@@ -986,6 +1003,11 @@ export declare namespace ApolloClient {
        * Any variables that your GraphQL fragments depend on.
        */
       variables?: TVariables;
+
+      /**
+       * Any fragment variables that your GraphQL fragments depend on.
+       */
+      fragmentVariables?: TFragmentVariables;
     }
   }
 
@@ -1578,8 +1600,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1588,8 +1615,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1597,8 +1629,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1607,8 +1644,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1617,8 +1659,13 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;
@@ -1627,15 +1674,25 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables>
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ): ApolloClient.ObservableFragment<TData | null>;
 
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<TData, TVariables>
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ):
     | ApolloClient.ObservableFragment<TData>
     | ApolloClient.ObservableFragment<Array<TData>> {
@@ -1686,8 +1743,13 @@ export class ApolloClient {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.ReadFragmentOptions<TData, TVariables>
+    options: ApolloClient.ReadFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ): Unmasked<TData> | null;
   /**
    * {@inheritDoc @apollo/client!ApolloClient#readFragment:member(1)}
@@ -1698,16 +1760,26 @@ export class ApolloClient {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.ReadFragmentOptions<TData, TVariables>,
+    options: ApolloClient.ReadFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >,
     optimistic: boolean
   ): Unmasked<TData> | null;
 
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.ReadFragmentOptions<TData, TVariables>,
+    options: ApolloClient.ReadFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >,
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
     return this.cache.readFragment<TData, TVariables>(
@@ -1750,8 +1822,13 @@ export class ApolloClient {
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WriteFragmentOptions<TData, TVariables>
+    options: ApolloClient.WriteFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    >
   ): Reference | undefined {
     const ref = this.cache.writeFragment<TData, TVariables>(options);
 

@@ -305,7 +305,7 @@ describe("abstract cache", () => {
 
     it("calls the readFragment & writeFragment methods with the options object", () => {
       const test = new TestCache();
-      const options: Cache.UpdateFragmentOptions<string, any> = {
+      const options: Cache.UpdateFragmentOptions<string, any, any> = {
         id: fragmentId,
         fragment,
         fragmentName: "a",

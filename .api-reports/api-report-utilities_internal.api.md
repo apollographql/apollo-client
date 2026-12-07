@@ -210,6 +210,10 @@ export namespace DocumentationTypes {
         dataState: "complete" | "streaming" | "partial" | "empty";
     }
     // (undocumented)
+    export interface FragmentVariableOptions<TFragmentVariables extends OperationVariables> {
+        fragmentVariables?: TFragmentVariables;
+    }
+    // (undocumented)
     export interface RxjsObservable<TData> {
         // (undocumented)
         pipe<OperatorResult>(...operators: [
@@ -272,6 +276,13 @@ export interface FragmentMap {
 
 // @internal @deprecated (undocumented)
 export type FragmentMapFunction = (fragmentName: string) => FragmentDefinitionNode | null;
+
+// @internal @deprecated (undocumented)
+export type FragmentVariablesOption<TFragmentVariables extends OperationVariables> = {} extends TFragmentVariables ? {
+    fragmentVariables?: TFragmentVariables;
+} : {
+    fragmentVariables: TFragmentVariables;
+};
 
 // @internal @deprecated (undocumented)
 export interface FulfilledPromise<TValue> extends Promise<TValue> {
@@ -436,6 +447,9 @@ export function isDocumentNode(value: unknown): value is DocumentNode;
 
 // @internal @deprecated (undocumented)
 export function isField(selection: SelectionNode): selection is FieldNode;
+
+// @public (undocumented)
+export function isFragmentRoot(selection: SelectionNode): boolean;
 
 // @public
 export type IsLooselyEqual<A, B> = [

@@ -26,7 +26,7 @@ type MaskedUser = {
   id: string;
 };
 
-test("binds variables to the fragment arguments of the root fragment", async () => {
+test("binds fragmentVariables to the fragment arguments of the root fragment", async () => {
   const fragment = gql`
     fragment UserCard($size: Int) on User {
       id
@@ -41,14 +41,73 @@ test("binds variables to the fragment arguments of the root fragment", async () 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
+  });
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () =>
+      useFragment({
+        fragment,
+        from: { __typename: "User", id: "1" },
+        fragmentVariables: { size: 96 },
+      }),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: { __typename: "User", id: "1", avatar: "large.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 96 },
+    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
+  });
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
+test("does not bind variables to the fragment arguments of the root fragment", async () => {
+  const fragment = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 96 },
+    data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   using _disabledAct = disableActEnvironment();
@@ -63,35 +122,18 @@ test("binds variables to the fragment arguments of the root fragment", async () 
   );
 
   await expect(takeSnapshot()).resolves.toStrictEqualTyped({
-    data: { __typename: "User", id: "1", avatar: "large.png" },
-    dataState: "complete",
-    complete: true,
-  });
-
-  client.writeFragment({
-    fragment,
-    variables: { size: 32 },
-    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
-  });
-
-  await expect(takeSnapshot).not.toRerender();
-
-  client.writeFragment({
-    fragment,
-    variables: { size: 96 },
-    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
-  });
-
-  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
-    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
-    dataState: "complete",
-    complete: true,
+    data: { __typename: "User", id: "1" },
+    dataState: "partial",
+    complete: false,
+    missing: {
+      avatar: "Can't find field 'avatar' on User:1 object",
+    },
   });
 
   await expect(takeSnapshot).not.toRerender();
 });
 
-test("reads data for the new root fragment arguments when variables change", async () => {
+test("reads data for the new root fragment arguments when fragmentVariables change", async () => {
   const fragment = gql`
     fragment UserCard($size: Int) on User {
       id
@@ -106,13 +148,13 @@ test("reads data for the new root fragment arguments when variables change", asy
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large.png" },
   });
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small.png" },
   });
 
@@ -122,7 +164,7 @@ test("reads data for the new root fragment arguments when variables change", asy
       useFragment({
         fragment,
         from: { __typename: "User", id: "1" },
-        variables: { size },
+        fragmentVariables: { size },
       }),
     {
       initialProps: { size: 96 },
@@ -146,7 +188,7 @@ test("reads data for the new root fragment arguments when variables change", asy
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -231,7 +273,7 @@ test("binds fragment arguments from a query result passed to from", async () => 
 
   client.writeFragment({
     fragment,
-    variables: { size: 32 },
+    fragmentVariables: { size: 32 },
     data: { __typename: "User", id: "1", avatar: "small-updated.png" },
   });
 
@@ -239,7 +281,7 @@ test("binds fragment arguments from a query result passed to from", async () => 
 
   client.writeFragment({
     fragment,
-    variables: { size: 96 },
+    fragmentVariables: { size: 96 },
     data: { __typename: "User", id: "1", avatar: "large-updated.png" },
   });
 
@@ -335,6 +377,538 @@ test("reads data for new fragment arguments when from changes to a query result 
 
   await expect(takeSnapshot()).resolves.toStrictEqualTyped({
     data: { __typename: "User", id: "1", avatar: "small.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
+test("uses explicit fragmentVariables instead of the fragment info of a query result passed to from", async () => {
+  const fragment = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: { __typename: "User"; id: string; avatar: string };
+    }>,
+    Record<string, never>
+  > = gql`
+    query Example {
+      user {
+        id
+        ...UserCard(size: 96)
+      }
+    }
+
+    ${fragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    data: { user: { __typename: "User", id: "1", avatar: "large.png" } },
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "small.png" },
+  });
+
+  const data = client.readQuery({ query });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      avatar: "large.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: {},
+        fragments: { UserCard: { variables: { size: 96 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () =>
+      useFragment({
+        fragment,
+        from: data.user,
+        fragmentVariables: { size: 32 },
+      }),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: { __typename: "User", id: "1", avatar: "small.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 96 },
+    data: { __typename: "User", id: "1", avatar: "large-updated.png" },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+
+  client.writeFragment({
+    fragment,
+    fragmentVariables: { size: 32 },
+    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
+  });
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: { __typename: "User", id: "1", avatar: "small-updated.png" },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
+test("uses explicit variables with the fragment info of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 55 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () =>
+      useFragment({
+        fragment: fooFragment,
+        fragmentName: "Foo",
+        from: data.user,
+        variables: { x: 5 },
+      }),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 55,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 100 },
+    },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+
+  client.writeQuery({
+    query,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 56 },
+    },
+  });
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 56,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
+test("uses explicit fragmentVariables with the operation variables of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const otherQuery = gql`
+    query Other($x: Int) {
+      user {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 22, value: 99 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () =>
+      useFragment({
+        fragment: fooFragment,
+        fragmentName: "Foo",
+        from: data.user,
+        fragmentVariables: { x: 2 },
+      }),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 22,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 10, value: 99 },
+    },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 23, value: 99 },
+    },
+  });
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 23,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
+test("uses explicit variables and fragmentVariables instead of the fragment info of a query result passed to from", async () => {
+  const barFragment = gql`
+    fragment Bar on User {
+      value(x: $x)
+    }
+  `;
+
+  const fooFragment = gql`
+    fragment Foo($x: Int!) on User {
+      id
+      fooValue: value(x: $x)
+      ...Bar
+    }
+
+    ${barFragment}
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: {
+        __typename: "User";
+        id: string;
+        fooValue: number;
+        value: number;
+      };
+    }>,
+    { x: number }
+  > = gql`
+    query Example($x: Int) {
+      user {
+        id
+        ...Foo(x: 1)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const otherQuery = gql`
+    query Other($x: Int) {
+      user {
+        id
+        ...Foo(x: 2)
+      }
+    }
+
+    ${fooFragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 1, value: 99 },
+    },
+  });
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 22, value: 55 },
+    },
+  });
+
+  const data = client.readQuery({ query, variables: { x: 99 } });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      fooValue: 1,
+      value: 99,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 99 },
+        fragments: { Foo: { variables: { x: 1 } } },
+      },
+    },
+  });
+  assert(data);
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () =>
+      useFragment({
+        fragment: fooFragment,
+        fragmentName: "Foo",
+        from: data.user,
+        variables: { x: 5 },
+        fragmentVariables: { x: 2 },
+      }),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 22,
+      value: 55,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
+    dataState: "complete",
+    complete: true,
+  });
+
+  client.writeQuery({
+    query,
+    variables: { x: 99 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 10, value: 100 },
+    },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+
+  client.writeQuery({
+    query: otherQuery,
+    variables: { x: 5 },
+    data: {
+      user: { __typename: "User", id: "1", fooValue: 23, value: 56 },
+    },
+  });
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    data: {
+      __typename: "User",
+      id: "1",
+      fooValue: 23,
+      value: 56,
+      [fragmentInfoSymbol]: {
+        operationVariables: { x: 5 },
+        fragments: {},
+      },
+    },
     dataState: "complete",
     complete: true,
   });

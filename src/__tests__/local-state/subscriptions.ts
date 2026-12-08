@@ -1,5 +1,5 @@
 import { gql } from "graphql-tag";
-import { of } from "rxjs";
+import { delay, of } from "rxjs";
 
 import { ApolloClient } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
@@ -72,4 +72,53 @@ describe("Basic functionality", () => {
     await expect(stream).toEmitTypedValue({ data: { field: 2, count: 2 } });
     await expect(stream).toComplete();
   });
+});
+
+test("resolves @client fields with read functions in subscription results", async () => {
+  const query = gql`
+    subscription {
+      user {
+        id
+        name
+        isOnline @client
+      }
+    }
+  `;
+
+  const link = new ApolloLink(() =>
+    of(
+      { data: { user: { __typename: "User", id: 1, name: "Luke" } } },
+      { data: { user: { __typename: "User", id: 2, name: "Han" } } }
+    ).pipe(delay(20))
+  );
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache({
+      typePolicies: {
+        User: {
+          fields: {
+            isOnline: {
+              read: (_, { readField }) => readField("id") === 1,
+            },
+          },
+        },
+      },
+    }),
+    link,
+    localState: new LocalState(),
+  });
+
+  const stream = new ObservableStream(client.subscribe({ query }));
+
+  await expect(stream).toEmitTypedValue({
+    data: {
+      user: { __typename: "User", id: 1, name: "Luke", isOnline: true },
+    },
+  });
+  await expect(stream).toEmitTypedValue({
+    data: {
+      user: { __typename: "User", id: 2, name: "Han", isOnline: false },
+    },
+  });
+  await expect(stream).toComplete();
 });

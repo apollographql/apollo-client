@@ -343,6 +343,7 @@ export abstract class EntityStore implements NormalizedCache {
             delete this.data[dataId];
           }
           this.group.dirty(dataId, "__exists");
+          forgetEntity(this, dataId);
         }
 
         return true;
@@ -819,6 +820,39 @@ export function maybeDependOnExistenceOfEntity(
   }
 }
 
+// Keys the entity by its storage object, which the Trie can hold weakly.
+// A dangling reference gets no key, because nothing would remove that object.
+export function makeEntityCacheKey(
+  store: EntityStore,
+  selectionSet: SelectionSetNode,
+  dataId: string,
+  varString: string | undefined
+): object | undefined {
+  return store.policies.rootTypenamesById[dataId] || store["lookup"](dataId) ?
+      store.group.keyMaker.lookup(
+        selectionSet,
+        store.getStorage(dataId),
+        varString
+      )
+    : undefined;
+}
+
+// Must be called after store has deleted the whole entity
+function forgetEntity(store: EntityStore, dataId: string) {
+  let root = store;
+  while (root instanceof Layer) root = root.parent;
+  if (!(root instanceof Root)) return;
+
+  // Keep the storage object while a store below still has the entity:
+  // 1. The Root has it. A Layer that deleted the entity hides it from the
+  //    parent lookup, so we ask the Root directly
+  // 2. Only a parent Layer has it, because an optimistic update created it
+  const existing =
+    root["lookup"](dataId) ||
+    (store instanceof Layer && store.parent["lookup"](dataId));
+  if (!existing) root.storageTrie.remove(dataId);
+}
+
 class Root extends EntityStore {
   constructor({
     policies,
@@ -848,8 +882,15 @@ class Root extends EntityStore {
   }
 
   public readonly storageTrie = new Trie<StorageType>();
-  public getStorage(): StorageType {
-    return this.storageTrie.lookupArray(arguments);
+  public getStorage(
+    idOrObj: string | StoreObject,
+    ...storeFieldNames: (string | number)[]
+  ): StorageType {
+    const key =
+      typeof idOrObj === "string" && storeFieldNames.length ?
+        this.storageTrie.lookup(idOrObj)
+      : idOrObj;
+    return this.storageTrie.lookup(key, ...storeFieldNames);
   }
 }
 EntityStore.Root = Root;

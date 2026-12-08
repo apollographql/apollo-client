@@ -7,7 +7,7 @@ import { ApolloLink } from "@apollo/client/link";
 import { LocalState } from "@apollo/client/local-state";
 import { ObservableStream } from "@apollo/client/testing/internal";
 
-it("should not break subscriptions", async () => {
+test("should not break subscriptions", async () => {
   const query = gql`
     subscription {
       field
@@ -37,7 +37,7 @@ it("should not break subscriptions", async () => {
   await expect(stream).toComplete();
 });
 
-it("should be able to mix @client fields with subscription results", async () => {
+test("should be able to mix @client fields with subscription results", async () => {
   const query = gql`
     subscription {
       field

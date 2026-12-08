@@ -7,71 +7,69 @@ import { ApolloLink } from "@apollo/client/link";
 import { LocalState } from "@apollo/client/local-state";
 import { ObservableStream } from "@apollo/client/testing/internal";
 
-describe("Basic functionality", () => {
-  it("should not break subscriptions", async () => {
-    const query = gql`
-      subscription {
-        field
-      }
-    `;
+it("should not break subscriptions", async () => {
+  const query = gql`
+    subscription {
+      field
+    }
+  `;
 
-    const link = new ApolloLink(() =>
-      of({ data: { field: 1 } }, { data: { field: 2 } })
-    );
+  const link = new ApolloLink(() =>
+    of({ data: { field: 1 } }, { data: { field: 2 } })
+  );
 
-    const client = new ApolloClient({
-      cache: new InMemoryCache(),
-      link,
-      localState: new LocalState({
-        resolvers: {
-          Query: {
-            count: () => 0,
-          },
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link,
+    localState: new LocalState({
+      resolvers: {
+        Query: {
+          count: () => 0,
         },
-      }),
-    });
-
-    const stream = new ObservableStream(client.subscribe({ query }));
-
-    await expect(stream).toEmitTypedValue({ data: { field: 1 } });
-    await expect(stream).toEmitTypedValue({ data: { field: 2 } });
-    await expect(stream).toComplete();
+      },
+    }),
   });
 
-  it("should be able to mix @client fields with subscription results", async () => {
-    const query = gql`
-      subscription {
-        field
-        count @client
-      }
-    `;
+  const stream = new ObservableStream(client.subscribe({ query }));
 
-    const link = new ApolloLink(() =>
-      of({ data: { field: 1 } }, { data: { field: 2 } })
-    );
+  await expect(stream).toEmitTypedValue({ data: { field: 1 } });
+  await expect(stream).toEmitTypedValue({ data: { field: 2 } });
+  await expect(stream).toComplete();
+});
 
-    let subCounter = 0;
-    const client = new ApolloClient({
-      cache: new InMemoryCache(),
-      link,
-      localState: new LocalState({
-        resolvers: {
-          Subscription: {
-            count: () => {
-              subCounter += 1;
-              return subCounter;
-            },
+it("should be able to mix @client fields with subscription results", async () => {
+  const query = gql`
+    subscription {
+      field
+      count @client
+    }
+  `;
+
+  const link = new ApolloLink(() =>
+    of({ data: { field: 1 } }, { data: { field: 2 } })
+  );
+
+  let subCounter = 0;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link,
+    localState: new LocalState({
+      resolvers: {
+        Subscription: {
+          count: () => {
+            subCounter += 1;
+            return subCounter;
           },
         },
-      }),
-    });
-
-    const stream = new ObservableStream(client.subscribe({ query }));
-
-    await expect(stream).toEmitTypedValue({ data: { field: 1, count: 1 } });
-    await expect(stream).toEmitTypedValue({ data: { field: 2, count: 2 } });
-    await expect(stream).toComplete();
+      },
+    }),
   });
+
+  const stream = new ObservableStream(client.subscribe({ query }));
+
+  await expect(stream).toEmitTypedValue({ data: { field: 1, count: 1 } });
+  await expect(stream).toEmitTypedValue({ data: { field: 2, count: 2 } });
+  await expect(stream).toComplete();
 });
 
 test("resolves @client fields with read functions in subscription results", async () => {

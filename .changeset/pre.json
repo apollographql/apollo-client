@@ -1,0 +1,15 @@
+{
+  "mode": "pre",
+  "tag": "alpha",
+  "initialVersions": {
+    "@apollo/client": "4.3.7",
+    "@apollo/client-graphql-codegen": "2.2.0",
+    "@apollo/client-codemod-migrate-3-to-4": "1.0.2"
+  },
+  "changesets": [
+    "brave-foxes-unmask",
+    "pink-cooks-remember",
+    "quiet-owls-travel",
+    "ten-paws-roll"
+  ]
+}

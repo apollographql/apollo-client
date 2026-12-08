@@ -828,13 +828,18 @@ export function makeEntityCacheKey(
   dataId: string,
   varString: string | undefined
 ): object | undefined {
-  return store.policies.rootTypenamesById[dataId] || store["lookup"](dataId) ?
-      store.group.keyMaker.lookup(
-        selectionSet,
-        store.getStorage(dataId),
-        varString
-      )
-    : undefined;
+  if (!store["lookup"](dataId) && !store.policies.rootTypenamesById[dataId]) {
+    return;
+  }
+
+  let root = store;
+  while (root instanceof Layer) root = root.parent;
+
+  return store.group.keyMaker.lookupArray([
+    selectionSet,
+    (root as Root).storageTrie.lookupArray([dataId]),
+    varString,
+  ]);
 }
 
 // Must be called after store has deleted the whole entity

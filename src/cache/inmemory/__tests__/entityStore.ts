@@ -2610,6 +2610,30 @@ describe("memory for removed entities", () => {
     await expect(storages[0]).toBeGarbageCollected();
   });
 
+  it("frees the field storage of an entity from a discarded optimistic layer without result caching", async () => {
+    const storages: WeakRef<object>[] = [];
+    const cache = new InMemoryCache({
+      resultCaching: false,
+      typePolicies: {
+        Comment: {
+          fields: {
+            body(body, { storage }) {
+              storages.push(new WeakRef(storage));
+              return body;
+            },
+          },
+        },
+      },
+    });
+    cache.recordOptimisticTransaction(writeComment, "layer");
+    cache.readQuery({ query, optimistic: true });
+    await expect(storages[0]).not.toBeGarbageCollected();
+
+    cache.removeOptimistic("layer");
+
+    await expect(storages[0]).toBeGarbageCollected();
+  });
+
   it("does not make a cache key for a dangling reference", () => {
     const cache = new InMemoryCache();
 

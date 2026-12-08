@@ -839,18 +839,19 @@ export function makeEntityCacheKey(
 
 // Must be called after store has deleted the whole entity
 function forgetEntity(store: EntityStore, dataId: string) {
-  let root = store;
-  while (root instanceof Layer) root = root.parent;
-  if (!(root instanceof Root)) return;
+  // Keep the storage object while a store below still has the entity. A
+  // lookup stops at a Layer that deleted the entity, so we check the data of
+  // each store below
+  let below = store;
+  while (below instanceof Layer) {
+    below = below.parent;
+    if (below["data"][dataId]) return;
+  }
 
-  // Keep the storage object while a store below still has the entity:
-  // 1. The Root has it. A Layer that deleted the entity hides it from the
-  //    parent lookup, so we ask the Root directly
-  // 2. Only a parent Layer has it, because an optimistic update created it
-  const existing =
-    root["lookup"](dataId) ||
-    (store instanceof Layer && store.parent["lookup"](dataId));
-  if (!existing) root.storageTrie.remove(dataId);
+  // The lookup is true for a root ID, which keeps its storage object
+  if (below instanceof Root && !below["lookup"](dataId)) {
+    below.storageTrie.remove(dataId);
+  }
 }
 
 class Root extends EntityStore {

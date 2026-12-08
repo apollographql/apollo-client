@@ -2659,6 +2659,23 @@ describe("memory for removed entities", () => {
     expect(cache["optimisticData"].getStorage("Comment:1")).toBe(storage);
   });
 
+  it("keeps the storage of an entity that a lower layer still has when a layer above its optimistic deletion is discarded", () => {
+    const cache = new InMemoryCache();
+    cache.recordOptimisticTransaction(writeComment, "below");
+    const storage = cache["optimisticData"].getStorage("Comment:1");
+    cache.recordOptimisticTransaction(
+      (cache) =>
+        cache.modify({ id: "Comment:1", fields: (_, { DELETE }) => DELETE }),
+      "deletion"
+    );
+    cache.recordOptimisticTransaction(writeComment, "layer");
+
+    cache.removeOptimistic("layer");
+    cache.removeOptimistic("deletion");
+
+    expect(cache["optimisticData"].getStorage("Comment:1")).toBe(storage);
+  });
+
   it("returns the storage object of the entity for a dataId alone", () => {
     const cache = new InMemoryCache();
     writeComment(cache);

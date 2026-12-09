@@ -548,7 +548,8 @@ export class StoreReader {
                       (objectOrReference || {}) as StoreObject,
                       (scalar, value) => scalar.coerceToSerialized(value)
                     ),
-                    null,
+                    (_, value) =>
+                      typeof value === "bigint" ? value.toString() : value,
                     2
                   )}`
               }`,

@@ -539,21 +539,27 @@ export class StoreReader {
               : objectOrReference ? policies.identify(objectOrReference)[0]
               : undefined;
 
-            missing = missingMerger.merge(missing, {
-              [resultName]: `Can't find field '${selection.name.value}' on ${
-                id ?
-                  `${id} object`
-                : `object ${JSON.stringify(
-                    policies.coerceStoreObject(
-                      (objectOrReference || {}) as StoreObject,
-                      (scalar, value) => scalar.coerceToSerialized(value)
-                    ),
-                    (_, value) =>
-                      typeof value === "bigint" ? value.toString() : value,
-                    2
-                  )}`
-              }`,
-            });
+            try {
+              missing = missingMerger.merge(missing, {
+                [resultName]: `Can't find field '${selection.name.value}' on ${
+                  id ?
+                    `${id} object`
+                  : `object ${JSON.stringify(
+                      policies.coerceStoreObject(
+                        (objectOrReference || {}) as StoreObject,
+                        (scalar, value) => scalar.coerceToSerialized(value)
+                      ),
+                      (_, value) =>
+                        typeof value === "bigint" ? value.toString() : value,
+                      2
+                    )}`
+                }`,
+              });
+            } catch {
+              missing = missingMerger.merge(missing, {
+                [resultName]: `Can't find field '${selection.name.value}' on object`,
+              });
+            }
 
             dataState = mergeDataState(dataState, "empty");
           }

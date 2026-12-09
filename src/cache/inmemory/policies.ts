@@ -996,7 +996,29 @@ export class Policies {
     return scalar ? scalar.coerceToSerialized(value) : value;
   }
 
-  public coerceStoreObject(
+  public coerceStoreObjectToSerialized(
+    obj: StoreObject,
+    typename = obj.__typename
+  ): StoreObject {
+    return this.coerceStoreObject(
+      obj,
+      (scalar, value) => scalar.coerceToSerialized(value),
+      typename
+    );
+  }
+
+  public coerceStoreObjectToParsed(
+    obj: StoreObject,
+    typename = obj.__typename
+  ): StoreObject {
+    return this.coerceStoreObject(
+      obj,
+      (scalar, value) => scalar.coerceToParsed(value),
+      typename
+    );
+  }
+
+  private coerceStoreObject(
     obj: StoreObject,
     coerce: (scalar: Scalar<any, any>, value: unknown) => unknown,
     typename = obj.__typename

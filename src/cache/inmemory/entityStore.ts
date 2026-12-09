@@ -133,9 +133,8 @@ export abstract class EntityStore implements NormalizedCache {
 
     // Parse all scalars before merging so that the storeObjectReconciler can
     // deep compare the parsed value with the existing value
-    incoming = this.policies.coerceStoreObject(
+    incoming = this.policies.coerceStoreObjectToParsed(
       incoming,
-      (scalar, value) => scalar.coerceToParsed(value),
       incoming.__typename ||
         existing?.__typename ||
         this.policies.rootTypenamesById[dataId]
@@ -407,9 +406,8 @@ export abstract class EntityStore implements NormalizedCache {
         Object.entries(obj).map(([dataId, storeObject]) => [
           dataId,
           storeObject &&
-            this.policies.coerceStoreObject(
+            this.policies.coerceStoreObjectToSerialized(
               storeObject,
-              (scalar, value) => scalar.coerceToSerialized(value),
               storeObject?.__typename || this.policies.rootTypenamesById[dataId]
             ),
         ])

@@ -545,9 +545,8 @@ export class StoreReader {
                   id ?
                     `${id} object`
                   : `object ${JSON.stringify(
-                      policies.coerceStoreObject(
-                        (objectOrReference || {}) as StoreObject,
-                        (scalar, value) => scalar.coerceToSerialized(value)
+                      policies.coerceStoreObjectToSerialized(
+                        (objectOrReference || {}) as StoreObject
                       ),
                       (_, value) =>
                         typeof value === "bigint" ? value.toString() : value,

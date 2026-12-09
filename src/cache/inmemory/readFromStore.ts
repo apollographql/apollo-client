@@ -1173,14 +1173,15 @@ function mergeDataState(
 }
 
 function missingFieldObjectDescription(
-  objectOrReference: StoreObject | Reference,
+  objectOrReference: StoreObject | Reference | undefined,
   policies: Policies
 ) {
   if (isReference(objectOrReference)) {
     return `${objectOrReference.__ref} object`;
   }
 
-  const [id] = policies.identify(objectOrReference);
+  const id =
+    objectOrReference ? policies.identify(objectOrReference)[0] : undefined;
 
   if (id) {
     return `${id} object`;
@@ -1188,12 +1189,12 @@ function missingFieldObjectDescription(
 
   try {
     return `object ${JSON.stringify(
-      policies.coerceStoreObjectToSerialized(objectOrReference),
+      policies.coerceStoreObjectToSerialized(objectOrReference || {}),
       (_, value) => (typeof value === "bigint" ? value.toString() : value),
       2
     )}`;
   } catch {
-    return objectOrReference.__typename ?
+    return objectOrReference?.__typename ?
         `object of type ${objectOrReference.__typename}`
       : "object";
   }

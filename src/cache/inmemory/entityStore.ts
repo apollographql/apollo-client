@@ -14,15 +14,11 @@ import { __DEV__ } from "@apollo/client/utilities/environment";
 import {
   DeepMerger,
   isNonNullObject,
-  isPlainObject,
   makeReference,
-  matchScalarList,
   maybeDeepFreeze,
-  unwrapScalarType,
 } from "@apollo/client/utilities/internal";
 import { invariant } from "@apollo/client/utilities/invariant";
 
-import type { Scalar } from "../core/Scalar.js";
 import type { Cache } from "../core/types/Cache.js";
 import type {
   CanReadFunction,
@@ -38,11 +34,7 @@ import type {
 
 import { fieldNameFromStoreName, hasOwn } from "./helpers.js";
 import type { Policies, StorageType } from "./policies.js";
-import type {
-  NormalizedCache,
-  NormalizedCacheObject,
-  ScalarType,
-} from "./types.js";
+import type { NormalizedCache, NormalizedCacheObject } from "./types.js";
 
 const DELETE = {} as DeleteModifier;
 const delModifier: Modifier<any> = () => DELETE;

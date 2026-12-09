@@ -402,7 +402,7 @@ export abstract class EntityStore implements NormalizedCache {
   public extract(): NormalizedCacheObject {
     let obj = this.toObject();
 
-    if (this.hasScalarConfig()) {
+    if (this.policies.cache.configuresScalars()) {
       obj = Object.fromEntries(
         Object.entries(obj).map(([dataId, storeObject]) => [
           dataId,
@@ -426,10 +426,6 @@ export abstract class EntityStore implements NormalizedCache {
       obj.__META = { extraRootIds: extraRootIds.sort() };
     }
     return obj;
-  }
-
-  private hasScalarConfig() {
-    return !!this.policies.cache["config"].scalars;
   }
 
   public replace(newData: NormalizedCacheObject | null): void {

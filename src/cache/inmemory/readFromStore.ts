@@ -1187,7 +1187,7 @@ function missingFieldObjectDescription(
   }
 
   try {
-    `object ${JSON.stringify(
+    return `object ${JSON.stringify(
       policies.coerceStoreObjectToSerialized(objectOrReference),
       (_, value) => (typeof value === "bigint" ? value.toString() : value),
       2

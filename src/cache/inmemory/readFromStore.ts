@@ -1176,23 +1176,24 @@ function missingFieldObjectDescription(
   objectOrReference: StoreObject | Reference,
   policies: Policies
 ) {
-  const id =
-    isReference(objectOrReference) ? objectOrReference.__ref
-    : objectOrReference ? policies.identify(objectOrReference)[0]
-    : undefined;
+  if (isReference(objectOrReference)) {
+    return `${objectOrReference.__ref} object`;
+  }
+
+  const [id] = policies.identify(objectOrReference);
+
+  if (id) {
+    return `${id} object`;
+  }
 
   try {
-    return id ?
-        `${id} object`
-      : `object ${JSON.stringify(
-          policies.coerceStoreObjectToSerialized(
-            (objectOrReference || {}) as StoreObject
-          ),
-          (_, value) => (typeof value === "bigint" ? value.toString() : value),
-          2
-        )}`;
+    `object ${JSON.stringify(
+      policies.coerceStoreObjectToSerialized(objectOrReference),
+      (_, value) => (typeof value === "bigint" ? value.toString() : value),
+      2
+    )}`;
   } catch {
-    return "__typename" in objectOrReference ?
+    return objectOrReference.__typename ?
         `object of type ${objectOrReference.__typename}`
       : "object";
   }

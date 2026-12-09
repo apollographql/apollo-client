@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
-import { InMemoryCache } from "@apollo/client/cache";
-import { dateScalar } from "@apollo/client/testing/internal";
+import { InMemoryCache, MissingFieldError } from "@apollo/client/cache";
+import { bigIntScalar, dateScalar } from "@apollo/client/testing/internal";
 
 test("serializes scalar variables used in field arguments", () => {
   const cache = new InMemoryCache({
@@ -250,5 +250,98 @@ test("returns parsed custom scalar fields", () => {
       __typename: "Event",
       startDate: new Date(2026, 0, 1),
     },
+  });
+});
+
+// https://github.com/apollographql/apollo-client/issues/13551
+test("does not throw when a field is missing on an embedded object holding a bigint scalar", () => {
+  const cache = new InMemoryCache({
+    scalars: {
+      BigInt: bigIntScalar,
+    },
+    typePolicies: {
+      Details: {
+        fields: {
+          sid: {
+            scalar: "BigInt",
+          },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query WriteProduct {
+        product {
+          id
+          details {
+            sid
+          }
+        }
+      }
+    `,
+    data: {
+      product: {
+        __typename: "Product",
+        id: "1",
+        details: {
+          __typename: "Details",
+          sid: 1n,
+        },
+      },
+    },
+  });
+
+  const readQuery = gql`
+    query ReadProduct {
+      product {
+        id
+        details {
+          sid
+          extra
+        }
+      }
+    }
+  `;
+
+  expect(cache.readQuery({ query: readQuery })).toBeNull();
+
+  const message = `Can't find field 'extra' on object ${JSON.stringify(
+    { __typename: "Details", sid: "1" },
+    null,
+    2
+  )}`;
+
+  expect(
+    cache.diff({
+      query: readQuery,
+      returnPartialData: true,
+      optimistic: true,
+    })
+  ).toStrictEqualTyped({
+    result: {
+      product: {
+        __typename: "Product",
+        id: "1",
+        details: {
+          __typename: "Details",
+          sid: 1n,
+        },
+      },
+    },
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      {
+        product: {
+          details: {
+            extra: message,
+          },
+        },
+      },
+      readQuery,
+      {}
+    ),
   });
 });

@@ -2358,4 +2358,63 @@ describe("lazy MissingFieldError diagnostics", () => {
       ),
     });
   });
+
+  it("missing message falls back cleanly for non-serializable embedded parents", () => {
+    const cache = new InMemoryCache();
+
+    const circular: Record<string, unknown> = { __typename: "Profile" };
+    circular.self = circular;
+
+    cache.writeQuery({
+      query: gql`
+        query {
+          profile {
+            meta
+          }
+        }
+      `,
+      data: {
+        profile: {
+          __typename: "Profile",
+          meta: circular,
+        },
+      },
+    });
+
+    const query = gql`
+      query {
+        profile {
+          meta
+          missing
+        }
+      }
+    `;
+
+    expect(cache.readQuery({ query })).toBeNull();
+
+    const diff = cache.diff({
+      query,
+      returnPartialData: true,
+      optimistic: true,
+    });
+
+    const message = "Can't find field 'missing' on object <non-serializable>";
+
+    expect(diff.complete).toBe(false);
+    expect(diff.result).toEqual({
+      profile: { __typename: "Profile", meta: circular },
+    });
+    expect(diff.missing).toEqual(
+      new MissingFieldError(
+        message,
+        {
+          profile: {
+            missing: message,
+          },
+        },
+        query,
+        {}
+      )
+    );
+  });
 });

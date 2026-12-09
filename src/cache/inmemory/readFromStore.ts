@@ -543,7 +543,7 @@ export class StoreReader {
               [resultName]: `Can't find field '${selection.name.value}' on ${
                 id ?
                   `${id} object`
-                : `object ${JSON.stringify(objectOrReference || {}, null, 2)}`
+                : `object ${stringifyStoreObject(objectOrReference || {})}`
               }`,
             });
 
@@ -1014,6 +1014,18 @@ export class StoreReader {
     changed ||= pruned.length !== array.length;
 
     return { result: changed ? pruned : array, dataState };
+  }
+}
+
+function stringifyStoreObject(object: StoreObject | Reference): string {
+  try {
+    return JSON.stringify(
+      object,
+      (_, value) => (typeof value === "bigint" ? value.toString() : value),
+      2
+    );
+  } catch {
+    return "<non-serializable>";
   }
 }
 

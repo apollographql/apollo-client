@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { InMemoryCache, MissingFieldError } from "@apollo/client/cache";
+import { InMemoryCache, MissingFieldError, Scalar } from "@apollo/client/cache";
 import {
   bigIntScalar,
   dateScalar,
@@ -540,6 +540,64 @@ test("does not throw when a non-JSON-serializable value without scalar config is
     null,
     2
   )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { product: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      product: { __typename: "Product", sku: 5n },
+    },
+  });
+});
+
+test("falls back to the typename when the object in a missing field error cannot be serialized", () => {
+  const cache = new InMemoryCache({
+    scalars: {
+      BigInt: new Scalar<string, bigint>({
+        serialize: () => {
+          throw new Error("Cannot serialize");
+        },
+        parse: (value) => BigInt(value),
+        is: (value) => typeof value === "bigint",
+      }),
+    },
+    typePolicies: {
+      Product: {
+        fields: {
+          sku: { scalar: "BigInt" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: "5" },
+    },
+  });
+
+  const query = gql`
+    query Product {
+      product {
+        sku
+        name
+      }
+    }
+  `;
+
+  const message = "Can't find field 'name' on object of type Product";
 
   expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
     complete: false,

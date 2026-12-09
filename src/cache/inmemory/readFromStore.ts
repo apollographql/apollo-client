@@ -543,7 +543,14 @@ export class StoreReader {
               [resultName]: `Can't find field '${selection.name.value}' on ${
                 id ?
                   `${id} object`
-                : `object ${JSON.stringify(objectOrReference || {}, null, 2)}`
+                : `object ${JSON.stringify(
+                    policies.coerceStoreObject(
+                      (objectOrReference || {}) as StoreObject,
+                      (scalar, value) => scalar.coerceToSerialized(value)
+                    ),
+                    null,
+                    2
+                  )}`
               }`,
             });
 

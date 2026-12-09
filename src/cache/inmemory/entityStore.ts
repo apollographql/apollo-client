@@ -141,7 +141,7 @@ export abstract class EntityStore implements NormalizedCache {
 
     // Parse all scalars before merging so that the storeObjectReconciler can
     // deep compare the parsed value with the existing value
-    incoming = this.coerceStoreObject(
+    incoming = this.policies.coerceStoreObject(
       incoming,
       (scalar, value) => scalar.coerceToParsed(value),
       incoming.__typename ||
@@ -415,7 +415,7 @@ export abstract class EntityStore implements NormalizedCache {
         Object.entries(obj).map(([dataId, storeObject]) => [
           dataId,
           storeObject &&
-            this.coerceStoreObject(
+            this.policies.coerceStoreObject(
               storeObject,
               (scalar, value) => scalar.coerceToSerialized(value),
               storeObject?.__typename || this.policies.rootTypenamesById[dataId]
@@ -438,90 +438,6 @@ export abstract class EntityStore implements NormalizedCache {
 
   private hasScalarConfig() {
     return !!this.policies.cache["config"].scalars;
-  }
-
-  private coerceStoreObject(
-    obj: StoreObject,
-    coerce: (scalar: Scalar<any, any>, value: unknown) => unknown,
-    typename = obj.__typename
-  ): StoreObject {
-    if (!typename || !this.hasScalarConfig()) {
-      return obj;
-    }
-
-    let changed = false;
-
-    const entries = Object.entries(obj).map(([storeFieldName, value]) => {
-      const fieldName = fieldNameFromStoreName(storeFieldName);
-      const scalarType = this.policies.getScalarTypeForField(
-        typename,
-        fieldName
-      );
-
-      const newValue = this.coerceValue(
-        value,
-        coerce,
-        scalarType,
-        `${typename}.${fieldName}`
-      );
-      changed ||= newValue !== value;
-
-      return [storeFieldName, newValue];
-    });
-
-    return changed ? Object.fromEntries(entries) : obj;
-  }
-
-  private coerceValue(
-    value: unknown,
-    coerce: (scalar: Scalar<any, any>, value: unknown) => unknown,
-    scalarType: ScalarType | undefined,
-    coordinate: string
-  ): unknown {
-    if (value == null) {
-      return value;
-    }
-
-    if (scalarType) {
-      const match = matchScalarList(scalarType);
-
-      if (match) {
-        if (Array.isArray(value)) {
-          return value.map((item) =>
-            this.coerceValue(item, coerce, match[1], coordinate)
-          );
-        } else {
-          if (__DEV__) {
-            invariant.warn(
-              "The custom scalar configuration for '%s' uses list type '%s', but the value is not an array. The value was coerced as '%s' anyway.",
-              coordinate,
-              scalarType,
-              unwrapScalarType(scalarType)
-            );
-          }
-        }
-      }
-
-      const scalar = this.policies.cache.getScalar(
-        unwrapScalarType(scalarType)
-      );
-
-      if (scalar) {
-        return coerce(scalar, value);
-      }
-    }
-
-    if (Array.isArray(value)) {
-      return value.map((item) =>
-        this.coerceValue(item, coerce, scalarType, coordinate)
-      );
-    }
-
-    if (isPlainObject(value) && "__typename" in value) {
-      return this.coerceStoreObject(value, coerce);
-    }
-
-    return value;
   }
 
   public replace(newData: NormalizedCacheObject | null): void {

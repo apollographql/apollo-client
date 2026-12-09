@@ -8,7 +8,7 @@ import type {
 } from "graphql";
 import { Kind } from "graphql";
 
-import type { OperationVariables } from "@apollo/client";
+import type { OperationVariables, Scalar } from "@apollo/client";
 import type { Incremental } from "@apollo/client/incremental";
 import { disableWarningsSlot } from "@apollo/client/masking";
 import type {
@@ -20,6 +20,7 @@ import { isReference } from "@apollo/client/utilities";
 import { __DEV__ } from "@apollo/client/utilities/environment";
 import type { FragmentMap } from "@apollo/client/utilities/internal";
 import {
+  isPlainObject,
   matchScalarList,
   streamInfoSymbol,
   unwrapScalarType,
@@ -993,6 +994,85 @@ export class Policies {
 
     const scalar = this.cache.getScalar(unwrapScalarType(scalarType));
     return scalar ? scalar.coerceToSerialized(value) : value;
+  }
+
+  public coerceStoreObject(
+    obj: StoreObject,
+    coerce: (scalar: Scalar<any, any>, value: unknown) => unknown,
+    typename = obj.__typename
+  ): StoreObject {
+    if (!typename || !this.cache.configuresScalars()) {
+      return obj;
+    }
+
+    let changed = false;
+
+    const entries = Object.entries(obj).map(([storeFieldName, value]) => {
+      const fieldName = fieldNameFromStoreName(storeFieldName);
+      const scalarType = this.getScalarTypeForField(typename, fieldName);
+
+      const newValue = this.coerceValue(
+        value,
+        coerce,
+        scalarType,
+        `${typename}.${fieldName}`
+      );
+      changed ||= newValue !== value;
+
+      return [storeFieldName, newValue];
+    });
+
+    return changed ? Object.fromEntries(entries) : obj;
+  }
+
+  private coerceValue(
+    value: unknown,
+    coerce: (scalar: Scalar<any, any>, value: unknown) => unknown,
+    scalarType: ScalarType | undefined,
+    coordinate: string
+  ): unknown {
+    if (value == null) {
+      return value;
+    }
+
+    if (scalarType) {
+      const match = matchScalarList(scalarType);
+
+      if (match) {
+        if (Array.isArray(value)) {
+          return value.map((item) =>
+            this.coerceValue(item, coerce, match[1], coordinate)
+          );
+        } else {
+          if (__DEV__) {
+            invariant.warn(
+              "The custom scalar configuration for '%s' uses list type '%s', but the value is not an array. The value was coerced as '%s' anyway.",
+              coordinate,
+              scalarType,
+              unwrapScalarType(scalarType)
+            );
+          }
+        }
+      }
+
+      const scalar = this.cache.getScalar(unwrapScalarType(scalarType));
+
+      if (scalar) {
+        return coerce(scalar, value);
+      }
+    }
+
+    if (Array.isArray(value)) {
+      return value.map((item) =>
+        this.coerceValue(item, coerce, scalarType, coordinate)
+      );
+    }
+
+    if (isPlainObject(value) && "__typename" in value) {
+      return this.coerceStoreObject(value, coerce);
+    }
+
+    return value;
   }
 
   public readField<V = StoreValue>(

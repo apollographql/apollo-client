@@ -42,6 +42,7 @@ import type {
   SimpleCaseData,
 } from "@apollo/client/testing/internal";
 import {
+  createClientWrapper,
   renderAsync,
   setupPaginatedCase,
   setupSimpleCase,
@@ -4698,4 +4699,37 @@ it("throws when calling `subscribeToMore` before loading the query", async () =>
   }).toThrow(
     new InvariantError("The query has not been loaded. Please load the query.")
   );
+});
+
+test("refetch returns a promise with a `retain` function", async () => {
+  const query: TypedDocumentNode<{ hello: string }> = gql`
+    query {
+      hello
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: new MockLink([
+      { request: { query }, result: { data: { hello: "world" } } },
+      { request: { query }, result: { data: { hello: "refetched" } } },
+    ]),
+  });
+
+  await client.query({ query });
+
+  const { result } = renderHook(() => useLoadableQuery(query), {
+    wrapper: createClientWrapper(client),
+  });
+
+  act(() => result.current[0]());
+
+  let promise!: ReturnType<(typeof result.current)[2]["refetch"]>;
+  act(() => {
+    promise = result.current[2].refetch();
+  });
+
+  expect(promise.retain()).toBe(promise);
+  await expect(promise).resolves.toStrictEqualTyped({
+    data: { hello: "refetched" },
+  });
 });

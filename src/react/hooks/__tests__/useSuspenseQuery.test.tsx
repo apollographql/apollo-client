@@ -9595,3 +9595,38 @@ describe("useSuspenseQuery", () => {
     );
   }
 });
+
+test("refetch returns a promise with a `retain` function", async () => {
+  const query: TypedDocumentNode<{ hello: string }> = gql`
+    query {
+      hello
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: new MockLink([
+      { request: { query }, result: { data: { hello: "world" } } },
+      { request: { query }, result: { data: { hello: "refetched" } } },
+    ]),
+  });
+
+  const { result } = await renderHookAsync(() => useSuspenseQuery(query), {
+    wrapper: ({ children }) => (
+      <ApolloProvider client={client}>
+        <Suspense fallback="loading">{children}</Suspense>
+      </ApolloProvider>
+    ),
+  });
+
+  await waitFor(() => expect(result.current.data).toBeDefined());
+
+  let promise!: ReturnType<typeof result.current.refetch>;
+  act(() => {
+    promise = result.current.refetch();
+  });
+
+  expect(promise.retain()).toBe(promise);
+  await expect(promise).resolves.toStrictEqualTyped({
+    data: { hello: "refetched" },
+  });
+});

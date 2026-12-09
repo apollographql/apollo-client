@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, renderHook, screen } from "@testing-library/react";
 import {
   createRenderStream,
   disableActEnvironment,
@@ -2145,4 +2145,36 @@ test("can subscribe to subscriptions and react to cache updates via `subscribeTo
       variables: {},
     }
   );
+});
+
+test("refetch returns a promise with a `retain` function", async () => {
+  const query: TypedDocumentNode<{ hello: string }> = gql`
+    query {
+      hello
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: new MockLink([
+      { request: { query }, result: { data: { hello: "world" } } },
+      { request: { query }, result: { data: { hello: "refetched" } } },
+    ]),
+  });
+  await client.query({ query });
+
+  const preloaded = createQueryPreloader(client)(query);
+
+  const { result } = renderHook(() => useQueryRefHandlers(preloaded), {
+    wrapper: createClientWrapper(client),
+  });
+
+  let promise!: ReturnType<typeof result.current.refetch>;
+  act(() => {
+    promise = result.current.refetch();
+  });
+
+  expect(promise.retain()).toBe(promise);
+  await expect(promise).resolves.toStrictEqualTyped({
+    data: { hello: "refetched" },
+  });
 });

@@ -534,31 +534,14 @@ export class StoreReader {
 
         if (fieldValue === void 0) {
           if (!addTypenameToDocument.added(selection)) {
-            const id =
-              isReference(objectOrReference) ? objectOrReference.__ref
-              : objectOrReference ? policies.identify(objectOrReference)[0]
-              : undefined;
-
-            try {
-              missing = missingMerger.merge(missing, {
-                [resultName]: `Can't find field '${selection.name.value}' on ${
-                  id ?
-                    `${id} object`
-                  : `object ${JSON.stringify(
-                      policies.coerceStoreObjectToSerialized(
-                        (objectOrReference || {}) as StoreObject
-                      ),
-                      (_, value) =>
-                        typeof value === "bigint" ? value.toString() : value,
-                      2
-                    )}`
-                }`,
-              });
-            } catch {
-              missing = missingMerger.merge(missing, {
-                [resultName]: `Can't find field '${selection.name.value}' on object`,
-              });
-            }
+            missing = missingMerger.merge(missing, {
+              [resultName]: `Can't find field '${
+                selection.name.value
+              }' on ${missingFieldObjectDescription(
+                objectOrReference,
+                policies
+              )}`,
+            });
 
             dataState = mergeDataState(dataState, "empty");
           }
@@ -1187,4 +1170,30 @@ function mergeDataState(
   }
 
   return DATA_STATE_MERGES[current][next] || current;
+}
+
+function missingFieldObjectDescription(
+  objectOrReference: StoreObject | Reference,
+  policies: Policies
+) {
+  const id =
+    isReference(objectOrReference) ? objectOrReference.__ref
+    : objectOrReference ? policies.identify(objectOrReference)[0]
+    : undefined;
+
+  try {
+    return id ?
+        `${id} object`
+      : `object ${JSON.stringify(
+          policies.coerceStoreObjectToSerialized(
+            (objectOrReference || {}) as StoreObject
+          ),
+          (_, value) => (typeof value === "bigint" ? value.toString() : value),
+          2
+        )}`;
+  } catch {
+    return "__typename" in objectOrReference ?
+        `object of type ${objectOrReference.__typename}`
+      : "object";
+  }
 }

@@ -12,7 +12,7 @@ import {
   InMemoryCache,
   NetworkStatus,
 } from "@apollo/client";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { useQuery } from "@apollo/client/react";
 import {
   asyncIterableSubject,
@@ -57,7 +57,7 @@ test("should handle streamed queries", async () => {
   const client = new ApolloClient({
     link: createLink({ friendList: () => stream }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -166,7 +166,7 @@ test("should handle streamed queries with fetch policy no-cache", async () => {
   const client = new ApolloClient({
     link: createLink({ friendList: () => stream }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -275,7 +275,7 @@ test("should handle streamed queries with errors returned on the incremental bat
   const client = new ApolloClient({
     link: createLink({ friendList: () => stream }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -351,7 +351,7 @@ test('should handle streamed queries with errors returned on the incremental bat
   const client = new ApolloClient({
     link: createLink({ friendList: () => stream }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -502,7 +502,7 @@ test('returns eventually consistent data from streamed queries with data in the 
       },
     }),
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   client.writeQuery({
@@ -644,7 +644,7 @@ test('returns eventually consistent data from streamed queries with partial data
       },
     }),
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   // We know we are writing partial data to the cache so suppress the console

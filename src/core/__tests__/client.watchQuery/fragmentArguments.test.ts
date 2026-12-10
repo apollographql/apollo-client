@@ -12,7 +12,7 @@ import {
   NetworkStatus,
 } from "@apollo/client";
 import { createFragmentRegistry, InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { LocalState } from "@apollo/client/local-state";
 import { MockLink } from "@apollo/client/testing";
 import type { WithFragmentInfo } from "@apollo/client/testing/internal";
@@ -1791,7 +1791,7 @@ test("binds fragment arguments on a deferred fragment spread", async () => {
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(client.watchQuery({ query }));
@@ -1895,7 +1895,7 @@ test("uses a fragment argument in @defer", async () => {
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(client.watchQuery({ query }));
@@ -2004,7 +2004,7 @@ test("uses a fragment argument in @include while a deferred fragment is pending"
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(client.watchQuery({ query }));

@@ -9,7 +9,7 @@ import {
   InMemoryCache,
   NetworkStatus,
 } from "@apollo/client";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import {
   asyncIterableSubject,
   executeSchemaGraphQL17Alpha9,
@@ -51,7 +51,7 @@ test("handles streamed scalar lists", async () => {
   const client = new ApolloClient({
     link: createLink({ scalarList: ["apple", "banana", "orange"] }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -101,7 +101,7 @@ test("handles streamed multi-dimensional lists", async () => {
       ],
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -150,7 +150,7 @@ test("merges cache updates that happen concurrently", async () => {
   const client = new ApolloClient({
     link: stream.httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -248,7 +248,7 @@ test("handles errors from items before initialCount is reached", async () => {
         }),
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -328,7 +328,7 @@ test("handles errors from items after initialCount is reached", async () => {
         }),
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -415,7 +415,7 @@ test("handles final chunk without incremental value", async () => {
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -506,7 +506,7 @@ test("handles errors thrown before initialCount is reached", async () => {
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -561,7 +561,7 @@ test("handles errors thrown after initialCount is reached", async () => {
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -623,7 +623,7 @@ it("handles errors thrown due to null returned in non-null list items after init
       nonNullFriendList: () => [friends[0], null, friends[1]],
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -697,7 +697,7 @@ it("handles stream when in parent deferred fragment", async () => {
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -817,7 +817,7 @@ test("handles @defer inside @stream", async () => {
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -902,7 +902,7 @@ test('reports "complete" once a sibling @defer boundary resolves while a @stream
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1025,7 +1025,7 @@ test("can use custom merge function to combine cached and streamed lists", async
       friendList: () => friends.map((friend) => Promise.resolve(friend)),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1131,7 +1131,7 @@ test("provides streamFieldInfo to merge functions", async () => {
       friendList: () => friends.map((friend) => Promise.resolve(friend)),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1240,7 +1240,7 @@ test("returns correct streamFieldInfo when final chunk is only hasNext: false", 
       friendList: async () => friendStream,
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1381,7 +1381,7 @@ test("provides streamFieldInfo to merge functions in nested stream fields", asyn
       },
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1503,7 +1503,7 @@ test("provides streamFieldInfo to merge functions in sibling stream fields", asy
       nonNullFriendList: () => friends.map((friend) => Promise.resolve(friend)),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1674,7 +1674,7 @@ test("provides undefined streamFieldInfo to non-stream merge functions", async (
       nestedObject: () => ({}),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1769,7 +1769,7 @@ test("sets correct streamFieldInfo when field name is same in different location
       }),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -1921,7 +1921,7 @@ test("sets correct streamFieldInfo when stream field is inside another list", as
         })),
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -2116,7 +2116,7 @@ test("truncates array with default merge function on refetch when last chunk is 
       friendList: async () => friendStream,
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -2283,7 +2283,7 @@ test("truncates array when fetched array is shorter than cached array with cache
       friendList: async () => friendStream,
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -2405,7 +2405,7 @@ test('returns partial cached stream list data as "partial" while streaming with 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2547,7 +2547,7 @@ test("reports data as partial if a cache merge function returns partial data", a
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2668,7 +2668,7 @@ test("does not surface incomplete cached stream list items with returnPartialDat
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -2773,7 +2773,7 @@ test("emits stream items when network chunks are deeply equal to partial cached 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -2878,7 +2878,7 @@ test("hides a partial cached stream array until the network supplies stream item
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -2983,7 +2983,7 @@ test("fetches a partial stream array with a cache-first fetch policy", async () 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3051,7 +3051,7 @@ test("does not fetch a complete stream array with a cache-first fetch policy", a
     link: createLink({
       friendList: () => friends,
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3103,7 +3103,7 @@ test("returns empty for partial stream array for cache-only fetch policy", async
   const client = new ApolloClient({
     cache,
     link: createLink(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3150,7 +3150,7 @@ test("returns stream items with complete stream array for cache-only fetch polic
   const client = new ApolloClient({
     cache,
     link: createLink(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3214,7 +3214,7 @@ test("returns only streamed items with applied field read functions using a netw
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3313,7 +3313,7 @@ test("only returns streamed items with field read functions with complete array 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3430,7 +3430,7 @@ test("only returns streamed items from a partial array with a cache-and-network 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3504,7 +3504,7 @@ test("keeps all cached stream items including incomplete ones until the last chu
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3633,7 +3633,7 @@ test("does not surface incomplete cached fields on a streamed item after the net
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -3733,7 +3733,7 @@ test("prunes undelivered defer fragments from partial cached fields inside a `@d
   const client = new ApolloClient({
     cache,
     link: mock.httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -3937,7 +3937,7 @@ test("prunes each streamed list item's sibling `@defer` boundaries independently
   const client = new ApolloClient({
     cache,
     link: mock.httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4144,7 +4144,7 @@ test("does not surface complete cached `@defer` boundaries on streamed list item
   const client = new ApolloClient({
     cache,
     link: mock.httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -4307,7 +4307,7 @@ test("applies field read functions to streamed list items on intermediate and fi
       },
     }),
     link: createLink({ friendList: async () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -4422,7 +4422,7 @@ test("applies field read functions to streamed items while truncating length wit
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -4559,7 +4559,7 @@ test("applies field read functions to partial cached stream list data before and
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: async () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4680,7 +4680,7 @@ test("only reports streamed items from a partial stream array with a cache-first
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4790,7 +4790,7 @@ test("only reports streamed items from a partial stream array with a cache-and-n
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4903,7 +4903,7 @@ test("applies field read functions to residual complete stream list items while 
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: async () => iterableStream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5036,7 +5036,7 @@ test("applies field read functions when @stream delivers nested objects with ove
       },
     }),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -5232,7 +5232,7 @@ test("does not emit when no data added when a `@stream` completes while a `@defe
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(

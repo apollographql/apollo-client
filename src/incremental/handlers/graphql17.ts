@@ -368,7 +368,7 @@ class IncrementalRequest<TData>
 
 /**
  * Provides handling for the incremental delivery specification implemented by
- * graphql.js version `17.0.0-alpha.9`.
+ * graphql.js version `17.0.0`.
  */
 export class GraphQL17Handler
   implements Incremental.Handler<GraphQL17Handler.Chunk<any>>

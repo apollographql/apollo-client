@@ -116,27 +116,29 @@ class DeferRequest<TData extends Record<string, unknown>> implements Incremental
 }
 
 // @public (undocumented)
-export namespace GraphQL17Alpha9Handler {
+namespace GraphQL17Handler {
     // (undocumented)
-    export type Chunk<TData> = InitialResult<TData> | SubsequentResult<TData>;
+    type Chunk<TData> = InitialResult<TData> | SubsequentResult<TData>;
     // (undocumented)
-    export interface CompletedResult {
+    interface CompletedResult {
         // (undocumented)
         errors?: ReadonlyArray<GraphQLFormattedError>;
         // (undocumented)
         id: string;
     }
+    // @deprecated (undocumented)
+    type GraphQL17Alpha9Result = GraphQL17Result;
     // (undocumented)
-    export interface GraphQL17Alpha9Result extends HKT {
+    interface GraphQL17Result extends HKT {
         // (undocumented)
         arg1: unknown;
         // (undocumented)
         arg2: unknown;
         // (undocumented)
-        return: GraphQL17Alpha9Handler.Chunk<Record<string, unknown>>;
+        return: GraphQL17Handler.Chunk<Record<string, unknown>>;
     }
     // (undocumented)
-    export interface IncrementalDeferResult<TData = Record<string, unknown>> {
+    interface IncrementalDeferResult<TData = Record<string, unknown>> {
         // (undocumented)
         data: TData;
         // (undocumented)
@@ -149,9 +151,9 @@ export namespace GraphQL17Alpha9Handler {
         subPath?: Incremental.Path;
     }
     // (undocumented)
-    export type IncrementalResult<TData = unknown> = IncrementalDeferResult<TData> | IncrementalStreamResult<TData>;
+    type IncrementalResult<TData = unknown> = IncrementalDeferResult<TData> | IncrementalStreamResult<TData>;
     // (undocumented)
-    export interface IncrementalStreamResult<TData = ReadonlyArray<unknown>> {
+    interface IncrementalStreamResult<TData = ReadonlyArray<unknown>> {
         // (undocumented)
         errors?: ReadonlyArray<GraphQLFormattedError>;
         // (undocumented)
@@ -164,7 +166,7 @@ export namespace GraphQL17Alpha9Handler {
         subPath?: Incremental.Path;
     }
     // (undocumented)
-    export type InitialResult<TData = Record<string, unknown>> = {
+    type InitialResult<TData = Record<string, unknown>> = {
         data: TData;
         errors?: ReadonlyArray<GraphQLFormattedError>;
         pending: ReadonlyArray<PendingResult>;
@@ -172,7 +174,7 @@ export namespace GraphQL17Alpha9Handler {
         extensions?: Record<string, unknown>;
     };
     // (undocumented)
-    export interface PendingResult {
+    interface PendingResult {
         // (undocumented)
         id: string;
         // (undocumented)
@@ -181,7 +183,7 @@ export namespace GraphQL17Alpha9Handler {
         path: Incremental.Path;
     }
     // (undocumented)
-    export type SubsequentResult<TData = unknown> = {
+    type SubsequentResult<TData = unknown> = {
         hasNext: boolean;
         pending?: ReadonlyArray<PendingResult>;
         incremental?: ReadonlyArray<IncrementalResult<TData>>;
@@ -189,20 +191,20 @@ export namespace GraphQL17Alpha9Handler {
         extensions?: Record<string, unknown>;
     };
     // (undocumented)
-    export interface TypeOverrides {
+    interface TypeOverrides {
         // (undocumented)
-        AdditionalApolloLinkResultTypes: GraphQL17Alpha9Result;
+        AdditionalApolloLinkResultTypes: GraphQL17Result;
     }
 }
 
 // @public
-export class GraphQL17Alpha9Handler implements Incremental.Handler<GraphQL17Alpha9Handler.Chunk<any>> {
+class GraphQL17Handler implements Incremental.Handler<GraphQL17Handler.Chunk<any>> {
     // (undocumented)
     readonly documentTransform: DocumentTransform;
     // @internal @deprecated (undocumented)
     extractErrors(result: ApolloLink.Result<any>): GraphQLFormattedError[] | undefined;
     // @internal @deprecated (undocumented)
-    isIncrementalResult(result: ApolloLink.Result<any>): result is GraphQL17Alpha9Handler.InitialResult | GraphQL17Alpha9Handler.SubsequentResult;
+    isIncrementalResult(result: ApolloLink.Result<any>): result is GraphQL17Handler.InitialResult | GraphQL17Handler.SubsequentResult;
     // @internal @deprecated (undocumented)
     prepareRequest(request: ApolloLink.Request): ApolloLink.Request;
     // Warning: (ae-forgotten-export) The symbol "IncrementalRequest" needs to be exported by the entry point index.d.ts
@@ -210,6 +212,8 @@ export class GraphQL17Alpha9Handler implements Incremental.Handler<GraphQL17Alph
     // @internal @deprecated (undocumented)
     startRequest<TData>(opts: Incremental.StartRequestOptions): IncrementalRequest<TData>;
 }
+export { GraphQL17Handler as GraphQL17Alpha9Handler }
+export { GraphQL17Handler }
 
 // @public (undocumented)
 export namespace GraphQLCodegenIncremental {
@@ -335,10 +339,10 @@ export namespace Incremental {
 }
 
 // @public (undocumented)
-class IncrementalRequest<TData> implements Incremental.IncrementalRequest<GraphQL17Alpha9Handler.Chunk<TData>, TData> {
+class IncrementalRequest<TData> implements Incremental.IncrementalRequest<GraphQL17Handler.Chunk<TData>, TData> {
     constructor(input: Incremental.StartRequestOptions);
     // (undocumented)
-    handle(cacheData: TData | DeepPartial<TData> | null | undefined, chunk: GraphQL17Alpha9Handler.Chunk<TData>): FormattedExecutionResult<TData>;
+    handle(cacheData: TData | DeepPartial<TData> | null | undefined, chunk: GraphQL17Handler.Chunk<TData>): FormattedExecutionResult<TData>;
     // (undocumented)
     hasNext: boolean;
     // @internal @deprecated (undocumented)

@@ -5,7 +5,7 @@ import { delay, of } from "rxjs";
 
 import { ApolloClient, LocalStateError, NetworkStatus } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { ApolloLink } from "@apollo/client/link";
 import { LocalState } from "@apollo/client/local-state";
 import { MockSubscriptionLink } from "@apollo/client/testing";
@@ -1314,7 +1314,7 @@ describe("@client @export tests", () => {
       link: multipart.httpLink,
       cache: new InMemoryCache(),
       localState: new LocalState(),
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     client.writeQuery({
@@ -2013,7 +2013,7 @@ describe("@client @export tests", () => {
       link: multipart.httpLink,
       cache: new InMemoryCache(),
       localState: new LocalState(),
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     client.writeQuery({

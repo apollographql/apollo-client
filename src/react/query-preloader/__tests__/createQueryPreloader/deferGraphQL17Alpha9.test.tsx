@@ -9,7 +9,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import type { DataState } from "@apollo/client";
 import { ApolloClient, gql, NetworkStatus } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import type { QueryRef } from "@apollo/client/react";
 import {
   ApolloProvider,
@@ -102,7 +102,7 @@ test("suspends deferred queries until initial chunk loads then rerenders with de
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const preloadQuery = createQueryPreloader(client);

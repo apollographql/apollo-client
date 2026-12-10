@@ -17,7 +17,7 @@ import {
   InMemoryCache,
   NetworkStatus,
 } from "@apollo/client";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { useSuspenseQuery } from "@apollo/client/react";
 import {
   createClientWrapper,
@@ -112,7 +112,7 @@ test("suspends deferred queries until initial chunk loads then streams in data a
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -211,7 +211,7 @@ test.each<useSuspenseQuery.FetchPolicy>([
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link: httpLink,
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     using _disabledAct = disableActEnvironment();
@@ -316,7 +316,7 @@ test('does not suspend deferred queries with data in the cache and using a "cach
   const client = new ApolloClient({
     cache,
     link: ApolloLink.empty(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -382,7 +382,7 @@ test('does not suspend deferred queries with partial data in the cache and using
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -493,7 +493,7 @@ test('does not suspend deferred queries with data in the cache and using a "cach
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   client.writeQuery({
@@ -612,7 +612,7 @@ test("suspends deferred queries with lists and properly patches results", async 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -764,7 +764,7 @@ test("suspends queries with deferred fragments in lists and properly merges arra
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -921,7 +921,7 @@ test("incrementally rerenders data returned by a `refetch` for a deferred query"
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1103,7 +1103,7 @@ test("incrementally renders data returned after skipping a deferred query", asyn
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using __disabledAct = disableActEnvironment();
@@ -1226,7 +1226,7 @@ test("incrementally rerenders data returned by a `fetchMore` for a deferred quer
   const client = new ApolloClient({
     link: httpLink,
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1432,7 +1432,7 @@ test("throws network errors returned by deferred queries", async () => {
     link: new ApolloLink(() => {
       return throwError(() => new Error("Could not fetch")).pipe(delay(20));
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1485,7 +1485,7 @@ test("throws graphql errors returned by deferred queries", async () => {
         errors: [{ message: "Could not fetch greeting" }],
       }).pipe(delay(20));
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1541,7 +1541,7 @@ test("throws errors returned by deferred queries that include partial data", asy
         errors: [{ message: "Could not fetch greeting" }],
       }).pipe(delay(20));
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1597,7 +1597,7 @@ test("discards partial data and throws errors returned in incremental chunks", a
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1750,7 +1750,7 @@ test("adds partial data and does not throw errors returned in incremental chunks
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1922,7 +1922,7 @@ test("adds partial data and discards errors returned in incremental chunks with 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -2067,7 +2067,7 @@ test("can refetch and respond to cache updates after encountering an error in an
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();

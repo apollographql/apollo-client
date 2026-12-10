@@ -3,7 +3,7 @@ import { gql } from "graphql-tag";
 
 import { ApolloClient } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import {
   mockDeferStreamGraphQL17Alpha9,
   spyOnConsole,
@@ -46,7 +46,7 @@ test("merges nested deferred mutation fields without missing-field errors", asyn
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const promise = client.mutate({ mutation });
 
@@ -164,7 +164,7 @@ test("does not suppress warnings for missing deferred mutation fields after comp
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const promise = client.mutate({ mutation });
 

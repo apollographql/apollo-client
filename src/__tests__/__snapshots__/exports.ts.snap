@@ -155,6 +155,7 @@ Array [
   "Defer20220824Handler",
   "GraphQL17Alpha2Handler",
   "GraphQL17Alpha9Handler",
+  "GraphQL17Handler",
   "NotImplementedHandler",
 ]
 `;

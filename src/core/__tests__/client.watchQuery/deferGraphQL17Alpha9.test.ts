@@ -8,7 +8,7 @@ import {
   NetworkStatus,
 } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { ApolloLink } from "@apollo/client/link";
 import { LocalState } from "@apollo/client/local-state";
 import {
@@ -55,7 +55,7 @@ test("reports streaming after a failed alpha9 defer finishes with no-cache", asy
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const stream = new ObservableStream(
     client.watchQuery({ query, fetchPolicy: "no-cache", errorPolicy: "all" })
@@ -131,7 +131,7 @@ test("deduplicates queries as long as a query still has deferred chunks", async 
   const client = new ApolloClient({
     cache: new InMemoryCache({}),
     link: new ApolloLink(outgoingRequestSpy).concat(defer.httpLink),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query1 = new ObservableStream(
@@ -200,20 +200,19 @@ test("deduplicates queries as long as a query still has deferred chunks", async 
   await expect(query3).toEmitTypedValue(initialResult);
   expect(outgoingRequestSpy).toHaveBeenCalledTimes(1);
 
-  const firstChunk: GraphQL17Alpha9Handler.SubsequentResult<
-    Record<string, unknown>
-  > = {
-    incremental: [
-      {
-        data: {
-          name: "Leia",
+  const firstChunk: GraphQL17Handler.SubsequentResult<Record<string, unknown>> =
+    {
+      incremental: [
+        {
+          data: {
+            name: "Leia",
+          },
+          id: "0",
         },
-        id: "0",
-      },
-    ],
-    completed: [{ id: "0" }],
-    hasNext: true,
-  };
+      ],
+      completed: [{ id: "0" }],
+      hasNext: true,
+    };
   const resultAfterFirstChunk = structuredClone(
     initialResult
   ) as ObservableQuery.Result<any>;
@@ -231,7 +230,7 @@ test("deduplicates queries as long as a query still has deferred chunks", async 
   await expect(query4).toEmitTypedValue(resultAfterFirstChunk);
   expect(outgoingRequestSpy).toHaveBeenCalledTimes(1);
 
-  const secondChunk: GraphQL17Alpha9Handler.SubsequentResult<
+  const secondChunk: GraphQL17Handler.SubsequentResult<
     Record<string, unknown>
   > = {
     incremental: [
@@ -293,7 +292,7 @@ it.each([["cache-first"], ["no-cache"]] as const)(
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link: httpLink,
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     const observable = client.watchQuery({ query, fetchPolicy });
@@ -507,7 +506,7 @@ test('returns non-deferred cached data with a "cache-first" fetch policy and ret
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -615,7 +614,7 @@ test("does not return incomplete cached fields inside a deferred named fragment 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -722,7 +721,7 @@ test("does not surface incomplete cached fields from nested fragments inside a `
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -825,7 +824,7 @@ test("does not surface incomplete cached fields from a named fragment spread ins
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -932,7 +931,7 @@ test("does not surface incomplete cached defer-only fields under an overlapping 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -1056,7 +1055,7 @@ test("does not surface incomplete cached fields inside a list item `@defer` boun
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -1195,7 +1194,7 @@ test("does not surface incomplete cached fields inside a later sibling `@defer` 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -1350,7 +1349,7 @@ test("does not surface incomplete cached deep defer-only fields under an overlap
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -1484,7 +1483,7 @@ test("does not treat cached `__typename`-only data inside a `@defer` boundary as
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -1595,7 +1594,7 @@ test('returns partial non-deferred cached data with a "cache-first" fetch policy
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -1703,7 +1702,7 @@ test("reports dataState streaming from getCurrentResult when only deferred field
   const client = new ApolloClient({
     cache,
     link: ApolloLink.empty(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const observable = client.watchQuery({ query, returnPartialData: true });
@@ -1759,7 +1758,7 @@ test('returns partial deferred cached data as "partial" while streaming with a "
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -1877,7 +1876,7 @@ test('reports partial cached data inside a defer boundary as "partial" when the 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2011,7 +2010,7 @@ test("reports partial data correctly when a mid-stream request is abandoned and 
   const client = new ApolloClient({
     cache,
     link,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const observable = client.watchQuery({ query, returnPartialData: true });
@@ -2147,7 +2146,7 @@ test("emits empty then streaming results for deferred queries with no data in th
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2246,7 +2245,7 @@ test('reports overlapping deferred and non-deferred fields as "streaming" when o
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2361,7 +2360,7 @@ test('reports "streaming" when non-deferred fields for the same response key are
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2483,7 +2482,7 @@ test('reports "streaming" when non-deferred fields for the same response key com
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2614,7 +2613,7 @@ test('reports "streaming" when nested non-deferred fields are split across sibli
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2749,7 +2748,7 @@ test('reports "streaming" when one of multiple sibling `@defer` fragments has fu
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2883,7 +2882,7 @@ test('treats `@defer(if: false)` as a non-deferred fragment with a "cache-first"
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -2959,7 +2958,7 @@ test('evaluates `@defer(if: $variable)` as non-deferred when the variable is fal
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3059,7 +3058,7 @@ test('evaluates `@defer(if: $variable)` as deferred when the variable is true, r
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3185,7 +3184,7 @@ test("evaluates `@defer(if: $variable)` for overlapping fields so disabled-defer
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3303,7 +3302,7 @@ test('reports "streaming" instead of "partial" when the only unfulfilled field o
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3417,7 +3416,7 @@ test("reports the correct data state for `@defer` on a named fragment spread wit
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3530,7 +3529,7 @@ test('reports overlapping fields contributed by a non-deferred fragment spread a
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3636,7 +3635,7 @@ test('reports overlapping fields contributed by a non-deferred inline fragment a
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3751,7 +3750,7 @@ test("treats nested fragments inside a `@defer` boundary when deciding if the fr
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3863,7 +3862,7 @@ test("treats a named fragment spread inside a `@defer` boundary when deciding if
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -3979,7 +3978,7 @@ test('reports "partial" when a nested defer-only field is present under an overl
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4113,7 +4112,7 @@ test("merges non-deferred selections that contribute different subfields under t
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4227,7 +4226,7 @@ test('reports overlapping fields from a fragment spread repeated at the same sel
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4348,7 +4347,7 @@ test('reports overlapping fields from the same fragment spread used at different
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4470,7 +4469,7 @@ test('reports per-item `@defer` gaps on a list as "streaming" when every item is
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4576,7 +4575,7 @@ test('reports "streaming" when one list item\'s `@defer` has arrived and another
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4714,7 +4713,7 @@ test('reports overlapping deferred and non-deferred list fields as "streaming" w
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -4861,7 +4860,7 @@ test('reports "partial" when one list item has a started `@defer` that is still 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5011,7 +5010,7 @@ test('reports `@defer` nested under a field as "streaming" when only the nested 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5130,7 +5129,7 @@ test('reports "partial" when a later `@defer` boundary is incomplete and an earl
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5272,7 +5271,7 @@ test('reports "streaming" when two `@defer` fragments overlap and only the secon
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5404,7 +5403,7 @@ test('keeps a delivered `@defer` fragment\'s fields while a sibling fragment at 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5548,7 +5547,7 @@ test('reports "partial" when a deep defer-only field is present under an overlap
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5682,7 +5681,7 @@ test('reports overlapping fields gated by `@include` as "streaming" when the inc
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5788,7 +5787,7 @@ test('reports "streaming" when `@defer(if: false)` fields arrive in the initial 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5888,7 +5887,7 @@ test("uses response aliases when matching overlapping non-deferred and deferred 
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -5991,7 +5990,7 @@ test('reports "streaming" for nested `@defer` when the outer fragment has arrive
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6138,7 +6137,7 @@ test("does not treat `__typename`-only presence under a `@defer` as the fragment
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6258,7 +6257,7 @@ test('reports residual deferred cached data as "complete" while streaming with a
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6355,7 +6354,7 @@ test('reports complete cached deferred data as "complete" while streaming with a
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   client.writeQuery({
@@ -6472,7 +6471,7 @@ test('keeps complete cached deferred data when a defer boundary completes with e
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6600,7 +6599,7 @@ test('does not return complete cached deferred data while streaming with a "cach
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -6699,7 +6698,7 @@ test('does not return complete cached deferred data when a defer boundary comple
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6805,7 +6804,7 @@ test('does not return complete cached deferred data while streaming with a "cach
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -6905,7 +6904,7 @@ test('does not return complete cached deferred data when a defer boundary comple
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7013,7 +7012,7 @@ test('reports residual deferred cached data as "complete" while streaming with a
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7130,7 +7129,7 @@ test('prunes a list item\'s cached defer boundary while a sibling item has alrea
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7261,7 +7260,7 @@ test('does not return complete cached deferred data while streaming with a "netw
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7359,7 +7358,7 @@ test('keeps a non-deferred fragment\'s fields at a path with a pending defer bou
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7464,7 +7463,7 @@ test('does not return complete cached deferred data when a defer boundary comple
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7568,7 +7567,7 @@ test('does not return complete cached deferred data when a defer boundary comple
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7672,7 +7671,7 @@ test('does not return a partial cached defer boundary while streaming with a "ne
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7779,7 +7778,7 @@ test('does not return cached non-deferred data through a clean defer boundary wh
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7877,7 +7876,7 @@ test('does not return cached defer boundaries for list items while streaming wit
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -7992,7 +7991,7 @@ test('prunes a list item\'s cached defer boundary while a sibling item has alrea
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -8140,7 +8139,7 @@ test('prunes each list item\'s sibling `@defer` boundaries independently by labe
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -8371,7 +8370,7 @@ test("prunes the right list item's defer boundary when a spread fragment's neste
         },
       ],
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -8616,7 +8615,7 @@ test("prunes correctly when a spread fragment's nested `@defer` sits at the same
         },
       ],
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -8862,7 +8861,7 @@ test("prunes correctly when the same spread fragment's nested `@defer` resolves 
         },
       ],
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -9061,7 +9060,7 @@ test('does not leak complete or partial cached defer boundaries while streaming 
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -9168,7 +9167,7 @@ test('keeps residual deferred cache data as "complete" while streaming after a r
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const observable = client.watchQuery({ query });
@@ -9348,7 +9347,7 @@ test('keeps residual deferred cache data as "complete" while streaming after a r
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const observable = client.watchQuery({ query, errorPolicy: "all" });
@@ -9577,7 +9576,7 @@ test("treats a deferred field delivered as null as fulfilled rather than still m
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -9686,7 +9685,7 @@ test('applies field read functions to in-flight results while pruning cached def
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -9781,7 +9780,7 @@ test("applies field read functions to non-deferred fields while streaming deferr
       },
     }),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -9898,7 +9897,7 @@ test("applies field read functions to partial non-deferred cached data before an
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -10025,7 +10024,7 @@ test("applies field read functions when partial cache data in a defer boundary i
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -10147,7 +10146,7 @@ test("applies field read functions with overlapping non-deferred and deferred fi
       },
     }),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(client.watchQuery({ query }));
@@ -10278,7 +10277,7 @@ test("applies field read functions when complete cache data inside a defer bound
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const stream = new ObservableStream(
@@ -10393,7 +10392,7 @@ test("delivers cache updates written while a deferred response is still streamin
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: new ApolloLink(outgoingRequestSpy).concat(httpLink),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(
@@ -10503,7 +10502,7 @@ test("keeps dataState streaming for an optimistic cache write while a deferred r
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(
@@ -10622,7 +10621,7 @@ test("delivers an optimistic cache write while a deferred response is still stre
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(
@@ -10746,7 +10745,7 @@ test("delivers cache updates written while a deferred response is still streamin
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: new ApolloLink(outgoingRequestSpy).concat(httpLink),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using stream = new ObservableStream(
@@ -10886,7 +10885,7 @@ test.failing(
     const client = new ApolloClient({
       cache,
       link: ApolloLink.empty(),
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
       localState: new LocalState({
         resolvers: {
           Query: {
@@ -10975,7 +10974,7 @@ test("deeply nested defer doesn't cause cache to log errors about missing fields
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const stream = new ObservableStream(client.watchQuery({ query }));
 
@@ -11118,7 +11117,7 @@ test("keeps fields from all selections of a list field selected by both a field 
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const stream = new ObservableStream(client.watchQuery({ query }));
 
@@ -11233,7 +11232,7 @@ test("deeply nested defer still logs errors about missing non-deferred fields un
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const stream = new ObservableStream(client.watchQuery({ query }));
 

@@ -6,7 +6,7 @@ import { gql } from "graphql-tag";
 
 import { ApolloClient, CombinedGraphQLErrors } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { useMutation } from "@apollo/client/react";
 import {
   createClientWrapper,
@@ -39,7 +39,7 @@ test("resolves a deferred mutation with the full result", async () => {
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -157,7 +157,7 @@ test("resolves with resulting errors and calls onError callback", async () => {
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const onError = jest.fn();
@@ -267,7 +267,7 @@ test("calls the update function with the final merged result data", async () => 
   const client = new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();

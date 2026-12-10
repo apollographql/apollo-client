@@ -64,6 +64,7 @@ const react17TestFileIgnoreList = [
   "src/react/query-preloader/__tests__/createQueryPreloader.test.tsx",
   "src/react/query-preloader/__tests__/createQueryPreloader/*",
   "src/react/ssr/__tests__/prerenderStatic.test.tsx",
+  "src/react/ssr/__tests__/autoDisposeTimer.test.tsx",
   "src/react/ssr/__tests__/useQueryEndToEnd.test.tsx",
 ];
 
@@ -110,6 +111,7 @@ const standardReact18Config = {
   testPathIgnorePatterns: [
     ...reactSharedTestFileIgnoreList,
     "src/react/ssr/__tests__/prerenderStatic.test.tsx",
+    "src/react/ssr/__tests__/autoDisposeTimer.test.tsx",
   ],
   moduleNameMapper: {
     ...defaults.moduleNameMapper,

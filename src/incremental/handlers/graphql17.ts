@@ -21,14 +21,17 @@ import { invariant } from "@apollo/client/utilities/invariant";
 import type { Incremental } from "../types.js";
 
 export declare namespace GraphQL17Handler {
-  interface GraphQL17Alpha9Result extends HKT {
+  interface GraphQL17Result extends HKT {
     arg1: unknown; // TData
     arg2: unknown; // TExtensions
     return: GraphQL17Handler.Chunk<Record<string, unknown>>;
   }
 
+  /** @deprecated Use GraphQL17Result instead */
+  export type GraphQL17Alpha9Result = GraphQL17Result;
+
   export interface TypeOverrides {
-    AdditionalApolloLinkResultTypes: GraphQL17Alpha9Result;
+    AdditionalApolloLinkResultTypes: GraphQL17Result;
   }
 
   export type InitialResult<TData = Record<string, unknown>> = {

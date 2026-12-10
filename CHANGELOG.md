@@ -1,5 +1,11 @@
 # @apollo/client
 
+## 4.3.10
+
+### Patch Changes
+
+- [#13559](https://github.com/apollographql/apollo-client/pull/13559) [`d72c791`](https://github.com/apollographql/apollo-client/commit/d72c79138326511b02c4490ec202409142d24bb5) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Update `graphql-tag` to the latest version.
+
 ## 4.3.9
 
 ### Patch Changes

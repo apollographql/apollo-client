@@ -20,11 +20,11 @@ import { invariant } from "@apollo/client/utilities/invariant";
 
 import type { Incremental } from "../types.js";
 
-export declare namespace GraphQL17Alpha9Handler {
+export declare namespace GraphQL17Handler {
   interface GraphQL17Alpha9Result extends HKT {
     arg1: unknown; // TData
     arg2: unknown; // TExtensions
-    return: GraphQL17Alpha9Handler.Chunk<Record<string, unknown>>;
+    return: GraphQL17Handler.Chunk<Record<string, unknown>>;
   }
 
   export interface TypeOverrides {
@@ -83,14 +83,14 @@ export declare namespace GraphQL17Alpha9Handler {
 
 class IncrementalRequest<TData>
   implements
-    Incremental.IncrementalRequest<GraphQL17Alpha9Handler.Chunk<TData>, TData>
+    Incremental.IncrementalRequest<GraphQL17Handler.Chunk<TData>, TData>
 {
   hasNext = true;
 
   private data: any = {};
   private errors: GraphQLFormattedError[] = [];
   private extensions: Record<string, any> = {};
-  private pendingMap = new Map<string, GraphQL17Alpha9Handler.PendingResult>();
+  private pendingMap = new Map<string, GraphQL17Handler.PendingResult>();
   private deferredByPathAndLabel = new Trie(
     false,
     () =>
@@ -175,7 +175,7 @@ class IncrementalRequest<TData>
 
   handle(
     cacheData: TData | DeepPartial<TData> | null | undefined = this.data,
-    chunk: GraphQL17Alpha9Handler.Chunk<TData>
+    chunk: GraphQL17Handler.Chunk<TData>
   ): FormattedExecutionResult<TData> {
     this.hasNext = chunk.hasNext;
     this.data = cacheData;
@@ -367,8 +367,8 @@ class IncrementalRequest<TData>
  * Provides handling for the incremental delivery specification implemented by
  * graphql.js version `17.0.0-alpha.9`.
  */
-export class GraphQL17Alpha9Handler
-  implements Incremental.Handler<GraphQL17Alpha9Handler.Chunk<any>>
+export class GraphQL17Handler
+  implements Incremental.Handler<GraphQL17Handler.Chunk<any>>
 {
   readonly documentTransform = new DocumentTransform(addDeferFragmentLabels);
 
@@ -376,8 +376,8 @@ export class GraphQL17Alpha9Handler
   isIncrementalResult(
     result: ApolloLink.Result<any>
   ): result is
-    | GraphQL17Alpha9Handler.InitialResult
-    | GraphQL17Alpha9Handler.SubsequentResult {
+    | GraphQL17Handler.InitialResult
+    | GraphQL17Handler.SubsequentResult {
     return "hasNext" in result;
   }
 
@@ -438,12 +438,12 @@ export class GraphQL17Alpha9Handler
 
 function hasIncrementalChunks(
   result: Record<string, any>
-): result is Required<GraphQL17Alpha9Handler.SubsequentResult> {
+): result is Required<GraphQL17Handler.SubsequentResult> {
   return isNonEmptyArray(result.incremental);
 }
 
 function hasCompletedChunks(
   result: Record<string, any>
-): result is Required<GraphQL17Alpha9Handler.SubsequentResult> {
+): result is Required<GraphQL17Handler.SubsequentResult> {
   return isNonEmptyArray(result.completed);
 }

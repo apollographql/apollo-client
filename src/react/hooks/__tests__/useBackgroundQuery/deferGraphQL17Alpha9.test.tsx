@@ -15,7 +15,7 @@ import type {
 } from "@apollo/client";
 import { ApolloClient, gql, NetworkStatus } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import type { QueryRef } from "@apollo/client/react";
 import { useBackgroundQuery, useReadQuery } from "@apollo/client/react";
 import {
@@ -127,7 +127,7 @@ test('does not suspend deferred queries with data in the cache and using a "cach
   const client = new ApolloClient({
     cache,
     link: httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -266,7 +266,7 @@ test('does not suspend deferred queries with partial data in the cache and using
   const client = new ApolloClient({
     link: httpLink,
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();

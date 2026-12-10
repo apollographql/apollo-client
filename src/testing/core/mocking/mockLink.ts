@@ -369,7 +369,7 @@ function stringifyForDebugging(value: any, space = 0): string {
 
 // We remove the autogen labels on the document rather than using the transform
 // to add labels so that it handles all incremental handlers. Only
-// GraphQL17Alpha9Handler adds the document transform, so we don't want to
+// GraphQL17Handler adds the document transform, so we don't want to
 // accidentally mismatch when Defer20220824Handler is used.
 function removeAutoDeferLabels(document: DocumentNode) {
   return visit(document, {

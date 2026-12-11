@@ -1,5 +1,17 @@
 # @apollo/client
 
+## 4.3.11
+
+### Patch Changes
+
+- [#13562](https://github.com/apollographql/apollo-client/pull/13562) [`634fe78`](https://github.com/apollographql/apollo-client/commit/634fe780fef6ef77f61683bd0cd778d1161c1f48) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Prevent the timer created in Suspense hooks (used by the `autoDisposeTimeoutMs` option) from keeping the NodeJS process open in SSR environments so that the process can be terminated if necessary.
+
+- [#13557](https://github.com/apollographql/apollo-client/pull/13557) [`ec46c24`](https://github.com/apollographql/apollo-client/commit/ec46c241c6be21bc04b7e82a9468a4a1c2422e9c) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix the return type of `refetch` returned from the React hooks to match `ObservableQuery.refetch`. It's now typed as `ObservableQuery.ResultPromise` so that the `retain` function can be called without a TypeScript error.
+
+- [#13556](https://github.com/apollographql/apollo-client/pull/13556) [`5db5f74`](https://github.com/apollographql/apollo-client/commit/5db5f7400645615b94f4c027f891696b6f220a7f) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix an error thrown when reading from the cache if a field is missing on an object that isn't normalized and that object contains values that aren't JSON-serializable, such as `bigint`. Previously, building the missing field error threw a `TypeError` that caused `cache.readQuery`, `cache.readFragment`, `cache.diff`, and queries that read from the cache to fail.
+
+  `bigint` values in the missing field error message are now converted to strings. If the object still fails to serialize, a fallback is now applied so that the cache read doesn't fail due to the missing field message.
+
 ## 4.3.10
 
 ### Patch Changes

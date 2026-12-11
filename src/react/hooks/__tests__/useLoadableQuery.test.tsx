@@ -4721,7 +4721,7 @@ test("refetch returns a promise with a `retain` function", async () => {
     wrapper: createClientWrapper(client),
   });
 
-  act(() => result.current[0]());
+  void act(() => result.current[0]());
 
   let promise!: ReturnType<(typeof result.current)[2]["refetch"]>;
   act(() => {

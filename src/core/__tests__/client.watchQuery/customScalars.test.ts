@@ -2911,3 +2911,76 @@ test("parses custom scalar fields when feud-stopping skips refetches with overla
     partial: false,
   });
 });
+
+test("fetches from the network when a field is missing on an object with non-JSON-serializable scalar values", async () => {
+  const query = gql`
+    query Product {
+      product {
+        sku
+        name
+      }
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache({
+      scalars: { BigInt: bigIntScalar },
+      typePolicies: {
+        Product: {
+          fields: {
+            sku: { scalar: "BigInt" },
+          },
+        },
+      },
+    }),
+    link: new ApolloLink(() =>
+      of({
+        data: {
+          product: {
+            __typename: "Product",
+            sku: "5",
+            name: "GraphQL Hoodie",
+          },
+        },
+      }).pipe(delay(20))
+    ),
+  });
+
+  client.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: "5" },
+    },
+  });
+
+  using stream = new ObservableStream(
+    client.watchQuery({ query, fetchPolicy: "cache-first" })
+  );
+
+  await expect(stream).toEmitTypedValue({
+    data: undefined,
+    dataState: "empty",
+    loading: true,
+    networkStatus: NetworkStatus.loading,
+    partial: true,
+  });
+  await expect(stream).toEmitTypedValue({
+    data: {
+      product: {
+        __typename: "Product",
+        sku: 5n,
+        name: "GraphQL Hoodie",
+      },
+    },
+    dataState: "complete",
+    loading: false,
+    networkStatus: NetworkStatus.ready,
+    partial: false,
+  });
+  await expect(stream).not.toEmitAnything();
+});

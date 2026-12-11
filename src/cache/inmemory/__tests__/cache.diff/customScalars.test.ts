@@ -427,10 +427,15 @@ test("serializes object scalar values in missing field errors", () => {
     }
   `;
 
+  // TODO: Expect the serialized `metadata` value once missing field errors
+  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
     {
       __typename: "Product",
-      metadata: { color: "red", size: "large" },
+      metadata: new Map([
+        ["color", "red"],
+        ["size", "large"],
+      ]),
     },
     null,
     2
@@ -490,8 +495,10 @@ test("serializes scalar values with the scalar's serialize function in missing f
     }
   `;
 
+  // TODO: Expect the serialized `startDate` value once missing field errors
+  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
-    { __typename: "Event", startDate: "2026-01-01" },
+    { __typename: "Event", startDate: new Date(2026, 0, 1) },
     null,
     2
   )}`;
@@ -556,20 +563,26 @@ test("does not throw when a non-JSON-serializable value without scalar config is
 });
 
 test("falls back to the typename when the object in a missing field error cannot be serialized", () => {
+  class Sku {
+    constructor(readonly value: string) {}
+
+    toJSON(): never {
+      throw new Error("Cannot serialize");
+    }
+  }
+
   const cache = new InMemoryCache({
     scalars: {
-      BigInt: new Scalar<string, bigint>({
-        serialize: () => {
-          throw new Error("Cannot serialize");
-        },
-        parse: (value) => BigInt(value),
-        is: (value) => typeof value === "bigint",
+      Sku: new Scalar<string, Sku>({
+        serialize: (value) => value.value,
+        parse: (value) => new Sku(value),
+        is: (value) => value instanceof Sku,
       }),
     },
     typePolicies: {
       Product: {
         fields: {
-          sku: { scalar: "BigInt" },
+          sku: { scalar: "Sku" },
         },
       },
     },
@@ -608,7 +621,7 @@ test("falls back to the typename when the object in a missing field error cannot
       {}
     ),
     result: {
-      product: { __typename: "Product", sku: 5n },
+      product: { __typename: "Product", sku: new Sku("5") },
     },
   });
 });

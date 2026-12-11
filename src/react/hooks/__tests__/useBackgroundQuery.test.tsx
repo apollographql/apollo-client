@@ -6961,3 +6961,34 @@ describe("fetchMore", () => {
     );
   });
 });
+
+test("refetch returns a promise with a `retain` function", async () => {
+  const query: TypedDocumentNode<{ hello: string }> = gql`
+    query {
+      hello
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: new MockLink([
+      { request: { query }, result: { data: { hello: "world" } } },
+      { request: { query }, result: { data: { hello: "refetched" } } },
+    ]),
+  });
+
+  await client.query({ query });
+
+  const { result } = renderHook(() => useBackgroundQuery(query), {
+    wrapper: createClientWrapper(client),
+  });
+
+  let promise!: ReturnType<(typeof result.current)[1]["refetch"]>;
+  act(() => {
+    promise = result.current[1].refetch();
+  });
+
+  expect(promise.retain()).toBe(promise);
+  await expect(promise).resolves.toStrictEqualTyped({
+    data: { hello: "refetched" },
+  });
+});

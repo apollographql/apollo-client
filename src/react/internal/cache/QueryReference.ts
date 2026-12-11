@@ -482,9 +482,9 @@ export class InternalQueryReference<
     this.listeners.forEach((listener) => listener(promise));
   }
 
-  private initiateFetch(
-    returnedPromise: Promise<ApolloClient.QueryResult<MaybeMasked<TData>>>
-  ) {
+  private initiateFetch<
+    TPromise extends Promise<ApolloClient.QueryResult<MaybeMasked<TData>>>,
+  >(returnedPromise: TPromise): TPromise {
     const promise = (this.promise = this.createPendingPromise());
     this.promise.catch(() => {});
 

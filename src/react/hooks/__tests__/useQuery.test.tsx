@@ -13615,3 +13615,34 @@ test("rerenders if changing variables returns same result for different variable
     }
   );
 }
+
+test("refetch returns a promise with a `retain` function", async () => {
+  const query = gql`
+    query {
+      hello
+    }
+  `;
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: new MockLink([
+      { request: { query }, result: { data: { hello: "world" } } },
+      { request: { query }, result: { data: { hello: "refetched" } } },
+    ]),
+  });
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot, getCurrentSnapshot } = await renderHookToSnapshotStream(
+    () => useQuery(query),
+    { wrapper: createClientWrapper(client) }
+  );
+
+  await takeSnapshot();
+  await takeSnapshot();
+
+  const promise = getCurrentSnapshot().refetch();
+
+  expect(promise.retain()).toBe(promise);
+  await expect(promise).resolves.toStrictEqualTyped({
+    data: { hello: "refetched" },
+  });
+});

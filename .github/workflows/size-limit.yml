@@ -22,6 +22,6 @@ jobs:
           node-version: "26.x"
       - run: npm ci
       - name: Run size-limit
-        uses: andresz1/size-limit-action@v1.6.1
+        uses: andresz1/size-limit-action@v1.8.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

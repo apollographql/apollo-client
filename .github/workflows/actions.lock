@@ -66,7 +66,7 @@ workflows:
     '.github/workflows/size-limit.yml':
         - 'actions/checkout@v7.0.0'
         - 'actions/setup-node@v7.1.0'
-        - 'andresz1/size-limit-action@v1.6.1'
+        - 'andresz1/size-limit-action@v1.8.0'
     '.github/workflows/sync-skill.yml':
         - 'actions/create-github-app-token@v3.4.0'
         - 'benc-uk/workflow-dispatch@v1.3.1'
@@ -109,9 +109,9 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
-    'andresz1/size-limit-action@v1.6.1':
-        ref: 'v1.6.1'
-        commit: 'sha1-e7493a72a44b113341c0cf6186ab49c17c4b65c1'
+    'andresz1/size-limit-action@v1.8.0':
+        ref: 'v1.8.0'
+        commit: 'sha1-94bc357df29c36c8f8d50ea497c3e225c3c95d1d'
         owner_id: 6877967
         repo_id: 246416439
     'andstor/file-existence-action@v3.1.0':

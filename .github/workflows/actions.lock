@@ -48,7 +48,7 @@ workflows:
         - 'actions/create-github-app-token@v3.4.0'
         - 'actions/setup-node@v7.1.0'
         - 'andstor/file-existence-action@v3.1.0'
-        - 'changesets/action@v1.8.0'
+        - 'changesets/action@v1.9.0'
     '.github/workflows/publish-pr-releases.yml':
         - 'actions/checkout@v7.0.0'
         - 'actions/setup-node@v7.1.0'
@@ -59,7 +59,7 @@ workflows:
         - 'actions/setup-node@v7.1.0'
         - 'andstor/file-existence-action@v3.1.0'
         - 'benc-uk/workflow-dispatch@v1.3.1'
-        - 'changesets/action@v1.8.0'
+        - 'changesets/action@v1.9.0'
     '.github/workflows/scheduled-test-canary.yml':
         - 'actions/checkout@v7.0.0'
         - 'actions/setup-node@v7.1.0'
@@ -124,9 +124,9 @@ dependencies:
         commit: 'sha1-7a027648b88c2413826b6ddd6c76114894dc5ec4'
         owner_id: 14982936
         repo_id: 278745987
-    'changesets/action@v1.8.0':
-        ref: 'v1.8.0'
-        commit: 'sha1-63a615b9cd06ba9a3e6d13796c7fbcb080a60a0b'
+    'changesets/action@v1.9.0':
+        ref: 'v1.9.0'
+        commit: 'sha1-a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d'
         owner_id: 51163350
         repo_id: 202093906
     'dessant/lock-threads@v6.0.2':

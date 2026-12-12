@@ -18,7 +18,7 @@ workflows:
         - 'actions/checkout@v7.0.0'
         - 'actions/github-script@v9.0.0'
         - 'actions/setup-node@v7.1.0'
-        - 'stefanzweifel/git-auto-commit-action@v7.1.0'
+        - 'stefanzweifel/git-auto-commit-action@v7.2.1'
     '.github/workflows/close-stale-issues.yml':
         - 'actions/stale@v11.0.0'
     '.github/workflows/compare-build-output.yml':
@@ -149,9 +149,9 @@ dependencies:
         commit: 'sha1-6f50afee9a03a456a30cd574123db793319f7544'
         owner_id: 81167760
         repo_id: 602483383
-    'stefanzweifel/git-auto-commit-action@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-04702edda442b2e678b25b537cec683a1493fcb9'
+    'stefanzweifel/git-auto-commit-action@v7.2.1':
+        ref: 'v7.2.1'
+        commit: 'sha1-d0b01107b5db882071f96de5dd4b54961ea93f4c'
         owner_id: 1080923
         repo_id: 191163758
     'zizmorcore/zizmor-action@v0.8.1':

@@ -70,7 +70,7 @@ jobs:
         run: npm run update-size-limits
 
       - name: Commit changes back
-        uses: stefanzweifel/git-auto-commit-action@v7.1.0
+        uses: stefanzweifel/git-auto-commit-action@v7.2.1
         with:
           commit_message: "Clean up Prettier, Size-limit, and Api-Extractor"
           push_options: ""

@@ -60,6 +60,14 @@ export const handleIncrementalSymbol = Symbol.for(
 
 /**
  * @internal
+ * Used to store a comparable version of the missing tree on a
+ * `MissingFieldError` so that missing fields can be compared without
+ * formatting the missing field messages. Only use internally!
+ */
+export const missingTreeSymbol = Symbol.for("apollo.cache.missingTree");
+
+/**
+ * @internal
  * Used to determine whether a cache provides fragment variables on the returned
  * result objects so that fragment variables can be passed using the `from`
  * option on `watchFragment`.

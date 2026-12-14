@@ -504,6 +504,7 @@ Array [
   "mergeDeep",
   "mergeDeepArray",
   "mergeOptions",
+  "missingTreeSymbol",
   "omitDeep",
   "preventUnhandledRejection",
   "registerGlobalCache",

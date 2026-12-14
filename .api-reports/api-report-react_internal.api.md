@@ -105,10 +105,7 @@ export class InternalQueryReference<TData = unknown, TStates extends DataState<T
     // (undocumented)
     get disposed(): boolean;
     // (undocumented)
-    fetchMore(options: ObservableQuery.FetchMoreOptions<TData, any, any, any>): Promise<{
-        data: TData | undefined;
-        error?: ErrorLike;
-    }>;
+    fetchMore(options: ObservableQuery.FetchMoreOptions<TData, any, any, any>): Promise<ApolloClient.QueryResult<TData, ErrorPolicy>>;
     // (undocumented)
     readonly key: QueryKey;
     // Warning: (ae-forgotten-export) The symbol "Listener" needs to be exported by the entry point index.d.ts
@@ -120,7 +117,7 @@ export class InternalQueryReference<TData = unknown, TStates extends DataState<T
     // (undocumented)
     promise: QueryRefPromise<TData, TStates>;
     // (undocumented)
-    refetch(variables: OperationVariables | undefined): Promise<{
+    refetch(variables: OperationVariables | undefined): ObservableQuery.ResultPromise<{
         data: TData | undefined;
         error?: ErrorLike;
     }>;
@@ -201,7 +198,7 @@ export namespace QueryRef {
 type QueryRefPromise<TData, TStates extends DataState<TData>["dataState"]> = DecoratedPromise<ObservableQuery.Result<MaybeMasked<TData>, TStates>>;
 
 // @public (undocumented)
-export type RefetchFunction<TData, TVariables extends OperationVariables, TErrorPolicy extends ErrorPolicy | undefined = undefined> = (variables?: Partial<TVariables>) => Promise<ApolloClient.QueryResult<MaybeMasked_2<TData>, TErrorPolicy>>;
+export type RefetchFunction<TData, TVariables extends OperationVariables, TErrorPolicy extends ErrorPolicy | undefined = undefined> = (variables?: Partial<TVariables>) => ObservableQuery.ResultPromise<ApolloClient.QueryResult<MaybeMasked_2<TData>, TErrorPolicy>>;
 
 // @public (undocumented)
 class SuspenseCache {

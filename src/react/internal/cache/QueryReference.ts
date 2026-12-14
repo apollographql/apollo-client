@@ -241,6 +241,13 @@ export class InternalQueryReference<
           this.dispose,
           options.autoDisposeTimeoutMs ?? 30_000
         );
+
+        // React doesn't run effects in SSR environments, so the timer is kept
+        // open because the suspense hooks never call `retain` to clear this
+        // timer. Node keeps the process alive for the duration of this timer.
+        // Instead we call `unref` so that Node can terminate the process before
+        // the timer fires if necessary.
+        (this.autoDisposeTimeoutId as any)?.unref?.();
       }
     };
 
@@ -475,9 +482,9 @@ export class InternalQueryReference<
     this.listeners.forEach((listener) => listener(promise));
   }
 
-  private initiateFetch(
-    returnedPromise: Promise<ApolloClient.QueryResult<MaybeMasked<TData>>>
-  ) {
+  private initiateFetch<
+    TPromise extends Promise<ApolloClient.QueryResult<MaybeMasked<TData>>>,
+  >(returnedPromise: TPromise): TPromise {
     const promise = (this.promise = this.createPendingPromise());
     this.promise.catch(() => {});
 

@@ -1,0 +1,20 @@
+name: Label new issues
+
+on:
+  issues:
+    types: [opened, transferred]
+
+permissions: {}
+
+jobs:
+  add-no-agent-prs-wanted-label:
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    if: github.repository == 'apollographql/apollo-client'
+    steps:
+      - run: gh issue edit "$NUMBER" --add-label "no-agent-prs-wanted"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}

@@ -573,16 +573,104 @@ test("serializes scalar values for the first missing field when the error is cre
   expect(error.message).toBe(nameMessage);
   expect(serialize).toHaveBeenCalledTimes(1);
 
-  expect(error.missing).toStrictEqual({
+  expect(error.missing).toStrictEqualTyped({
     event: { name: nameMessage, location: locationMessage },
   });
   expect(serialize).toHaveBeenCalledTimes(2);
 
   // The missing tree is cached after the first read
-  expect(error.missing).toStrictEqual({
+  expect(error.missing).toStrictEqualTyped({
     event: { name: nameMessage, location: locationMessage },
   });
   expect(serialize).toHaveBeenCalledTimes(2);
+});
+
+test("reuses missing field messages across diffs until the data changes", () => {
+  const serialize = jest.fn((value: Date) => dateScalar.serialize(value));
+  const cache = new InMemoryCache({
+    scalars: {
+      Date: new Scalar<string, Date>({
+        serialize,
+        parse: (value) => dateScalar.parse(value),
+        is: (value) => dateScalar.is(value),
+      }),
+    },
+    typePolicies: {
+      Event: {
+        fields: {
+          startDate: { scalar: "Date" },
+        },
+      },
+    },
+  });
+
+  const writeQuery = gql`
+    query Event {
+      event {
+        startDate
+      }
+    }
+  `;
+
+  cache.writeQuery({
+    query: writeQuery,
+    data: {
+      event: { __typename: "Event", startDate: "2026-01-01" },
+    },
+  });
+
+  const query = gql`
+    query Event {
+      event {
+        startDate
+        name
+        location
+      }
+    }
+  `;
+
+  function getMessages(startDate: string) {
+    const object = JSON.stringify({ __typename: "Event", startDate }, null, 2);
+
+    return {
+      name: `Can't find field 'name' on object ${object}`,
+      location: `Can't find field 'location' on object ${object}`,
+    };
+  }
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-01-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(2);
+  }
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-01-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(2);
+  }
+
+  cache.writeQuery({
+    query: writeQuery,
+    data: {
+      event: { __typename: "Event", startDate: "2026-02-01" },
+    },
+  });
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-02-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(4);
+  }
 });
 
 test("does not throw when a non-JSON-serializable value without scalar config is in a missing field error", () => {

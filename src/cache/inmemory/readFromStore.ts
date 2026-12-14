@@ -47,6 +47,7 @@ import {
   makeReference,
   maybeDeepFreeze,
   mergeDeepArray,
+  missingTreeSymbol,
   resultKeyNameFromField,
   rootFragmentVariablesSymbol,
   shouldInclude,
@@ -107,8 +108,20 @@ type ExecResult<R = any> = {
   result: R;
   dataState: DataState;
   partialBoundaries: PartialBoundaries;
-  missing?: MissingTree;
+  missing?: InternalMissingTree;
 };
+
+interface MissingFieldLeaf {
+  __missingField: {
+    fieldName: string;
+    objectOrReference: StoreObject | Reference;
+  };
+}
+
+type InternalMissingTree =
+  | string
+  | MissingFieldLeaf
+  | { readonly [key: string]: InternalMissingTree };
 
 type PruneResult<R = any> = {
   result: R;
@@ -435,11 +448,11 @@ export class StoreReader {
       complete,
       get missing() {
         if (includeMissing) {
-          missingError ||= new MissingFieldError(
-            firstMissing(missing)!,
-            missing,
+          missingError ||= createMissingFieldError(
+            missing!,
             query,
-            variables
+            variables,
+            policies
           );
         }
         return missingError;
@@ -504,7 +517,7 @@ export class StoreReader {
 
     const objectsToMerge: Record<string, any>[] = [];
     let dataState: DataState | undefined;
-    let missing: MissingTree | undefined;
+    let missing: InternalMissingTree | undefined;
     const missingMerger = new DeepMerger();
     const partialBoundaries = new PartialBoundaries();
 
@@ -549,12 +562,12 @@ export class StoreReader {
         if (fieldValue === void 0) {
           if (!addTypenameToDocument.added(selection)) {
             missing = missingMerger.merge(missing, {
-              [resultName]: `Can't find field '${
-                selection.name.value
-              }' on ${missingFieldObjectDescription(
-                objectOrReference,
-                policies
-              )}`,
+              [resultName]: {
+                __missingField: {
+                  fieldName: selection.name.value,
+                  objectOrReference,
+                },
+              } satisfies MissingFieldLeaf,
             });
 
             dataState = mergeDataState(dataState, "empty");
@@ -809,7 +822,7 @@ export class StoreReader {
     context,
   }: ExecSubSelectedArrayOptions): ExecResult {
     let dataState: DataState = "complete";
-    let missing: MissingTree | undefined;
+    let missing: InternalMissingTree | undefined;
     let missingMerger = new DeepMerger();
     const partialBoundaries = new PartialBoundaries();
     const isStreamed = isStreamField(field, context.variablesScope);
@@ -1145,6 +1158,53 @@ function firstMissing(tree: MissingTree): string | undefined {
   } catch (result) {
     return result as string;
   }
+}
+
+function toMissingTree(
+  tree: InternalMissingTree,
+  policies: Policies
+): MissingTree {
+  if (typeof tree === "string") {
+    return tree;
+  }
+
+  if ("__missingField" in tree) {
+    const { fieldName, objectOrReference } = (tree as MissingFieldLeaf)
+      .__missingField;
+
+    return `Can't find field '${fieldName}' on ${missingFieldObjectDescription(
+      objectOrReference,
+      policies
+    )}`;
+  }
+
+  const result: Record<string, MissingTree> = {};
+
+  for (const key of Object.keys(tree)) {
+    result[key] = toMissingTree(tree[key], policies);
+  }
+
+  return result;
+}
+
+function createMissingFieldError(
+  tree: InternalMissingTree,
+  query: DocumentNode,
+  variables: Record<string, any> | undefined,
+  policies: Policies
+) {
+  let missing: MissingTree | undefined;
+  const getMissing = () => (missing ??= toMissingTree(tree, policies));
+
+  return Object.defineProperties(
+    new MissingFieldError("", "", query, variables),
+    {
+      message: { get: () => firstMissing(getMissing()) },
+      path: { get: getMissing },
+      missing: { get: getMissing },
+      [missingTreeSymbol]: { value: tree },
+    }
+  );
 }
 
 function assertSelectionSetForIdValue(

@@ -16,7 +16,15 @@ import { GraphQLError } from "graphql";
 import { gql } from "graphql-tag";
 import type { ReactNode } from "react";
 import React, { Fragment, useEffect, useState } from "react";
-import { asapScheduler, EMPTY, Observable, observeOn, of, Subject } from "rxjs";
+import {
+  asapScheduler,
+  delay,
+  EMPTY,
+  Observable,
+  observeOn,
+  of,
+  Subject,
+} from "rxjs";
 
 import type {
   ErrorPolicy,
@@ -8670,6 +8678,102 @@ describe("useQuery Hook", () => {
       });
 
       await expect(takeSnapshot).not.toRerender();
+    });
+
+    it("leaves the loading state when leaving skipToken with an incomplete cache and an unchanged network result", async () => {
+      const query: TypedDocumentNode<{ greeting: string }, { name: string }> =
+        gql`
+          query Greeting($name: String!) {
+            greeting(name: $name)
+          }
+        `;
+      const mocks = [
+        {
+          request: { query, variables: { name: "Ada" } },
+          result: { data: { greeting: "Hello Ada" } },
+        },
+        {
+          request: { query, variables: { name: "Ada" } },
+          result: { data: { greeting: "Hello Ada" } },
+        },
+      ];
+      const cache = new InMemoryCache();
+
+      const initialProps: { name?: string } = { name: "Ada" };
+      const { result, rerender } = renderHook(
+        ({ name }: { name?: string }) =>
+          useQuery(query, name ? { variables: { name } } : skipToken),
+        {
+          initialProps,
+          wrapper: ({ children }) => (
+            <MockedProvider
+              cache={cache}
+              defaultOptions={{
+                watchQuery: { notifyOnNetworkStatusChange: false },
+              }}
+              mocks={mocks}
+            >
+              {children}
+            </MockedProvider>
+          ),
+        }
+      );
+
+      await waitFor(() =>
+        expect(result.current.data).toEqual({ greeting: "Hello Ada" })
+      );
+
+      rerender({});
+      // The query is skipped while the cache loses the field. Reopening it
+      // starts a network request, and the response is deep-equal to the
+      // result from before the query was skipped.
+      cache.evict({ id: "ROOT_QUERY", fieldName: "greeting" });
+
+      rerender({ name: "Ada" });
+
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(result.current.data).toEqual({ greeting: "Hello Ada" });
+    });
+
+    it("leaves the loading state after skip when the refetch result is unchanged", async () => {
+      const query = gql`
+        {
+          greeting
+        }
+      `;
+      let requests = 0;
+      const client = new ApolloClient({
+        cache: new InMemoryCache(),
+        link: new ApolloLink(() => {
+          requests++;
+          return of({ data: { greeting: "hello" } }).pipe(delay(5));
+        }),
+      });
+
+      const { result, rerender } = renderHook(
+        ({ skip }: { skip: boolean }) =>
+          useQuery(query, {
+            fetchPolicy: "network-only",
+            notifyOnNetworkStatusChange: false,
+            skip,
+          }),
+        {
+          initialProps: { skip: false },
+          wrapper: ({ children }) => (
+            <ApolloProvider client={client}>{children}</ApolloProvider>
+          ),
+        }
+      );
+
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(result.current.data).toEqual({ greeting: "hello" });
+
+      rerender({ skip: true });
+      rerender({ skip: false });
+
+      await waitFor(() => expect(requests).toBe(2));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(result.current.data).toEqual({ greeting: "hello" });
     });
 
     // Amusingly, #8270 thinks this is a bug, but #9101 thinks this is not.

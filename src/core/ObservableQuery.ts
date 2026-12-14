@@ -1349,7 +1349,8 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
     options: ObservableQuery.Options<TData, TVariables>,
     networkStatus: NetworkStatus,
     fetchQuery: DocumentNode,
-    operator: MonoTypeOperatorFunction<QueryNotification.Value<TData>>
+    operator: MonoTypeOperatorFunction<QueryNotification.Value<TData>>,
+    forceFirstValueEmitOnLeaveStandby = false
   ) {
     // TODO Make sure we update the networkStatus (and infer fetchVariables)
     // before actually committing to the fetch.
@@ -1425,6 +1426,8 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
     let forceFirstValueEmit =
       networkStatus == NetworkStatus.refetch ||
       networkStatus == NetworkStatus.setVariables;
+    let forceFirstValueEmitOnLeaveStandbyPending =
+      forceFirstValueEmitOnLeaveStandby;
     observable = observable.pipe(operator, share());
     const subscription = observable
       .pipe(
@@ -1445,6 +1448,23 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
       .subscribe({
         next: (value) => {
           const meta: Meta = {};
+
+          if (
+            forceFirstValueEmitOnLeaveStandbyPending &&
+            value.kind === "N" &&
+            "loading" in value.value &&
+            !value.value.loading
+          ) {
+            forceFirstValueEmitOnLeaveStandbyPending = false;
+            // A cache hit means the cache was complete, so the existing
+            // equality check should keep suppressing the unchanged result.
+            // A network result after leaving standby must be emitted even if
+            // it is deep-equal to the result from before the query was
+            // skipped, otherwise consumers can stay in the loading state.
+            if (value.source === "network") {
+              meta.shouldEmit = EmitBehavior.force;
+            }
+          }
 
           if (
             forceFirstValueEmit &&
@@ -1708,7 +1728,12 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
       options,
       newNetworkStatus,
       query,
-      promiseOperator
+      promiseOperator,
+      // Leaving standby can start a network request with a loading result.
+      // Force the first non-loading result through so consumers don't stay in
+      // the loading state when the response is deep-equal to the result from
+      // before the query was skipped.
+      oldFetchPolicy === "standby" && options.fetchPolicy !== "standby"
     );
 
     if (!useDisposableObservable && (fromLink || !this.linkSubscription)) {

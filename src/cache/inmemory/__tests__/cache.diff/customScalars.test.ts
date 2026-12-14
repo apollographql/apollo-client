@@ -510,7 +510,7 @@ test("serializes scalar values with the scalar's serialize function in missing f
   });
 });
 
-test("does not serialize scalar values for missing field errors until the error is read", () => {
+test("serializes scalar values for the first missing field when the error is created and for remaining fields when the missing tree is read", () => {
   const serialize = jest.fn((value: Date) => dateScalar.serialize(value));
   const cache = new InMemoryCache({
     scalars: {
@@ -547,6 +547,7 @@ test("does not serialize scalar values for missing field errors until the error 
       event {
         startDate
         name
+        location
       }
     }
   `;
@@ -554,24 +555,33 @@ test("does not serialize scalar values for missing field errors until the error 
   const diff = cache.diff({ query, optimistic: false });
 
   expect(diff.complete).toBe(false);
-  expect(diff.missing).toBeInstanceOf(MissingFieldError);
   expect(serialize).not.toHaveBeenCalled();
 
-  const message = `Can't find field 'name' on object ${JSON.stringify(
+  const object = JSON.stringify(
     { __typename: "Event", startDate: "2026-01-01" },
     null,
     2
-  )}`;
+  );
+  const nameMessage = `Can't find field 'name' on object ${object}`;
+  const locationMessage = `Can't find field 'location' on object ${object}`;
 
-  expect(diff.missing!.message).toBe(message);
+  const error = diff.missing!;
+
+  expect(error).toBeInstanceOf(MissingFieldError);
   expect(serialize).toHaveBeenCalledTimes(1);
 
-  expect(diff.missing!.missing).toStrictEqual({ event: { name: message } });
+  expect(error.message).toBe(nameMessage);
+  expect(serialize).toHaveBeenCalledTimes(1);
+
+  expect(error.missing).toStrictEqual({
+    event: { name: nameMessage, location: locationMessage },
+  });
   expect(serialize).toHaveBeenCalledTimes(2);
 
-  // Values are cached after the first read
-  expect(diff.missing!.message).toBe(message);
-  expect(diff.missing!.missing).toStrictEqual({ event: { name: message } });
+  // The missing tree is cached after the first read
+  expect(error.missing).toStrictEqual({
+    event: { name: nameMessage, location: locationMessage },
+  });
   expect(serialize).toHaveBeenCalledTimes(2);
 });
 

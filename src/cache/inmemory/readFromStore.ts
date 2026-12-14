@@ -1149,14 +1149,19 @@ export class StoreReader {
   }
 }
 
-function firstMissing(tree: MissingTree): string | undefined {
-  try {
-    JSON.stringify(tree, (_, value) => {
-      if (typeof value === "string") throw value;
-      return value;
-    });
-  } catch (result) {
-    return result as string;
+function firstMissing(
+  tree: InternalMissingTree
+): string | MissingFieldLeaf | undefined {
+  if (typeof tree === "string" || "__missingField" in tree) {
+    return tree as string | MissingFieldLeaf;
+  }
+
+  for (const key of Object.keys(tree)) {
+    const missing = firstMissing(tree[key]);
+
+    if (missing) {
+      return missing;
+    }
   }
 }
 
@@ -1169,13 +1174,7 @@ function toMissingTree(
   }
 
   if ("__missingField" in tree) {
-    const { fieldName, objectOrReference } = (tree as MissingFieldLeaf)
-      .__missingField;
-
-    return `Can't find field '${fieldName}' on ${missingFieldObjectDescription(
-      objectOrReference,
-      policies
-    )}`;
+    return toMissingErrorMessage(tree as MissingFieldLeaf, policies);
   }
 
   const result: Record<string, MissingTree> = {};
@@ -1187,6 +1186,26 @@ function toMissingTree(
   return result;
 }
 
+const messageCache = new WeakMap<MissingFieldLeaf, string>();
+
+function toMissingErrorMessage(node: MissingFieldLeaf, policies: Policies) {
+  let message = messageCache.get(node);
+
+  if (!message) {
+    const { fieldName, objectOrReference } = node.__missingField;
+
+    messageCache.set(
+      node,
+      (message = `Can't find field '${fieldName}' on ${missingFieldObjectDescription(
+        objectOrReference,
+        policies
+      )}`)
+    );
+  }
+
+  return message;
+}
+
 function createMissingFieldError(
   tree: InternalMissingTree,
   query: DocumentNode,
@@ -1194,12 +1213,20 @@ function createMissingFieldError(
   policies: Policies
 ) {
   let missing: MissingTree | undefined;
+  const first = firstMissing(tree) ?? "";
+
   const getMissing = () => (missing ??= toMissingTree(tree, policies));
 
   return Object.defineProperties(
-    new MissingFieldError("", "", query, variables),
+    new MissingFieldError(
+      typeof first === "string" ? first : (
+        toMissingErrorMessage(first, policies)
+      ),
+      "",
+      query,
+      variables
+    ),
     {
-      message: { get: () => firstMissing(getMissing()) },
       path: { get: getMissing },
       missing: { get: getMissing },
       [missingTreeSymbol]: { value: tree },

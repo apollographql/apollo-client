@@ -567,7 +567,12 @@ test("does not serialize scalar values for missing field errors until the error 
   expect(serialize).toHaveBeenCalledTimes(1);
 
   expect(diff.missing!.missing).toStrictEqual({ event: { name: message } });
-  expect(serialize).toHaveBeenCalledTimes(1);
+  expect(serialize).toHaveBeenCalledTimes(2);
+
+  // Values are cached after the first read
+  expect(diff.missing!.message).toBe(message);
+  expect(diff.missing!.missing).toStrictEqual({ event: { name: message } });
+  expect(serialize).toHaveBeenCalledTimes(2);
 });
 
 test("does not throw when a non-JSON-serializable value without scalar config is in a missing field error", () => {

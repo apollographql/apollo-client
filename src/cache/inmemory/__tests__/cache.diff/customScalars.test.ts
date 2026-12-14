@@ -427,15 +427,10 @@ test("serializes object scalar values in missing field errors", () => {
     }
   `;
 
-  // TODO: Expect the serialized `metadata` value once missing field errors
-  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
     {
       __typename: "Product",
-      metadata: new Map([
-        ["color", "red"],
-        ["size", "large"],
-      ]),
+      metadata: { color: "red", size: "large" },
     },
     null,
     2
@@ -495,10 +490,8 @@ test("serializes scalar values with the scalar's serialize function in missing f
     }
   `;
 
-  // TODO: Expect the serialized `startDate` value once missing field errors
-  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
-    { __typename: "Event", startDate: new Date(2026, 0, 1) },
+    { __typename: "Event", startDate: "2026-01-01" },
     null,
     2
   )}`;
@@ -515,6 +508,66 @@ test("serializes scalar values with the scalar's serialize function in missing f
       event: { __typename: "Event", startDate: new Date(2026, 0, 1) },
     },
   });
+});
+
+test("does not serialize scalar values for missing field errors until the error is read", () => {
+  const serialize = jest.fn(dateScalar.serialize);
+  const cache = new InMemoryCache({
+    scalars: {
+      Date: new Scalar<string, Date>({
+        serialize,
+        parse: dateScalar.parse,
+        is: dateScalar.is,
+      }),
+    },
+    typePolicies: {
+      Event: {
+        fields: {
+          startDate: { scalar: "Date" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Event {
+        event {
+          startDate
+        }
+      }
+    `,
+    data: {
+      event: { __typename: "Event", startDate: "2026-01-01" },
+    },
+  });
+
+  const query = gql`
+    query Event {
+      event {
+        startDate
+        name
+      }
+    }
+  `;
+
+  const diff = cache.diff({ query, optimistic: false });
+
+  expect(diff.complete).toBe(false);
+  expect(diff.missing).toBeInstanceOf(MissingFieldError);
+  expect(serialize).not.toHaveBeenCalled();
+
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    { __typename: "Event", startDate: "2026-01-01" },
+    null,
+    2
+  )}`;
+
+  expect(diff.missing!.message).toBe(message);
+  expect(serialize).toHaveBeenCalledTimes(1);
+
+  expect(diff.missing!.missing).toStrictEqual({ event: { name: message } });
+  expect(serialize).toHaveBeenCalledTimes(1);
 });
 
 test("does not throw when a non-JSON-serializable value without scalar config is in a missing field error", () => {

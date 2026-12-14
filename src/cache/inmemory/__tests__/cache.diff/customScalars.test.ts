@@ -511,13 +511,13 @@ test("serializes scalar values with the scalar's serialize function in missing f
 });
 
 test("does not serialize scalar values for missing field errors until the error is read", () => {
-  const serialize = jest.fn(dateScalar.serialize);
+  const serialize = jest.fn((value: Date) => dateScalar.serialize(value));
   const cache = new InMemoryCache({
     scalars: {
       Date: new Scalar<string, Date>({
         serialize,
-        parse: dateScalar.parse,
-        is: dateScalar.is,
+        parse: (value) => dateScalar.parse(value),
+        is: (value) => dateScalar.is(value),
       }),
     },
     typePolicies: {
@@ -616,26 +616,20 @@ test("does not throw when a non-JSON-serializable value without scalar config is
 });
 
 test("falls back to the typename when the object in a missing field error cannot be serialized", () => {
-  class Sku {
-    constructor(readonly value: string) {}
-
-    toJSON(): never {
-      throw new Error("Cannot serialize");
-    }
-  }
-
   const cache = new InMemoryCache({
     scalars: {
-      Sku: new Scalar<string, Sku>({
-        serialize: (value) => value.value,
-        parse: (value) => new Sku(value),
-        is: (value) => value instanceof Sku,
+      BigInt: new Scalar<string, bigint>({
+        serialize: () => {
+          throw new Error("Cannot serialize");
+        },
+        parse: (value) => BigInt(value),
+        is: (value) => typeof value === "bigint",
       }),
     },
     typePolicies: {
       Product: {
         fields: {
-          sku: { scalar: "Sku" },
+          sku: { scalar: "BigInt" },
         },
       },
     },
@@ -674,7 +668,7 @@ test("falls back to the typename when the object in a missing field error cannot
       {}
     ),
     result: {
-      product: { __typename: "Product", sku: new Sku("5") },
+      product: { __typename: "Product", sku: 5n },
     },
   });
 });

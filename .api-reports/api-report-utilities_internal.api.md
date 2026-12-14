@@ -503,6 +503,9 @@ export function mergeDeepArray<T>(sources: T[], options?: DeepMerger.Options): T
 export function mergeOptions<TDefaultOptions extends Partial<OptionsUnion<any, any>>, TOptions extends TDefaultOptions>(defaults: TDefaultOptions | Partial<TDefaultOptions> | undefined, options: TOptions | Partial<TOptions>): TOptions & TDefaultOptions;
 
 // @internal @deprecated
+export const missingTreeSymbol: unique symbol;
+
+// @internal @deprecated
 export interface ObjectWithFragmentInfo {
     // (undocumented)
     [fragmentInfoSymbol]?: FragmentInfo;

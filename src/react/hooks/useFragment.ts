@@ -235,7 +235,10 @@ function useFragment_<TData, TVariables extends OperationVariables>(
   );
 
   const observable = React.useMemo(
-    () => client.watchFragment(stableOptions),
+    () =>
+      client.watchFragment(
+        stableOptions as ApolloClient.WatchFragmentOptions<TData, TVariables>
+      ),
     [client, stableOptions]
   ) as ApolloCache.ObservableFragment<any>;
 

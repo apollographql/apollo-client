@@ -218,7 +218,10 @@ function useSuspenseFragment_<
   );
 
   const observable = React.useMemo(
-    () => client.watchFragment(stableOptions),
+    () =>
+      client.watchFragment(
+        stableOptions as ApolloClient.WatchFragmentOptions<TData, TVariables>
+      ),
     [client, stableOptions]
   );
   const fragmentRef = getSuspenseCache(client).getFragmentRef(observable);

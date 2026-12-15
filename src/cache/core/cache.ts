@@ -1123,12 +1123,12 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readFragment<TData, TVariables>(
+        const value = cache.readFragment(
           options as Cache.ReadFragmentOptions<TData, TVariables>
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeFragment<TData, TVariables>({
+        cache.writeFragment({
           ...options,
           data,
         } as Cache.WriteFragmentOptions<TData, TVariables>);

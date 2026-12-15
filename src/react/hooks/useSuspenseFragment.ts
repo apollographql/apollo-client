@@ -15,6 +15,7 @@ import { getSuspenseCache } from "@apollo/client/react/internal";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
   FragmentVariablesOption,
+  NonFragmentDocumentNode,
   ObjectWithFragmentInfo,
   VariablesOption,
 } from "@apollo/client/utilities/internal";
@@ -76,7 +77,7 @@ export declare namespace useSuspenseFragment {
   export type Options<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = Base.Options<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
     FragmentVariablesOption<NoInfer<TFragmentVariables>>;
@@ -122,13 +123,10 @@ export declare namespace useSuspenseFragment {
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -137,13 +135,10 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -152,13 +147,10 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -167,13 +159,10 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -182,13 +171,10 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -197,13 +183,10 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<
-    TData,
-    TVariables,
-    TFragmentVariables
-  > & {
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;
@@ -212,9 +195,148 @@ export function useSuspenseFragment<
 export function useSuspenseFragment<
   TData,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useSuspenseFragment.Options<TData, TVariables, TFragmentVariables>
+  options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  }
+): useSuspenseFragment.Result<TData>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<useSuspenseFragment.FromOptionValue<TData>>;
+  }
+): useSuspenseFragment.Result<Array<TData>>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<null>;
+  }
+): useSuspenseFragment.Result<Array<null>>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
+  }
+): useSuspenseFragment.Result<Array<TData | null>>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: useSuspenseFragment.FromOptionValue<TData>;
+  }
+): useSuspenseFragment.Result<TData>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: null;
+  }
+): useSuspenseFragment.Result<null>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: useSuspenseFragment.FromOptionValue<TData> | null;
+  }
+): useSuspenseFragment.Result<TData | null>;
+
+/** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
+export function useSuspenseFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useSuspenseFragment.Options<
+    TData,
+    TVariables,
+    TFragmentVariables
+  > & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  }
 ): useSuspenseFragment.Result<TData>;
 
 export function useSuspenseFragment<

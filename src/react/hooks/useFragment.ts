@@ -14,6 +14,7 @@ import type { MaybeMasked } from "@apollo/client/masking";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
   FragmentVariablesOption,
+  NonFragmentDocumentNode,
   ObjectWithFragmentInfo,
   VariablesOption,
 } from "@apollo/client/utilities/internal";
@@ -82,7 +83,7 @@ export declare namespace useFragment {
   export type Options<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = Base.Options<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
     FragmentVariablesOption<NoInfer<TFragmentVariables>>;
@@ -164,9 +165,10 @@ export declare namespace useFragment {
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -175,9 +177,10 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -186,9 +189,10 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+  options: useFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  } & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -197,9 +201,72 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
-  TFragmentVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables, TFragmentVariables>
+  options: useFragment.Options<TData, TVariables> & {
+    fragment: NonFragmentDocumentNode<TData, TVariables>;
+  }
+): useFragment.Result<TData>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<useFragment.FromOptionValue<TData>>;
+  }
+): useFragment.Result<Array<TData>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<null>;
+  }
+): useFragment.Result<Array<null>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  } & {
+    from: Array<useFragment.FromOptionValue<TData> | null>;
+  }
+): useFragment.Result<Array<TData | null>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  // eslint-disable-next-line local-rules/tdata-tvariables-order
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+  }
 ): useFragment.Result<TData>;
 
 export function useFragment<

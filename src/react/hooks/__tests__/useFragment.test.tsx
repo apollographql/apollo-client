@@ -3218,4 +3218,70 @@ describe.skip("Type Tests", () => {
       },
     });
   });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    expectTypeOf(
+      useFragment({
+        fragment,
+        from: "User:1",
+        variables: { locale: "en" },
+        fragmentVariables: { size: 32 },
+      })
+    ).toEqualTypeOf<useFragment.Result<{ avatar: string }>>();
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+    });
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    useFragment<
+      // @ts-expect-error TFragmentVariables cannot be specified
+      { greeting: string },
+      { size: number },
+      { id: string }
+    >({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    useFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      from: "User:1",
+      fragmentVariables: { size: 32 },
+    });
+  });
 });

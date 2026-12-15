@@ -228,7 +228,7 @@ export declare namespace Cache {
   export type ReadFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = {
     /**
      * A GraphQL document created using the `gql` template string tag from
@@ -328,7 +328,7 @@ export declare namespace Cache {
   export type WriteFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = {
     /**
      * A GraphQL document created using the `gql` template string
@@ -385,7 +385,7 @@ export declare namespace Cache {
   export type UpdateFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = Omit<
     ReadFragmentOptions<TData, TVariables, TFragmentVariables> &
       WriteFragmentOptions<TData, TVariables, TFragmentVariables>,

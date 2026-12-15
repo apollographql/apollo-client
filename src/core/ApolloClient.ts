@@ -22,6 +22,7 @@ import { __DEV__ } from "@apollo/client/utilities/environment";
 import type {
   FragmentVariablesOption,
   LazyType,
+  NonFragmentDocumentNode,
   OptionWithFallback,
   Prettify,
   SignatureStyle,
@@ -848,7 +849,7 @@ export declare namespace ApolloClient {
   export type ReadFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = Base.ReadFragmentOptions<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
     FragmentVariablesOption<NoInfer<TFragmentVariables>> &
@@ -969,7 +970,7 @@ export declare namespace ApolloClient {
   export type WriteFragmentOptions<
     TData,
     TVariables extends OperationVariables,
-    TFragmentVariables extends OperationVariables,
+    TFragmentVariables extends OperationVariables = OperationVariables,
   > = Base.WriteFragmentOptions<TData, TVariables, TFragmentVariables> &
     VariablesOption<NoInfer<TVariables>> &
     FragmentVariablesOption<NoInfer<TFragmentVariables>> &
@@ -1600,13 +1601,10 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    > & {
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    } & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1615,13 +1613,10 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    > & {
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    } & {
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1629,13 +1624,10 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    > & {
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    } & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1644,13 +1636,10 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    > & {
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    } & {
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1659,13 +1648,10 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.WatchFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    > & {
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    } & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;
@@ -1674,13 +1660,152 @@ export class ApolloClient {
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
+  >(
+    options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    }
+  ): ApolloClient.ObservableFragment<TData | null>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
   >(
     options: ApolloClient.WatchFragmentOptions<
       TData,
       TVariables,
       TFragmentVariables
-    >
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    } & {
+      from: Array<ApolloCache.FromOptionValue<TData>>;
+    }
+  ): ApolloClient.ObservableFragment<Array<TData>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    } & {
+      from: Array<null>;
+    }
+  ): ApolloClient.ObservableFragment<Array<null>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    } & {
+      from: Array<ApolloCache.FromOptionValue<TData> | null>;
+    }
+  ): ApolloClient.ObservableFragment<Array<TData | null>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    } & {
+      from: null;
+    }
+  ): ApolloClient.ObservableFragment<null>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    } & {
+      from: ApolloCache.FromOptionValue<TData>;
+    }
+  ): ApolloClient.ObservableFragment<TData>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WatchFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }
   ): ApolloClient.ObservableFragment<TData | null>;
 
   public watchFragment<
@@ -1743,14 +1868,36 @@ export class ApolloClient {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
+  >(
+    options: ApolloClient.ReadFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    }
+  ): Unmasked<TData> | null;
+
+  /**
+   * {@inheritDoc @apollo/client!ApolloClient#readFragment:member(1)}
+   */
+  public readFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
   >(
     options: ApolloClient.ReadFragmentOptions<
       TData,
       TVariables,
       TFragmentVariables
-    >
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }
   ): Unmasked<TData> | null;
+
   /**
    * {@inheritDoc @apollo/client!ApolloClient#readFragment:member(1)}
    *
@@ -1760,13 +1907,10 @@ export class ApolloClient {
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloClient.ReadFragmentOptions<
-      TData,
-      TVariables,
-      TFragmentVariables
-    >,
+    options: ApolloClient.ReadFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    },
     optimistic: boolean
   ): Unmasked<TData> | null;
 
@@ -1825,6 +1969,37 @@ export class ApolloClient {
   public writeFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
+  >(
+    options: ApolloClient.WriteFragmentOptions<TData, TVariables> & {
+      fragment: NonFragmentDocumentNode<TData, TVariables>;
+    }
+  ): Reference | undefined;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#writeFragment:member(1)} */
+  public writeFragment<
+    // eslint-disable-next-line local-rules/tdata-tvariables-order
+    TData,
+    TFragmentVariables extends OperationVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloClient.WriteFragmentOptions<
+      TData,
+      TVariables,
+      TFragmentVariables
+    > & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }
+  ): Reference | undefined;
+
+  public writeFragment<
+    TData = unknown,
+    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloClient.WriteFragmentOptions<
@@ -1833,7 +2008,10 @@ export class ApolloClient {
       TFragmentVariables
     >
   ): Reference | undefined {
-    const ref = this.cache.writeFragment<TData, TVariables>(options);
+    const ref = this.cache.writeFragment<TData, TVariables>({
+      ...options,
+      fragment: options.fragment as DocumentNode,
+    });
 
     if (options.broadcast !== false) {
       this.queryManager.broadcastQueries();

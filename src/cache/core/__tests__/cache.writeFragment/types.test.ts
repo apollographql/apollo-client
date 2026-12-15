@@ -306,13 +306,13 @@ describe.skip("type tests", () => {
       { foo: string },
       { bar: number }
     >;
+    // @ts-expect-error
     cache.writeFragment({
       fragment,
       id: "ROOT_QUERY",
       data: { foo: "value" },
       fragmentVariables: {
         bar: 4,
-        // @ts-expect-error
         nonExistingVariable: "string",
       },
     });
@@ -444,12 +444,12 @@ describe.skip("type tests", () => {
       data: { greeting: "value" },
       fragmentVariables: {},
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { greeting: "value" },
       fragmentVariables: {
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -459,18 +459,18 @@ describe.skip("type tests", () => {
     const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
       gql``;
 
+    // @ts-expect-error
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { greeting: "value" },
-      // @ts-expect-error
       fragmentVariables: {},
     });
+    // @ts-expect-error no fragmentVariables argument allowed
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { greeting: "value" },
-      // @ts-expect-error no fragmentVariables argument allowed
       fragmentVariables: {
         foo: "bar",
       },
@@ -496,22 +496,22 @@ describe.skip("type tests", () => {
       data: { posts: [] },
       fragmentVariables: { limit: 10 },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { posts: [] },
       fragmentVariables: {
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { posts: [] },
       fragmentVariables: {
         limit: 10,
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -523,11 +523,11 @@ describe.skip("type tests", () => {
       { id: string }
     > = gql``;
 
+    // @ts-expect-error empty fragmentVariables
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
-      // @ts-expect-error empty fragmentVariables
       fragmentVariables: {},
     });
     cache.writeFragment({
@@ -536,22 +536,22 @@ describe.skip("type tests", () => {
       data: { character: "value" },
       fragmentVariables: { id: "1" },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
       fragmentVariables: {
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
       fragmentVariables: {
         id: "1",
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -563,11 +563,11 @@ describe.skip("type tests", () => {
       { id: string; language?: string }
     > = gql``;
 
+    // @ts-expect-error empty fragmentVariables
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
-      // @ts-expect-error empty fragmentVariables
       fragmentVariables: {},
     });
     cache.writeFragment({
@@ -576,11 +576,11 @@ describe.skip("type tests", () => {
       data: { character: "value" },
       fragmentVariables: { id: "1" },
     });
+    // @ts-expect-error missing required fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
-      // @ts-expect-error missing required fragment variable
       fragmentVariables: { language: "en" },
     });
     cache.writeFragment({
@@ -589,25 +589,26 @@ describe.skip("type tests", () => {
       data: { character: "value" },
       fragmentVariables: { id: "1", language: "en" },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
       fragmentVariables: {
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
       data: { character: "value" },
       fragmentVariables: {
         id: "1",
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
+    // @ts-expect-error unknown fragment variable
     cache.writeFragment({
       fragment,
       id: "User:1",
@@ -615,7 +616,6 @@ describe.skip("type tests", () => {
       fragmentVariables: {
         id: "1",
         language: "en",
-        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -646,6 +646,7 @@ describe.skip("type tests", () => {
       },
       fragmentVariables: { size: 32 },
     });
+    // @ts-expect-error operation variable passed to fragmentVariables
     cache.writeFragment({
       fragment,
       id: "User:1",
@@ -653,9 +654,85 @@ describe.skip("type tests", () => {
       variables: { locale: "en" },
       fragmentVariables: {
         size: 32,
-        // @ts-expect-error operation variable passed to fragmentVariables
         locale: "en",
       },
+    });
+  });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    cache.writeFragment({
+      fragment,
+      id: "User:1",
+      data: { avatar: "value" },
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    cache.writeFragment({
+      fragment,
+      id: "User:1",
+      data: {
+        // @ts-expect-error data is typed from the fragment
+        avatar: 1,
+      },
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    cache.writeFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      id: "User:1",
+      data: { greeting: "hello" },
+      variables: { id: "1" },
+    });
+    cache.writeFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      id: "User:1",
+      data: { greeting: "hello" },
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    // @ts-expect-error TFragmentVariables cannot be specified
+    cache.writeFragment<{ greeting: string }, { size: number }, { id: string }>(
+      {
+        fragment,
+        id: "User:1",
+        data: { greeting: "hello" },
+        variables: { id: "1" },
+        fragmentVariables: { size: 32 },
+      }
+    );
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    cache.writeFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      id: "User:1",
+      data: { avatar: "value" },
+      fragmentVariables: { size: 32 },
     });
   });
 });

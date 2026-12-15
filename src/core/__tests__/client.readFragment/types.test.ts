@@ -224,24 +224,25 @@ describe.skip("type tests", () => {
     });
   });
 
-  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
     const fragment = gql``;
 
     client.readFragment({ fragment, id: "User:1" });
-    client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
     client.readFragment({
       fragment,
       id: "User:1",
-      fragmentVariables: { foo: "bar" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: {},
     });
     client.readFragment({
       fragment,
       id: "User:1",
-      fragmentVariables: { bar: "baz" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: { foo: "bar" },
     });
   });
 
-  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
     const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
       gql``;
 
@@ -250,12 +251,14 @@ describe.skip("type tests", () => {
       fragment,
       id: "User:1",
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: {},
     });
     client.readFragment({
       fragment,
       id: "User:1",
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
   });

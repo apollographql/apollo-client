@@ -309,11 +309,12 @@ describe.skip("type tests", () => {
     );
   });
 
-  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
     const fragment = gql``;
 
     cache.updateFragment({ fragment, id: "User:1" }, (data) => data);
     cache.updateFragment(
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       { fragment, id: "User:1", fragmentVariables: {} },
       (data) => data
     );
@@ -321,6 +322,7 @@ describe.skip("type tests", () => {
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
         fragmentVariables: { foo: "bar" },
       },
       (data) => data
@@ -329,13 +331,14 @@ describe.skip("type tests", () => {
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
         fragmentVariables: { bar: "baz" },
       },
       (data) => data
     );
   });
 
-  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
     const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
       gql``;
 
@@ -348,6 +351,7 @@ describe.skip("type tests", () => {
         fragment,
         id: "User:1",
         variables: { id: "1" },
+        // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
         fragmentVariables: {},
       },
       (data) => data
@@ -357,6 +361,7 @@ describe.skip("type tests", () => {
         fragment,
         id: "User:1",
         variables: { id: "1" },
+        // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
         fragmentVariables: { foo: "bar" },
       },
       (data) => data

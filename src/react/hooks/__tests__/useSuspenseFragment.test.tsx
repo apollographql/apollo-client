@@ -2397,24 +2397,27 @@ describe.skip("type tests", () => {
     });
   });
 
-  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
     const fragment = gql``;
 
     useSuspenseFragment({ fragment, from: null });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     useSuspenseFragment({ fragment, from: null, fragmentVariables: {} });
     useSuspenseFragment({
       fragment,
       from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
     useSuspenseFragment({
       fragment,
       from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { bar: "baz" },
     });
   });
 
-  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
     const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
       gql``;
 
@@ -2423,12 +2426,14 @@ describe.skip("type tests", () => {
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: {},
     });
     useSuspenseFragment({
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
   });

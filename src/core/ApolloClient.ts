@@ -1655,7 +1655,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1676,7 +1675,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1697,7 +1695,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1718,7 +1715,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1739,7 +1735,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1760,7 +1755,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.
@@ -1846,7 +1840,6 @@ export class ApolloClient {
    * {@inheritDoc @apollo/client!ApolloClient#readFragment:member(1)}
    */
   public readFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown` when the
     // document is not a `TypedFragmentDocumentNode`.
@@ -1941,7 +1934,6 @@ export class ApolloClient {
 
   /** {@inheritDoc @apollo/client!ApolloClient#writeFragment:member(1)} */
   public writeFragment<
-    // eslint-disable-next-line local-rules/tdata-tvariables-order
     TData,
     // `TFragmentVariables` is unconstrained so that it is `unknown`
     // when the document is not a `TypedFragmentDocumentNode`.

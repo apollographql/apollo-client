@@ -187,7 +187,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -204,7 +203,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -221,7 +219,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -238,7 +235,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -255,7 +251,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -272,7 +267,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -289,7 +283,6 @@ export function useSuspenseFragment<
 
 /** {@inheritDoc @apollo/client/react!useSuspenseFragment:function(1)} */
 export function useSuspenseFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.

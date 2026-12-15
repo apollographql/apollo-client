@@ -196,7 +196,6 @@ export function useFragment<
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
 export function useFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -213,7 +212,6 @@ export function useFragment<
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
 export function useFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -230,7 +228,6 @@ export function useFragment<
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
 export function useFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.
@@ -247,7 +244,6 @@ export function useFragment<
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
 export function useFragment<
-  // eslint-disable-next-line local-rules/tdata-tvariables-order
   TData,
   // `TFragmentVariables` is unconstrained so that it is `unknown`
   // when the document is not a `TypedFragmentDocumentNode`.

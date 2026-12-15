@@ -838,6 +838,11 @@ export declare namespace ApolloClient {
        * `from` is given precedence over `id` when both are provided.
        */
       from?: ApolloCache.FromOptionValue<TData>;
+
+      /**
+       * Any fragment variables that your GraphQL fragments depend on.
+       */
+      fragmentVariables?: TFragmentVariables;
     }
   }
 

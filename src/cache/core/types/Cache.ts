@@ -259,56 +259,60 @@ export declare namespace Cache {
   } & VariablesOption<NoInfer<TVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
-  export interface WriteQueryOptions<
-    TData,
-    TVariables extends OperationVariables,
-  > {
-    /**
-     * The GraphQL query shape to be used constructed using the `gql` template
-     * string tag from `graphql-tag`. The query will be used to determine the
-     * shape of the data to be read.
-     */
-    query: DocumentNode | TypedDocumentNode<TData, TVariables>;
+  export namespace Base {
+    export interface WriteQueryOptions<
+      TData,
+      TVariables extends OperationVariables,
+    > {
+      /**
+       * The GraphQL query shape to be used constructed using the `gql` template
+       * string tag from `graphql-tag`. The query will be used to determine the
+       * shape of the data to be read.
+       */
+      query: DocumentNode | TypedDocumentNode<TData, TVariables>;
 
-    /**
-     * Any variables that the GraphQL query may depend on.
-     */
-    variables?: NoInfer<TVariables>;
+      /**
+       * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
+       * root query object. This property makes writeQuery capable of writing data
+       * to any object in the cache.
+       */
+      id?: string;
 
-    /**
-     * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
-     * root query object. This property makes writeQuery capable of writing data
-     * to any object in the cache.
-     */
-    id?: string;
+      /**
+       * The data to write to the store.
+       */
+      data: Unmasked<TData>;
+      /**
+       * Whether to notify query watchers.
+       * @defaultValue true
+       */
+      broadcast?: boolean;
+      /**
+       * When true, ignore existing field data rather than merging it with
+       * incoming data.
+       * @defaultValue false
+       */
+      overwrite?: boolean;
 
-    /**
-     * The data to write to the store.
-     */
-    data: Unmasked<TData>;
-    /**
-     * Whether to notify query watchers.
-     * @defaultValue true
-     */
-    broadcast?: boolean;
-    /**
-     * When true, ignore existing field data rather than merging it with
-     * incoming data.
-     * @defaultValue false
-     */
-    overwrite?: boolean;
-
-    /**
-     * GraphQL extensions for the write operation. Any provided `extensions`
-     * are available in `merge` functions.
-     */
-    extensions?: ExtensionsWithStreamInfo;
+      /**
+       * GraphQL extensions for the write operation. Any provided `extensions`
+       * are available in `merge` functions.
+       */
+      extensions?: ExtensionsWithStreamInfo;
+    }
   }
 
+  export type WriteQueryOptions<
+    TData,
+    TVariables extends OperationVariables,
+  > = Base.WriteQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
+
   namespace WriteQueryOptions {
-    interface WithIncremental<TData, TVariables extends OperationVariables>
-      extends WriteQueryOptions<TData, TVariables>,
-        WithHandleIncremental {}
+    type WithIncremental<
+      TData,
+      TVariables extends OperationVariables,
+    > = WriteQueryOptions<TData, TVariables> & WithHandleIncremental;
   }
 
   export type WriteFragmentOptions<

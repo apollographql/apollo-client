@@ -1110,7 +1110,10 @@ export abstract class ApolloCache {
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeQuery<TData, TVariables>({ ...options, data });
+        cache.writeQuery<TData, TVariables>({
+          ...options,
+          data,
+        } as Cache.WriteQueryOptions<TData, TVariables>);
         return data;
       },
     });

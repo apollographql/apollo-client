@@ -30,7 +30,6 @@ import type { Subscribable } from 'rxjs';
 import type { Subscription } from 'rxjs';
 import { Trie } from '@wry/trie';
 import { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { TypedFragmentDocumentNode } from '@graphql-typed-document-node/core';
 
 // Warning: (ae-forgotten-export) The symbol "Modifier" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "StoreObjectValueMaybeReference" needs to be exported by the entry point index.d.ts
@@ -1505,6 +1504,11 @@ interface FragmentRegistryAPI {
 //
 // @public
 export type FragmentType<TFragmentDataOrTypedDocumentNode> = ApplyHKTImplementationWithDefault<TypeOverrides, "FragmentType", PreserveTypes.TypeOverrides, TFragmentDataOrTypedDocumentNode extends (DocumentTypeDecoration<infer TFragmentData, any>) ? TFragmentData : TFragmentDataOrTypedDocumentNode>;
+
+// @public (undocumented)
+interface FragmentVariablesDecoration<TFragmentVariables> {
+    __fragmentVariables?: (fragmentVariables: TFragmentVariables) => void;
+}
 
 // @internal @deprecated (undocumented)
 type FragmentVariablesOption<TFragmentVariables extends OperationVariables> = {} extends TFragmentVariables ? {
@@ -3288,7 +3292,16 @@ type TransformFn = (document: DocumentNode) => DocumentNode;
 
 export { TypedDocumentNode }
 
-export { TypedFragmentDocumentNode }
+// Warning: (ae-forgotten-export) The symbol "FragmentVariablesDecoration" needs to be exported by the entry point index.d.ts
+//
+// @public
+export type TypedFragmentDocumentNode<TResult = {
+    [key: string]: any;
+}, TFragmentVariables = {
+    [key: string]: any;
+}, TOperationVariables = {
+    [key: string]: never;
+}> = TypedDocumentNode<TResult, TOperationVariables> & FragmentVariablesDecoration<TFragmentVariables>;
 
 // @public (undocumented)
 export interface TypeOverrides {

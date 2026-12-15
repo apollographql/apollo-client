@@ -124,6 +124,8 @@ describe.skip("type tests", () => {
     const query: TypedDocumentNode<{ character: string }, { id: string }> =
       gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.updateQuery({ query }, (data) => data);
     cache.updateQuery(
       {
         query,
@@ -162,6 +164,8 @@ describe.skip("type tests", () => {
       { id: string; language?: string }
     > = gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.updateQuery({ query }, (data) => data);
     cache.updateQuery(
       {
         query,

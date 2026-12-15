@@ -1031,7 +1031,7 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
                     variables: combinedOptions.variables,
                     data: fetchMoreResult.data as Unmasked<any>,
                     extensions,
-                  });
+                  } as Cache.WriteQueryOptions<any, TFetchVars>);
                 }
               },
 

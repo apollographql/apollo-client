@@ -38,6 +38,7 @@ import type {
   IsAny,
   ObjectWithFragmentInfo,
   Prettify,
+  VariablesOption,
 } from "@apollo/client/utilities/internal";
 import {
   bindCacheKey,
@@ -120,55 +121,77 @@ export declare namespace ApolloCache {
     TData
   >;
 
+  export namespace Base {
+    /**
+     * Watched fragment options.
+     */
+    export interface WatchFragmentOptions<
+      TData = unknown,
+      TVariables extends OperationVariables = OperationVariables,
+    > {
+      /**
+       * A GraphQL fragment document parsed into an AST with the `gql`
+       * template literal.
+       *
+       * @docGroup 1. Required options
+       */
+      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      /**
+       * An object containing a `__typename` and primary key fields
+       * (such as `id`) identifying the entity object from which the fragment will
+       * be retrieved, or a `{ __ref: "..." }` reference, or a `string` ID
+       * (uncommon).
+       *
+       * @docGroup 1. Required options
+       */
+      from:
+        | ApolloCache.FromOptionValue<TData>
+        | Array<ApolloCache.FromOptionValue<TData> | null>
+        | null;
+      /**
+       * The name of the fragment defined in the fragment document.
+       *
+       * Required if the fragment document includes more than one fragment,
+       * optional otherwise.
+       *
+       * @docGroup 2. Cache options
+       */
+      fragmentName?: string;
+      /**
+       * If `true`, `watchFragment` returns optimistic results.
+       *
+       * The default value is `true`.
+       *
+       * @docGroup 2. Cache options
+       */
+      optimistic?: boolean;
+    }
+  }
+
   /**
    * Watched fragment options.
    */
-  export interface WatchFragmentOptions<
+  export type WatchFragmentOptions<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  > {
+  > = Base.WatchFragmentOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
+
+  export namespace DocumentationTypes {
     /**
-     * A GraphQL fragment document parsed into an AST with the `gql`
-     * template literal.
-     *
-     * @docGroup 1. Required options
+     * Watched fragment options.
      */
-    fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
-    /**
-     * An object containing a `__typename` and primary key fields
-     * (such as `id`) identifying the entity object from which the fragment will
-     * be retrieved, or a `{ __ref: "..." }` reference, or a `string` ID
-     * (uncommon).
-     *
-     * @docGroup 1. Required options
-     */
-    from:
-      | ApolloCache.FromOptionValue<TData>
-      | Array<ApolloCache.FromOptionValue<TData> | null>
-      | null;
-    /**
-     * Any variables that the GraphQL fragment may depend on.
-     *
-     * @docGroup 2. Cache options
-     */
-    variables?: NoInfer<TVariables>;
-    /**
-     * The name of the fragment defined in the fragment document.
-     *
-     * Required if the fragment document includes more than one fragment,
-     * optional otherwise.
-     *
-     * @docGroup 2. Cache options
-     */
-    fragmentName?: string;
-    /**
-     * If `true`, `watchFragment` returns optimistic results.
-     *
-     * The default value is `true`.
-     *
-     * @docGroup 2. Cache options
-     */
-    optimistic?: boolean;
+    export interface WatchFragmentOptions<
+      TData = unknown,
+      TVariables extends OperationVariables = OperationVariables,
+    > extends Base.WatchFragmentOptions<TData, TVariables> {
+      /**
+       * Any variables that the GraphQL fragment may depend on.
+       *
+       * @docGroup 2. Cache options
+       */
+      variables?: TVariables;
+    }
   }
 
   /**
@@ -1082,10 +1105,15 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readQuery<TData, TVariables>(options);
+        const value = cache.readQuery(
+          options as Cache.ReadQueryOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeQuery<TData, TVariables>({ ...options, data });
+        cache.writeQuery({
+          ...options,
+          data,
+        } as Cache.WriteQueryOptions<TData, TVariables>);
         return data;
       },
     });
@@ -1100,10 +1128,15 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readFragment<TData, TVariables>(options);
+        const value = cache.readFragment(
+          options as Cache.ReadFragmentOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeFragment<TData, TVariables>({ ...options, data });
+        cache.writeFragment({
+          ...options,
+          data,
+        } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
       },
     });

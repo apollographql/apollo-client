@@ -1710,8 +1710,11 @@ export class ApolloClient {
     options: ApolloClient.ReadFragmentOptions<TData, TVariables>,
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
-    return this.cache.readFragment<TData, TVariables>(
-      { ...options, fragment: this.transform(options.fragment) },
+    return this.cache.readFragment(
+      {
+        ...options,
+        fragment: this.transform(options.fragment),
+      } as Cache.ReadFragmentOptions<TData, TVariables>,
       optimistic
     );
   }

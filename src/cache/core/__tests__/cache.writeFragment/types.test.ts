@@ -187,6 +187,12 @@ describe.skip("type tests", () => {
     const fragment: TypedDocumentNode<{ character: string }, { id: string }> =
       gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.writeFragment({
+      fragment,
+      id: "User:1",
+      data: { character: "character" },
+    });
     cache.writeFragment({
       fragment,
       id: "User:1",
@@ -227,6 +233,12 @@ describe.skip("type tests", () => {
       { id: string; language?: string }
     > = gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.writeFragment({
+      fragment,
+      id: "User:1",
+      data: { character: "character" },
+    });
     cache.writeFragment({
       fragment,
       id: "User:1",

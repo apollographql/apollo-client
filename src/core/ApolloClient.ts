@@ -1604,7 +1604,6 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1616,7 +1615,6 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1627,7 +1625,6 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1639,7 +1636,6 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1651,7 +1647,6 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;
@@ -1685,7 +1680,6 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1709,7 +1703,6 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1733,7 +1726,6 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1757,7 +1749,6 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1781,7 +1772,6 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;

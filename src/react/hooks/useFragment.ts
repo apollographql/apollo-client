@@ -168,7 +168,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -180,7 +179,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -192,7 +190,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -218,7 +215,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -234,7 +230,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -250,7 +245,6 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables, TFragmentVariables> & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;

@@ -634,7 +634,6 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
@@ -645,7 +644,6 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<null>;
     }
   ): ApolloCache.ObservableFragment<Array<null>>;
@@ -656,7 +654,6 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
@@ -667,7 +664,6 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: null;
     }
   ): ApolloCache.ObservableFragment<null>;
@@ -678,7 +674,6 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: NonFragmentDocumentNode<TData, TVariables>;
-    } & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloCache.ObservableFragment<Unmasked<TData>>;
@@ -711,7 +706,6 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
@@ -735,7 +729,6 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<null>;
     }
   ): ApolloCache.ObservableFragment<Array<null>>;
@@ -759,7 +752,6 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
@@ -783,7 +775,6 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: null;
     }
   ): ApolloCache.ObservableFragment<null>;
@@ -807,7 +798,6 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & {
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloCache.ObservableFragment<Unmasked<TData>>;

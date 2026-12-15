@@ -126,7 +126,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -138,7 +137,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -150,7 +148,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -162,7 +159,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -174,7 +170,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -186,7 +181,6 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: NonFragmentDocumentNode<TData, TVariables>;
-  } & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;
@@ -216,7 +210,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -236,7 +229,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -256,7 +248,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -276,7 +267,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -296,7 +286,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -316,7 +305,6 @@ export function useSuspenseFragment<
     TFragmentVariables
   > & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & {
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;

@@ -165,6 +165,8 @@ describe.skip("type tests", () => {
     const query: TypedDocumentNode<{ character: string }, { id: string }> =
       gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.writeQuery({ query, data: { character: "character" } });
     cache.writeQuery({
       query,
       data: { character: "character" },
@@ -201,6 +203,8 @@ describe.skip("type tests", () => {
       { id: string; language?: string }
     > = gql``;
 
+    // @ts-expect-error missing variables argument
+    cache.writeQuery({ query, data: { character: "character" } });
     cache.writeQuery({
       query,
       data: { character: "character" },

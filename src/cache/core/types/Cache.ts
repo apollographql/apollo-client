@@ -353,14 +353,15 @@ export declare namespace Cache {
   } & VariablesOption<NoInfer<TVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
-  export interface UpdateQueryOptions<
+  export type UpdateQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > extends Omit<
-      ReadQueryOptions<TData, TVariables> &
-        WriteQueryOptions<TData, TVariables>,
-      "data"
-    > {}
+  > = Omit<
+    Base.ReadQueryOptions<TData, TVariables> &
+      Base.WriteQueryOptions<TData, TVariables>,
+    "data"
+  > &
+    VariablesOption<NoInfer<TVariables>>;
 
   export type UpdateFragmentOptions<
     TData,

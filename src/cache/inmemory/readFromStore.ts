@@ -518,7 +518,15 @@ export class StoreReader {
     const objectsToMerge: Record<string, any>[] = [];
     let dataState: DataState | undefined;
     let missing: InternalMissingTree | undefined;
-    const missingMerger = new DeepMerger();
+    const missingMerger = new DeepMerger({
+      reconciler(target, source, property) {
+        // Previously these "leaf" fields were strings and would be fully
+        // replaced, so we want to mimic the same using the missing field object.
+        return property === "__missingField" ?
+            source[property]
+          : this.merge(target[property], source[property]);
+      },
+    });
     const partialBoundaries = new PartialBoundaries();
 
     if (typeof typename === "string" && !policies.rootIdsByTypename[typename]) {

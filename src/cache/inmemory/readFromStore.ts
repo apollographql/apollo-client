@@ -103,12 +103,27 @@ interface ReadContext extends ReadMergeModifyContext {
   streamInfo?: StreamInfoTrie;
 }
 
+// deepFreeze traverses string-keyed properties. Keep lazy diagnostics outside
+// that traversal so freezing a cached result never evaluates its messages.
+const missingDiagnostic = Symbol("missingDiagnostic");
+
 type ExecResult<R = any> = {
   result: R;
   dataState: DataState;
   partialBoundaries: PartialBoundaries;
-  missing?: MissingTree;
+  [missingDiagnostic]?: MissingTree;
 };
+
+type MissingReader = () => MissingTree;
+type MissingReaders = MissingReader | MissingReader[];
+type MissingFields = Record<string, MissingReaders>;
+type MissingCollector = {
+  fields?: MissingFields;
+  firstKey?: string | number;
+  single?: MissingReaders;
+  resolved?: MissingTree;
+};
+const firstMissingKey = Symbol("firstMissingKey");
 
 type PruneResult<R = any> = {
   result: R;
@@ -384,7 +399,7 @@ export class StoreReader {
       // we want to keep the original execResult which contains the partial
       // data.
       if (!changed || !returnPartialData) {
-        // Omit `missing` property since pruning puts it in a state that doesn't
+        // Omit the diagnostic since pruning puts it in a state that doesn't
         // report missing fields.
         execResult = {
           result: pruned.result,
@@ -394,15 +409,14 @@ export class StoreReader {
       }
     }
 
-    let { result, dataState, missing } = execResult;
+    let { result, dataState } = execResult;
     // Evaluate this condition before we start mucking with dataState for the
     // publicly returned value
-    const includeMissing =
-      !!missing &&
-      // We don't need to report missing fields inside defer boundaries since
-      // the "streaming" dataState tells us that the only missing fields in
-      // the object is inside a defer boundary.
-      (dataState !== "streaming" || !returnIncremental);
+    // Streaming incremental results omit misses inside defer boundaries.
+    const missing =
+      dataState === "streaming" && returnIncremental ?
+        undefined
+      : execResult[missingDiagnostic];
 
     // If we get all root @defer boundaries with an empty result, report it as
     // empty instead of streaming.
@@ -434,13 +448,12 @@ export class StoreReader {
       result: keepResult ? result : null,
       complete,
       get missing() {
-        if (includeMissing) {
-          missingError ||= new MissingFieldError(
-            firstMissing(missing)!,
-            missing,
-            query,
-            variables
-          );
+        if (missing !== undefined && !missingError) {
+          missingError = new MissingFieldError("", missing, query, variables);
+          let message: string | undefined;
+          Object.defineProperty(missingError, "message", {
+            get: () => (message ??= firstMissing(missing)),
+          });
         }
         return missingError;
       },
@@ -477,12 +490,15 @@ export class StoreReader {
   }
 
   // Uncached version of executeSelectionSet.
-  private execSelectionSetImpl({
-    selectionSet,
-    objectOrReference,
-    enclosingRef,
-    context,
-  }: ExecSelectionSetOptions): ExecResult {
+  private execSelectionSetImpl(
+    {
+      selectionSet,
+      objectOrReference,
+      enclosingRef,
+      context,
+    }: ExecSelectionSetOptions,
+    fragmentMissing?: MissingCollector
+  ): ExecResult {
     if (
       isReference(objectOrReference) &&
       !context.policies.rootTypenamesById[objectOrReference.__ref] &&
@@ -491,7 +507,7 @@ export class StoreReader {
       return {
         result: {},
         dataState: "empty",
-        missing: `Dangling reference to missing ${objectOrReference.__ref} object`,
+        [missingDiagnostic]: `Dangling reference to missing ${objectOrReference.__ref} object`,
         partialBoundaries: new PartialBoundaries(),
       };
     }
@@ -504,8 +520,8 @@ export class StoreReader {
 
     const objectsToMerge: Record<string, any>[] = [];
     let dataState: DataState | undefined;
-    let missing: MissingTree | undefined;
-    const missingMerger = new DeepMerger();
+    let missing = fragmentMissing;
+    let objectDescription: string | undefined;
     const partialBoundaries = new PartialBoundaries();
 
     if (typeof typename === "string" && !policies.rootIdsByTypename[typename]) {
@@ -516,10 +532,9 @@ export class StoreReader {
     }
 
     function handleMissing<T>(result: ExecResult<T>, resultName: string) {
-      if (result.missing) {
-        missing = missingMerger.merge(missing, {
-          [resultName]: result.missing,
-        });
+      const childMissing = result[missingDiagnostic];
+      if (childMissing !== undefined) {
+        addMissing((missing ??= {}), resultName, () => childMissing);
       }
       return result;
     }
@@ -548,13 +563,12 @@ export class StoreReader {
 
         if (fieldValue === void 0) {
           if (!addTypenameToDocument.added(selection)) {
-            missing = missingMerger.merge(missing, {
-              [resultName]: `Can't find field '${
-                selection.name.value
-              }' on ${missingFieldObjectDescription(
+            addMissing((missing ??= {}), resultName, () => {
+              objectDescription ??= missingFieldObjectDescription(
                 objectOrReference,
                 policies
-              )}`,
+              );
+              return `Can't find field '${selection.name.value}' on ${objectDescription}`;
             });
 
             dataState = mergeDataState(dataState, "empty");
@@ -723,22 +737,22 @@ export class StoreReader {
           // implementations of the same fragment (see inmemory/fragmentRegistry and
           // cache.diff/incremental tests which provide guards against this
           // behavior).
-          const execResult = this.execSelectionSetImpl({
-            selectionSet: fragment.selectionSet,
-            objectOrReference,
-            enclosingRef,
-            context: fragmentContext,
-          });
+          // A fragment contributes at the same response path as its parent.
+          const execResult = this.execSelectionSetImpl(
+            {
+              selectionSet: fragment.selectionSet,
+              objectOrReference,
+              enclosingRef,
+              context: fragmentContext,
+            },
+            (missing ??= {})
+          );
           const { result, dataState: nextDataState } = execResult;
 
           partialBoundaries.merge(execResult.partialBoundaries);
 
           if (result !== void 0) {
             objectsToMerge.push(result);
-          }
-
-          if (execResult.missing) {
-            missing = missingMerger.merge(missing, execResult.missing);
           }
 
           if (
@@ -786,19 +800,20 @@ export class StoreReader {
 
     const finalResult: ExecResult = {
       result,
-      missing,
       dataState,
       partialBoundaries,
     };
-    const frozen = maybeDeepFreeze(finalResult);
+    if (!fragmentMissing && missing?.firstKey !== undefined) {
+      finalResult[missingDiagnostic] = missingTree(missing);
+    }
 
     // Store this result with its selection set so that we can quickly
     // recognize it again in the StoreReader#isFresh method.
-    if (frozen.result) {
-      this.knownResults.set(frozen.result, selectionSet);
+    if (finalResult.result) {
+      this.knownResults.set(finalResult.result, selectionSet);
     }
 
-    return frozen;
+    return maybeDeepFreeze(finalResult);
   }
 
   // Uncached version of executeSubSelectedArray.
@@ -809,14 +824,18 @@ export class StoreReader {
     context,
   }: ExecSubSelectedArrayOptions): ExecResult {
     let dataState: DataState = "complete";
-    let missing: MissingTree | undefined;
-    let missingMerger = new DeepMerger();
+    let missing: Record<number, MissingTree> | undefined;
     const partialBoundaries = new PartialBoundaries();
     const isStreamed = isStreamField(field, context.variablesScope);
 
     function handleMissing<T>(childResult: ExecResult<T>, i: number): T {
-      if (childResult.missing) {
-        missing = missingMerger.merge(missing, { [i]: childResult.missing });
+      const childMissing = childResult[missingDiagnostic];
+      if (childMissing !== undefined) {
+        if (!missing) {
+          missing = {};
+          Object.defineProperty(missing, firstMissingKey, { value: i });
+        }
+        missing[i] = childMissing;
       }
       return childResult.result;
     }
@@ -882,12 +901,13 @@ export class StoreReader {
       return item;
     });
 
-    return {
+    const result: ExecResult = {
       result: array,
       dataState,
-      missing,
       partialBoundaries,
     };
+    if (missing) result[missingDiagnostic] = missing;
+    return result;
   }
 
   private prunePartialBoundariesImpl({
@@ -1136,15 +1156,111 @@ export class StoreReader {
   }
 }
 
-function firstMissing(tree: MissingTree): string | undefined {
-  try {
-    JSON.stringify(tree, (_, value) => {
-      if (typeof value === "string") throw value;
-      return value;
-    });
-  } catch (result) {
-    return result as string;
+function addMissing(
+  collector: MissingCollector,
+  key: string | number,
+  read: MissingReader
+) {
+  if (!collector.fields) {
+    if (!collector.single) {
+      collector.firstKey = key;
+      collector.single = read;
+      return;
+    }
+    if (collector.firstKey === key) {
+      if (Array.isArray(collector.single)) collector.single.push(read);
+      else collector.single = [collector.single, read];
+      return;
+    }
+    const fields: MissingFields = Object.create(null);
+    fields[collector.firstKey!] = collector.single;
+    collector.fields = fields;
+    collector.single = undefined;
   }
+  if (
+    typeof key === "number" &&
+    (typeof collector.firstKey !== "number" || key < collector.firstKey)
+  )
+    collector.firstKey = key;
+  const previous = collector.fields[key];
+  if (!previous) collector.fields[key] = read;
+  else if (Array.isArray(previous)) previous.push(read);
+  else collector.fields[key] = [previous, read];
+}
+
+// Missing list items often have one missing field each. Share the getter
+// across those objects and memoize the message on each object's collector.
+const singleState = Symbol("singleState");
+
+function readSingle(this: { [singleState]: MissingCollector }) {
+  const state = this[singleState];
+  const single = state.single;
+  if (single) {
+    state.resolved = Array.isArray(single) ? mergeMissing(single) : single();
+    state.single = undefined;
+  }
+  return state.resolved!;
+}
+
+function missingTree(collector: MissingCollector): MissingTree {
+  const { fields, firstKey, single } = collector;
+  if (single) {
+    const branch = {};
+    Object.defineProperty(branch, singleState, { value: collector });
+    Object.defineProperty(branch, firstKey!, {
+      get: readSingle,
+      enumerable: true,
+    });
+    return branch;
+  }
+  Object.defineProperty(fields!, firstMissingKey, { value: firstKey });
+  Object.setPrototypeOf(fields!, Object.prototype);
+  return new Proxy(fields!, objectMissingHandler) as unknown as MissingTree;
+}
+
+// Only overlapping selections need to combine multiple diagnostics for a key.
+function mergeMissing(readers: MissingReader[]): MissingTree {
+  const merged: MissingCollector = {};
+  for (const read of readers) {
+    const tree = read();
+    if (typeof tree === "string") return tree;
+    for (const key of Object.keys(tree)) {
+      // GraphQL response names cannot start with a digit. Numeric keys here
+      // are list indices, which enumerate in ascending order.
+      addMissing(
+        merged,
+        key[0] >= "0" && key[0] <= "9" ? Number(key) : key,
+        () => tree[key]
+      );
+    }
+  }
+  return missingTree(merged);
+}
+
+const objectMissingHandler: ProxyHandler<
+  Record<string, MissingTree | MissingReaders>
+> = {
+  get(target, key, receiver) {
+    const value = Reflect.get(target, key, receiver);
+    if (!Object.hasOwn(target, key)) return value;
+    if (typeof value !== "function" && !Array.isArray(value)) return value;
+    const resolved =
+      typeof value === "function" ? value() : mergeMissing(value);
+    target[key as string] = resolved;
+    return resolved;
+  },
+};
+
+function firstMissing(tree: MissingTree): string {
+  while (typeof tree !== "string") {
+    const branch = tree as typeof tree & {
+      [firstMissingKey]?: string | number;
+      [singleState]?: MissingCollector;
+    };
+    const key = branch[firstMissingKey] ?? branch[singleState]!.firstKey!;
+    tree = tree[key];
+  }
+  return tree;
 }
 
 function assertSelectionSetForIdValue(

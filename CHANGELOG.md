@@ -1,5 +1,22 @@
 # @apollo/client
 
+## 4.4.0-alpha.3
+
+### Minor Changes
+
+- [#13576](https://github.com/apollographql/apollo-client/pull/13576) [`8b938fd`](https://github.com/apollographql/apollo-client/commit/8b938fde2f0f893a3b2402bbd0ace7872bf71cb2) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Require the `variables` option in all APIs when the document contains required variables. This ensures consistency everywhere. The following APIs were affected:
+
+  - `cache.readQuery`
+  - `cache.writeQuery`
+  - `cache.updateQuery`
+  - `cache.readFragment`
+  - `cache.writeFragment`
+  - `cache.updateFragment`
+  - `cache.watchFragment`
+  - `client.watchFragment`
+
+- [#13561](https://github.com/apollographql/apollo-client/pull/13561) [`ea30048`](https://github.com/apollographql/apollo-client/commit/ea300486d95e64edce7fed7e846c8f3653ff143f) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Alias the `GraphQL17Alpha9Handler` to `GraphQL17Handler`.
+
 ## 4.4.0-alpha.2
 
 ### Minor Changes

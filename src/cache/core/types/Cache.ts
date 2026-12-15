@@ -6,7 +6,10 @@ import type {
   TypeOverrides,
 } from "@apollo/client";
 import type { Unmasked } from "@apollo/client/masking";
-import type { ExtensionsWithStreamInfo } from "@apollo/client/utilities/internal";
+import type {
+  ExtensionsWithStreamInfo,
+  VariablesOption,
+} from "@apollo/client/utilities/internal";
 
 import type { WithHandleIncremental } from "../../inmemory/types.js";
 import type { ApolloCache } from "../cache.js";
@@ -239,11 +242,6 @@ export declare namespace Cache {
     fragmentName?: string;
 
     /**
-     * Any variables that your GraphQL fragments depend on.
-     */
-    variables?: NoInfer<TVariables>;
-
-    /**
      * Whether to return incomplete data rather than null.
      * @defaultValue false
      */
@@ -255,7 +253,8 @@ export declare namespace Cache {
      * @defaultValue false
      */
     optimistic?: boolean;
-  } & Cache.CacheIdentifierOption<TData>;
+  } & VariablesOption<NoInfer<TVariables>> &
+    Cache.CacheIdentifierOption<TData>;
 
   export interface WriteQueryOptions<
     TData,

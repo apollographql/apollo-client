@@ -14,9 +14,9 @@ import type { MaybeMasked } from "@apollo/client/masking";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
   FragmentVariablesOption,
-  NonFragmentDocumentNode,
   ObjectWithFragmentInfo,
   VariablesOption,
+  WithoutFragmentVariables,
 } from "@apollo/client/utilities/internal";
 import { fragmentInfoSymbol } from "@apollo/client/utilities/internal";
 
@@ -157,7 +157,7 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -168,7 +168,7 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -179,7 +179,7 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -190,7 +190,7 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
   }
 ): useFragment.Result<TData>;
 

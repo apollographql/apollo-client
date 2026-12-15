@@ -15,9 +15,9 @@ import { getSuspenseCache } from "@apollo/client/react/internal";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
   FragmentVariablesOption,
-  NonFragmentDocumentNode,
   ObjectWithFragmentInfo,
   VariablesOption,
+  WithoutFragmentVariables,
 } from "@apollo/client/utilities/internal";
 import { fragmentInfoSymbol } from "@apollo/client/utilities/internal";
 
@@ -115,7 +115,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -126,7 +126,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -137,7 +137,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -148,7 +148,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -159,7 +159,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -170,7 +170,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;
@@ -181,7 +181,7 @@ export function useSuspenseFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
-    fragment: NonFragmentDocumentNode<TData, TVariables>;
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
   }
 ): useSuspenseFragment.Result<TData>;
 

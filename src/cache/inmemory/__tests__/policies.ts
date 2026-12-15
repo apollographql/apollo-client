@@ -1281,7 +1281,9 @@ describe("type policies", function () {
         variables?: TVariables
       ) {
         cache.writeQuery<typeof data>({ query, variables, data });
-        expect(cache.readQuery({ query, variables })).toEqual(data);
+        expect(cache.readQuery<typeof data>({ query, variables })).toEqual(
+          data
+        );
       }
 
       check(gql`

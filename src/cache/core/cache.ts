@@ -1105,7 +1105,9 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readQuery<TData, TVariables>(options);
+        const value = cache.readQuery<TData, TVariables>(
+          options as Cache.ReadQueryOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
         cache.writeQuery<TData, TVariables>({ ...options, data });

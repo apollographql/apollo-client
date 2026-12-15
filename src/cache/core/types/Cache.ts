@@ -185,41 +185,44 @@ export declare namespace Cache {
     ) => any;
   }
 
-  export interface ReadQueryOptions<
+  export namespace Base {
+    export interface ReadQueryOptions<
+      TData,
+      TVariables extends OperationVariables,
+    > {
+      /**
+       * The GraphQL query shape to be used constructed using the `gql` template
+       * string tag. The query will be used to determine the
+       * shape of the data to be read.
+       */
+      query: DocumentNode | TypedDocumentNode<TData, TVariables>;
+
+      /**
+       * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
+       * root query object. This property makes readQuery capable of reading data
+       * from any object in the cache.
+       */
+      id?: string;
+      /**
+       * Whether to return incomplete data rather than null.
+       * @defaultValue false
+       */
+      returnPartialData?: boolean;
+      /**
+       * Whether to read from optimistic or non-optimistic cache data. If
+       * this named option is provided, the optimistic parameter of the
+       * readQuery method can be omitted.
+       * @defaultValue false
+       */
+      optimistic?: boolean;
+    }
+  }
+
+  export type ReadQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > {
-    /**
-     * The GraphQL query shape to be used constructed using the `gql` template
-     * string tag. The query will be used to determine the
-     * shape of the data to be read.
-     */
-    query: DocumentNode | TypedDocumentNode<TData, TVariables>;
-
-    /**
-     * Any variables that the GraphQL query may depend on.
-     */
-    variables?: NoInfer<TVariables>;
-
-    /**
-     * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
-     * root query object. This property makes readQuery capable of reading data
-     * from any object in the cache.
-     */
-    id?: string;
-    /**
-     * Whether to return incomplete data rather than null.
-     * @defaultValue false
-     */
-    returnPartialData?: boolean;
-    /**
-     * Whether to read from optimistic or non-optimistic cache data. If
-     * this named option is provided, the optimistic parameter of the
-     * readQuery method can be omitted.
-     * @defaultValue false
-     */
-    optimistic?: boolean;
-  }
+  > = Base.ReadQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
 
   export type ReadFragmentOptions<
     TData,

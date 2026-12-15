@@ -44,6 +44,7 @@ import { Trie } from '@wry/trie';
 import type { TypedDocumentNode } from '@apollo/client';
 import type { TypeOverrides } from '@apollo/client';
 import type { Unmasked } from '@apollo/client/masking';
+import type { VariablesOption } from '@apollo/client/utilities/internal';
 
 // Warning: (ae-forgotten-export) The symbol "StoreObjectValueMaybeReference" needs to be exported by the entry point index.d.ts
 //
@@ -52,6 +53,21 @@ type AllFieldsModifier<Entity extends Record<string, any>> = Modifier<Entity[key
 
 // @public (undocumented)
 export namespace ApolloCache {
+    // (undocumented)
+    export namespace Base {
+        export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
+            fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+            fragmentName?: string;
+            from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
+            optimistic?: boolean;
+        }
+    }
+    // (undocumented)
+    export namespace DocumentationTypes {
+        export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.WatchFragmentOptions<TData, TVariables> {
+            variables?: TVariables;
+        }
+    }
     export type FromOptionValue<TData> = ApplyHKTImplementationWithDefault<TypeOverrides, "FromOptionValue", InternalTypes.OverridableTypes.Defaults, TData>;
     // (undocumented)
     export type GetScalarType<TKey extends keyof ApolloCache.Scalars> = ApolloCache.Scalars[TKey] extends ({
@@ -65,13 +81,7 @@ export namespace ApolloCache {
     // (undocumented)
     export interface Scalars {
     }
-    export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
-        fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
-        fragmentName?: string;
-        from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
-        optimistic?: boolean;
-        variables?: NoInfer<TVariables>;
-    }
+    export type WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> = Base.WatchFragmentOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     export type WatchFragmentResult<TData = unknown> = true extends IsAny<TData> ? ({
         complete: true;
         missing?: never;
@@ -207,6 +217,28 @@ type BroadcastOptions = Pick<Cache_2.BatchOptions<InMemoryCache>, "optimistic" |
 // @public (undocumented)
 namespace Cache_2 {
     // (undocumented)
+    namespace Base {
+        // (undocumented)
+        interface ReadQueryOptions<TData, TVariables extends OperationVariables> {
+            id?: string;
+            optimistic?: boolean;
+            query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
+            returnPartialData?: boolean;
+        }
+    }
+    // (undocumented)
+    namespace Base {
+        // (undocumented)
+        interface WriteQueryOptions<TData, TVariables extends OperationVariables> {
+            broadcast?: boolean;
+            data: Unmasked<TData>;
+            extensions?: ExtensionsWithStreamInfo;
+            id?: string;
+            overwrite?: boolean;
+            query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
+        }
+    }
+    // (undocumented)
     interface BatchOptions<TCache extends Cache_2.Implementation, TUpdateResult = void> {
         onWatchUpdated?: (this: TCache, watch: Cache_2.WatchOptions, diff: Cache_2.DiffResult<any>, lastDiff?: Cache_2.DiffResult<any> | undefined) => any;
         optimistic?: string | boolean;
@@ -294,10 +326,9 @@ namespace Cache_2 {
     type ReadFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: NoInfer<TVariables>;
         returnPartialData?: boolean;
         optimistic?: boolean;
-    } & Cache_2.CacheIdentifierOption<TData>;
+    } & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
     interface ReadOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
         id?: string;
@@ -313,13 +344,7 @@ namespace Cache_2 {
         variables?: TVariables;
     }
     // (undocumented)
-    interface ReadQueryOptions<TData, TVariables extends OperationVariables> {
-        id?: string;
-        optimistic?: boolean;
-        query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
-        returnPartialData?: boolean;
-        variables?: NoInfer<TVariables>;
-    }
+    type ReadQueryOptions<TData, TVariables extends OperationVariables> = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     interface ResetOptions {
         // (undocumented)
@@ -328,8 +353,7 @@ namespace Cache_2 {
     // (undocumented)
     type UpdateFragmentOptions<TData, TVariables extends OperationVariables> = Omit<ReadFragmentOptions<TData, TVariables> & WriteFragmentOptions<TData, TVariables>, "data" | "id" | "from"> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
-    interface UpdateQueryOptions<TData, TVariables extends OperationVariables> extends Omit<ReadQueryOptions<TData, TVariables> & WriteQueryOptions<TData, TVariables>, "data"> {
-    }
+    type UpdateQueryOptions<TData, TVariables extends OperationVariables> = Omit<Base.ReadQueryOptions<TData, TVariables> & Base.WriteQueryOptions<TData, TVariables>, "data"> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     type WatchCallback<TData = unknown> = (diff: Cache_2.DiffResult<TData>, lastDiff?: Cache_2.DiffResult<TData>) => void;
     // (undocumented)
@@ -347,11 +371,10 @@ namespace Cache_2 {
     type WriteFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: NoInfer<TVariables>;
         data: Unmasked<TData>;
         broadcast?: boolean;
         overwrite?: boolean;
-    } & Cache_2.CacheIdentifierOption<TData>;
+    } & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
     interface WriteOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
         broadcast?: boolean;
@@ -365,22 +388,13 @@ namespace Cache_2 {
         variables?: TVariables;
     }
     // (undocumented)
-    interface WriteQueryOptions<TData, TVariables extends OperationVariables> {
-        broadcast?: boolean;
-        data: Unmasked<TData>;
-        extensions?: ExtensionsWithStreamInfo;
-        id?: string;
-        overwrite?: boolean;
-        query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
-        variables?: NoInfer<TVariables>;
-    }
+    type WriteQueryOptions<TData, TVariables extends OperationVariables> = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     namespace WriteQueryOptions {
         // Warning: (ae-forgotten-export) The symbol "WithHandleIncremental" needs to be exported by the entry point index.d.ts
         //
         // (undocumented)
-        interface WithIncremental<TData, TVariables extends OperationVariables> extends WriteQueryOptions<TData, TVariables>, WithHandleIncremental {
-        }
+        type WithIncremental<TData, TVariables extends OperationVariables> = WriteQueryOptions<TData, TVariables> & WithHandleIncremental;
     }
 }
 export { Cache_2 as Cache }
@@ -1234,8 +1248,8 @@ interface WriteContext extends ReadMergeModifyContext {
 
 // Warnings were encountered during analysis:
 //
-// src/cache/core/cache.ts:255:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/core/cache.ts:276:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:278:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:299:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
 // src/cache/inmemory/inMemoryCache.ts:487:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
 // src/cache/inmemory/inMemoryCache.ts:542:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
 // src/cache/inmemory/policies.ts:187:3 - (ae-forgotten-export) The symbol "KeySpecifier" needs to be exported by the entry point index.d.ts

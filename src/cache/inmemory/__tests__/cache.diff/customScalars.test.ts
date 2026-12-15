@@ -427,15 +427,10 @@ test("serializes object scalar values in missing field errors", () => {
     }
   `;
 
-  // TODO: Expect the serialized `metadata` value once missing field errors
-  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
     {
       __typename: "Product",
-      metadata: new Map([
-        ["color", "red"],
-        ["size", "large"],
-      ]),
+      metadata: { color: "red", size: "large" },
     },
     null,
     2
@@ -495,10 +490,8 @@ test("serializes scalar values with the scalar's serialize function in missing f
     }
   `;
 
-  // TODO: Expect the serialized `startDate` value once missing field errors
-  // serialize custom scalars
   const message = `Can't find field 'name' on object ${JSON.stringify(
-    { __typename: "Event", startDate: new Date(2026, 0, 1) },
+    { __typename: "Event", startDate: "2026-01-01" },
     null,
     2
   )}`;
@@ -515,6 +508,169 @@ test("serializes scalar values with the scalar's serialize function in missing f
       event: { __typename: "Event", startDate: new Date(2026, 0, 1) },
     },
   });
+});
+
+test("serializes scalar values for the first missing field when the error is created and for remaining fields when the missing tree is read", () => {
+  const serialize = jest.fn((value: Date) => dateScalar.serialize(value));
+  const cache = new InMemoryCache({
+    scalars: {
+      Date: new Scalar<string, Date>({
+        serialize,
+        parse: (value) => dateScalar.parse(value),
+        is: (value) => dateScalar.is(value),
+      }),
+    },
+    typePolicies: {
+      Event: {
+        fields: {
+          startDate: { scalar: "Date" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Event {
+        event {
+          startDate
+        }
+      }
+    `,
+    data: {
+      event: { __typename: "Event", startDate: "2026-01-01" },
+    },
+  });
+
+  const query = gql`
+    query Event {
+      event {
+        startDate
+        name
+        location
+      }
+    }
+  `;
+
+  const diff = cache.diff({ query, optimistic: false });
+
+  expect(diff.complete).toBe(false);
+  expect(serialize).not.toHaveBeenCalled();
+
+  const object = JSON.stringify(
+    { __typename: "Event", startDate: "2026-01-01" },
+    null,
+    2
+  );
+  const nameMessage = `Can't find field 'name' on object ${object}`;
+  const locationMessage = `Can't find field 'location' on object ${object}`;
+
+  const error = diff.missing!;
+
+  expect(error).toBeInstanceOf(MissingFieldError);
+  expect(serialize).toHaveBeenCalledTimes(1);
+
+  expect(error.message).toBe(nameMessage);
+  expect(serialize).toHaveBeenCalledTimes(1);
+
+  expect(error.missing).toStrictEqualTyped({
+    event: { name: nameMessage, location: locationMessage },
+  });
+  expect(serialize).toHaveBeenCalledTimes(2);
+
+  // The missing tree is cached after the first read
+  expect(error.missing).toStrictEqualTyped({
+    event: { name: nameMessage, location: locationMessage },
+  });
+  expect(serialize).toHaveBeenCalledTimes(2);
+});
+
+test("reuses missing field messages across diffs until the data changes", () => {
+  const serialize = jest.fn((value: Date) => dateScalar.serialize(value));
+  const cache = new InMemoryCache({
+    scalars: {
+      Date: new Scalar<string, Date>({
+        serialize,
+        parse: (value) => dateScalar.parse(value),
+        is: (value) => dateScalar.is(value),
+      }),
+    },
+    typePolicies: {
+      Event: {
+        fields: {
+          startDate: { scalar: "Date" },
+        },
+      },
+    },
+  });
+
+  const writeQuery = gql`
+    query Event {
+      event {
+        startDate
+      }
+    }
+  `;
+
+  cache.writeQuery({
+    query: writeQuery,
+    data: {
+      event: { __typename: "Event", startDate: "2026-01-01" },
+    },
+  });
+
+  const query = gql`
+    query Event {
+      event {
+        startDate
+        name
+        location
+      }
+    }
+  `;
+
+  function getMessages(startDate: string) {
+    const object = JSON.stringify({ __typename: "Event", startDate }, null, 2);
+
+    return {
+      name: `Can't find field 'name' on object ${object}`,
+      location: `Can't find field 'location' on object ${object}`,
+    };
+  }
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-01-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(2);
+  }
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-01-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(2);
+  }
+
+  cache.writeQuery({
+    query: writeQuery,
+    data: {
+      event: { __typename: "Event", startDate: "2026-02-01" },
+    },
+  });
+
+  {
+    const error = cache.diff({ query, optimistic: false }).missing!;
+    const messages = getMessages("2026-02-01");
+
+    expect(error.message).toBe(messages.name);
+    expect(error.missing).toStrictEqualTyped({ event: messages });
+    expect(serialize).toHaveBeenCalledTimes(4);
+  }
 });
 
 test("does not throw when a non-JSON-serializable value without scalar config is in a missing field error", () => {
@@ -563,26 +719,20 @@ test("does not throw when a non-JSON-serializable value without scalar config is
 });
 
 test("falls back to the typename when the object in a missing field error cannot be serialized", () => {
-  class Sku {
-    constructor(readonly value: string) {}
-
-    toJSON(): never {
-      throw new Error("Cannot serialize");
-    }
-  }
-
   const cache = new InMemoryCache({
     scalars: {
-      Sku: new Scalar<string, Sku>({
-        serialize: (value) => value.value,
-        parse: (value) => new Sku(value),
-        is: (value) => value instanceof Sku,
+      BigInt: new Scalar<string, bigint>({
+        serialize: () => {
+          throw new Error("Cannot serialize");
+        },
+        parse: (value) => BigInt(value),
+        is: (value) => typeof value === "bigint",
       }),
     },
     typePolicies: {
       Product: {
         fields: {
-          sku: { scalar: "Sku" },
+          sku: { scalar: "BigInt" },
         },
       },
     },
@@ -621,7 +771,7 @@ test("falls back to the typename when the object in a missing field error cannot
       {}
     ),
     result: {
-      product: { __typename: "Product", sku: new Sku("5") },
+      product: { __typename: "Product", sku: 5n },
     },
   });
 });

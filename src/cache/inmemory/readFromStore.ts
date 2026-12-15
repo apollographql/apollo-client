@@ -112,7 +112,7 @@ type ExecResult<R = any> = {
 };
 
 interface MissingFieldLeaf {
-  __missingField: {
+  __ac_missingField: {
     fieldName: string;
     objectOrReference: StoreObject | Reference;
   };
@@ -522,7 +522,7 @@ export class StoreReader {
       reconciler(target, source, property) {
         // Previously these "leaf" fields were strings and would be fully
         // replaced, so we want to mimic the same using the missing field object.
-        return property === "__missingField" ?
+        return property === "__ac_missingField" ?
             source[property]
           : this.merge(target[property], source[property]);
       },
@@ -571,7 +571,7 @@ export class StoreReader {
           if (!addTypenameToDocument.added(selection)) {
             missing = missingMerger.merge(missing, {
               [resultName]: {
-                __missingField: {
+                __ac_missingField: {
                   fieldName: selection.name.value,
                   objectOrReference,
                 },
@@ -1160,7 +1160,7 @@ export class StoreReader {
 function firstMissing(
   tree: InternalMissingTree
 ): string | MissingFieldLeaf | undefined {
-  if (typeof tree === "string" || "__missingField" in tree) {
+  if (typeof tree === "string" || "__ac_missingField" in tree) {
     return tree as string | MissingFieldLeaf;
   }
 
@@ -1181,7 +1181,7 @@ function toMissingTree(
     return tree;
   }
 
-  if ("__missingField" in tree) {
+  if ("__ac_missingField" in tree) {
     return toMissingErrorMessage(tree as MissingFieldLeaf, policies);
   }
 
@@ -1200,7 +1200,7 @@ function toMissingErrorMessage(node: MissingFieldLeaf, policies: Policies) {
   let message = messageCache.get(node);
 
   if (!message) {
-    const { fieldName, objectOrReference } = node.__missingField;
+    const { fieldName, objectOrReference } = node.__ac_missingField;
 
     messageCache.set(
       node,

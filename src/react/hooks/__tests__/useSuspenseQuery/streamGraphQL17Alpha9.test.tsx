@@ -18,7 +18,7 @@ import {
   InMemoryCache,
   NetworkStatus,
 } from "@apollo/client";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import { useSuspenseQuery } from "@apollo/client/react";
 import {
   asyncIterableSubject,
@@ -134,7 +134,7 @@ test("suspends streamed queries until initial chunk loads then streams in data a
         return stream;
       },
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -230,7 +230,7 @@ test.each<useSuspenseQuery.FetchPolicy>([
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link: createLink({ friendList: () => stream }),
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     using _disabledAct = disableActEnvironment();
@@ -338,7 +338,7 @@ test('does not suspend streamed queries with data in the cache and using a "cach
   const client = new ApolloClient({
     cache,
     link: ApolloLink.empty(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -399,7 +399,7 @@ test('does not suspend streamed queries with partial data in the cache and using
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -510,7 +510,7 @@ test('does not suspend streamed queries with data in the cache and using a "cach
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   client.writeQuery({
@@ -614,7 +614,7 @@ test("incrementally rerenders data returned by a `refetch` for a streamed query"
       },
     }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -742,7 +742,7 @@ test("incrementally renders data returned after skipping a streamed query", asyn
   const client = new ApolloClient({
     link: createLink({ friendList: () => stream }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using __disabledAct = disableActEnvironment();
@@ -847,7 +847,7 @@ test("incrementally rerenders data returned by a `fetchMore` for a streamed quer
       },
     }),
     cache,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -979,7 +979,7 @@ test("throws network errors returned by streamed queries", async () => {
     link: new ApolloLink(() => {
       return throwError(() => new Error("Could not fetch")).pipe(delay(20));
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1026,7 +1026,7 @@ test("throws graphql errors returned by streamed queries", async () => {
         throw new Error("Could not get friend list");
       },
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1084,7 +1084,7 @@ test("discards partial data and throws errors returned in incremental chunks", a
         }
       },
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1148,7 +1148,7 @@ test("adds partial data and does not throw errors returned in incremental chunks
   const client = new ApolloClient({
     cache: new InMemoryCache(),
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1277,7 +1277,7 @@ test("adds partial data and discards errors returned in incremental chunks with 
     link: createLink({
       friendList: () => stream,
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1369,7 +1369,7 @@ test("can refetch and respond to cache updates after encountering an error in an
         return iterable.stream;
       },
     }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();
@@ -1609,7 +1609,7 @@ test("reports data as partial if a cache merge function returns partial data", a
   const client = new ApolloClient({
     cache,
     link: createLink({ friendList: () => stream }),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   using _disabledAct = disableActEnvironment();

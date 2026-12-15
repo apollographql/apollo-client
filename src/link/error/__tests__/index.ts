@@ -12,7 +12,7 @@ import {
 } from "@apollo/client/errors";
 import {
   Defer20220824Handler,
-  GraphQL17Alpha9Handler,
+  GraphQL17Handler,
 } from "@apollo/client/incremental";
 import { ApolloLink } from "@apollo/client/link";
 import { ErrorLink } from "@apollo/client/link/error";
@@ -302,7 +302,7 @@ describe("error handling", () => {
     });
   });
 
-  it("handles errors emitted in incremental chunks with GraphQL17Alpha9Handler", async () => {
+  it("handles errors emitted in incremental chunks with GraphQL17Handler", async () => {
     const query = gql`
       query Foo {
         foo {
@@ -323,7 +323,7 @@ describe("error handling", () => {
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link,
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     const stream = new ObservableStream(execute(link, { query }, { client }));
@@ -421,7 +421,7 @@ describe("error handling", () => {
     });
   });
 
-  it("handles errors emitted in completed subsequent chunk with GraphQL17Alpha9Handler", async () => {
+  it("handles errors emitted in completed subsequent chunk with GraphQL17Handler", async () => {
     const query = gql`
       query Foo {
         foo {
@@ -442,7 +442,7 @@ describe("error handling", () => {
     const client = new ApolloClient({
       cache: new InMemoryCache(),
       link,
-      incrementalHandler: new GraphQL17Alpha9Handler(),
+      incrementalHandler: new GraphQL17Handler(),
     });
 
     const stream = new ObservableStream(execute(link, { query }, { client }));

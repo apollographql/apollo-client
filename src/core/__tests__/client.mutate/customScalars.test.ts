@@ -11,7 +11,7 @@ import {
 import { InMemoryCache } from "@apollo/client/cache";
 import {
   Defer20220824Handler,
-  GraphQL17Alpha9Handler,
+  GraphQL17Handler,
 } from "@apollo/client/incremental";
 import { MockLink } from "@apollo/client/testing";
 import {
@@ -1086,7 +1086,7 @@ test("parses custom scalar fields across `@defer` payloads (graphql17Alpha9)", a
       },
     }),
     link: link.httpLink,
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
   const mutation = gql`
     mutation CreateEvent {

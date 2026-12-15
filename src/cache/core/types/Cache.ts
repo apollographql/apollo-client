@@ -329,10 +329,6 @@ export declare namespace Cache {
     fragmentName?: string;
 
     /**
-     * Any variables that your GraphQL fragments depend on.
-     */
-    variables?: NoInfer<TVariables>;
-    /**
      * The data to write to the store.
      */
     data: Unmasked<TData>;
@@ -347,7 +343,8 @@ export declare namespace Cache {
      * @defaultValue false
      */
     overwrite?: boolean;
-  } & Cache.CacheIdentifierOption<TData>;
+  } & VariablesOption<NoInfer<TVariables>> &
+    Cache.CacheIdentifierOption<TData>;
 
   export interface UpdateQueryOptions<
     TData,

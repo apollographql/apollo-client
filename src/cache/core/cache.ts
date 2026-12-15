@@ -1128,7 +1128,10 @@ export abstract class ApolloCache {
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeFragment<TData, TVariables>({ ...options, data });
+        cache.writeFragment<TData, TVariables>({
+          ...options,
+          data,
+        } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
       },
     });

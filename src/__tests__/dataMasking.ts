@@ -3889,7 +3889,7 @@ describe("client.watchFragment", () => {
 
     const profileFieldsFragment: TypedDocumentNode<
       ProfileFieldsFragment,
-      never
+      Record<string, never>
     > = gql`
       fragment ProfileFields on User {
         age
@@ -4004,7 +4004,7 @@ describe("client.watchFragment", () => {
 
     const profileFieldsFragment: TypedDocumentNode<
       ProfileFieldsFragment,
-      never
+      Record<string, never>
     > = gql`
       fragment ProfileFields on User {
         age
@@ -4116,7 +4116,7 @@ describe("client.watchFragment", () => {
 
     const profileFieldsFragment: TypedDocumentNode<
       ProfileFieldsFragment,
-      never
+      Record<string, never>
     > = gql`
       fragment ProfileFields on User {
         age
@@ -4367,7 +4367,7 @@ describe("client.watchFragment", () => {
 
     const profileFieldsFragment: TypedDocumentNode<
       ProfileFieldsFragment,
-      never
+      Record<string, never>
     > = gql`
       fragment ProfileFields on User {
         age

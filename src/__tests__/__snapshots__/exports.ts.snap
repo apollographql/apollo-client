@@ -490,6 +490,7 @@ Array [
   "isDeferredFragment",
   "isDocumentNode",
   "isField",
+  "isFragmentRoot",
   "isNonEmptyArray",
   "isNonEmptyObject",
   "isNonNullObject",

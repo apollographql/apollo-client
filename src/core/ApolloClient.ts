@@ -1786,7 +1786,7 @@ export class ApolloClient {
       {
         ...options,
         fragment: this.transform(options.fragment),
-      } as Cache.ReadFragmentOptions<TData, TVariables>,
+      } as Cache.ReadFragmentOptions<TData, TVariables, TFragmentVariables>,
       optimistic
     );
   }

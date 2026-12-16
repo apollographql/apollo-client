@@ -2876,6 +2876,119 @@ describe("ApolloClient", () => {
     });
   });
 
+  it("compares repeated incomplete reads without describing missing fields", async () => {
+    const cache = new InMemoryCache({ resultCaching: false }).restore({
+      ROOT_QUERY: { tick: 0, info: { __typename: "Info" } },
+    });
+    const client = new ApolloClient({ cache, link: ApolloLink.empty() });
+    const identify = jest.spyOn(cache.policies, "identify");
+    const query = gql`
+      {
+        tick
+        info {
+          missing
+        }
+      }
+    `;
+    using stream = new ObservableStream(
+      client.watchQuery({
+        query,
+        fetchPolicy: "cache-only",
+        returnPartialData: true,
+      })
+    );
+    await stream.takeNext();
+    for (const tick of [1, 2]) {
+      cache.writeQuery({
+        query: gql`
+          {
+            tick
+          }
+        `,
+        data: { tick },
+      });
+      await stream.takeNext();
+    }
+    expect(identify).not.toHaveBeenCalledWith({ __typename: "Info" });
+    expect(cache.diff({ query, optimistic: false }).missing!.message).toContain(
+      "Can't find field 'missing'"
+    );
+    expect(identify).toHaveBeenCalledWith({ __typename: "Info" });
+  });
+
+  it("retries when switching from Team to Group changes the selections missing person.name, then suppresses a retry for the same Group write", async () => {
+    using _ = spyOnConsole("warn");
+    const query = gql`
+      {
+        container {
+          __typename
+          person {
+            id
+            name
+          }
+          ... on Team {
+            person {
+              name
+            }
+          }
+        }
+      }
+    `;
+    const complete = {
+      container: {
+        __typename: "Team",
+        person: { __typename: "Person", id: "complete", name: "Ada" },
+      },
+    };
+    const cache = new InMemoryCache();
+    cache.writeQuery({ query, data: complete });
+    const request = jest.fn(
+      () =>
+        new Observable<ApolloLink.Result>((observer) => {
+          observer.next({ data: complete });
+          observer.complete();
+        })
+    );
+    const client = new ApolloClient({ cache, link: new ApolloLink(request) });
+    using stream = new ObservableStream(
+      client.watchQuery({ query, returnPartialData: true })
+    );
+    await stream.takeNext();
+    const write = (type: string) =>
+      client.writeQuery({
+        query: gql`
+          {
+            container {
+              __typename
+              person {
+                id
+              }
+            }
+          }
+        `,
+        data: {
+          container: {
+            __typename: type,
+            person: { __typename: "Person", id: "partial" },
+          },
+        },
+      });
+    expect(request).toHaveBeenCalledTimes(0);
+    write("Team");
+    expect(await stream.takeNext()).toMatchObject({ dataState: "partial" });
+    expect(await stream.takeNext()).toMatchObject({ data: complete });
+    expect(request).toHaveBeenCalledTimes(1);
+
+    write("Group");
+    expect(await stream.takeNext()).toMatchObject({ dataState: "partial" });
+    expect(await stream.takeNext()).toMatchObject({ data: complete });
+    expect(request).toHaveBeenCalledTimes(2);
+
+    write("Group");
+    await expect(stream).not.toEmitAnything();
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it("stops repeated refetches when queries feud over non-normalized data", async () => {
     // Silence the feud-stop warning; warn content is covered in dedicated tests.
     using _ = spyOnConsole("warn");

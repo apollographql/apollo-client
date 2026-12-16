@@ -47,6 +47,7 @@ import {
   makeReference,
   maybeDeepFreeze,
   mergeDeepArray,
+  missingTreeSymbol,
   resultKeyNameFromField,
   rootFragmentVariablesSymbol,
   shouldInclude,
@@ -107,8 +108,38 @@ type ExecResult<R = any> = {
   result: R;
   dataState: DataState;
   partialBoundaries: PartialBoundaries;
-  missing?: MissingTree;
+  // Keep the raw diagnostics outside deepFreeze's string-keyed traversal.
+  [missingTreeSymbol]?: ComparableFields | string;
 };
+
+type MissingLeaf = [field: string, parent: StoreObject | Reference | undefined];
+type MissingNode = string | MissingLeaf | ComparableFields;
+type ComparableMissing = MissingNode | MissingContributions;
+interface MissingContributions {
+  // "$parts" cannot collide with a GraphQL response key. Equality compares
+  // these ordered contributions and skips the symbol-keyed cached merge.
+  $parts: ComparableMissing[];
+  [resolvedMissing]?: MissingNode;
+}
+const resolvedMissing = Symbol();
+interface ComparableFields {
+  [key: string]: ComparableMissing;
+  [firstMissingKey]?: string | number;
+  [denseLength]?: number;
+  [publicView]?: MissingTree;
+  [viewTarget]?: MissingTarget;
+  [parentDescription]?: { parent: MissingLeaf[1]; text: string };
+}
+const firstMissingKey = Symbol();
+const denseLength = Symbol();
+const publicView = Symbol();
+const viewTarget = Symbol();
+const parentDescription = Symbol();
+
+interface MissingTarget {
+  fields: Record<PropertyKey, MissingTree | typeof unreadMissing>;
+  pending: { count: number };
+}
 
 type PruneResult<R = any> = {
   result: R;
@@ -384,7 +415,7 @@ export class StoreReader {
       // we want to keep the original execResult which contains the partial
       // data.
       if (!changed || !returnPartialData) {
-        // Omit `missing` property since pruning puts it in a state that doesn't
+        // Omit the diagnostic since pruning puts it in a state that doesn't
         // report missing fields.
         execResult = {
           result: pruned.result,
@@ -394,7 +425,7 @@ export class StoreReader {
       }
     }
 
-    let { result, dataState, missing } = execResult;
+    let { result, dataState, [missingTreeSymbol]: missing } = execResult;
     // Evaluate this condition before we start mucking with dataState for the
     // publicly returned value
     const includeMissing =
@@ -434,13 +465,22 @@ export class StoreReader {
       result: keepResult ? result : null,
       complete,
       get missing() {
-        if (includeMissing) {
-          missingError ||= new MissingFieldError(
-            firstMissing(missing)!,
-            missing,
-            query,
-            variables
-          );
+        if (includeMissing && !missingError) {
+          missingError = new MissingFieldError("", "", query, variables);
+          // Both properties keep the same view for the lifetime of this error.
+          let view: MissingTree | undefined;
+          const tree = {
+            get: () => (view ??= missingView(missing, policies)),
+          };
+          Object.defineProperty(missingError, "missing", tree);
+          Object.defineProperty(missingError, "path", tree);
+          Object.defineProperty(missingError, missingTreeSymbol, {
+            value: missing,
+          });
+          let message: string | undefined;
+          Object.defineProperty(missingError, "message", {
+            get: () => (message ??= firstMissing(missing, policies)),
+          });
         }
         return missingError;
       },
@@ -477,12 +517,15 @@ export class StoreReader {
   }
 
   // Uncached version of executeSelectionSet.
-  private execSelectionSetImpl({
-    selectionSet,
-    objectOrReference,
-    enclosingRef,
-    context,
-  }: ExecSelectionSetOptions): ExecResult {
+  private execSelectionSetImpl(
+    {
+      selectionSet,
+      objectOrReference,
+      enclosingRef,
+      context,
+    }: ExecSelectionSetOptions,
+    missing?: ComparableFields
+  ): ExecResult {
     if (
       isReference(objectOrReference) &&
       !context.policies.rootTypenamesById[objectOrReference.__ref] &&
@@ -491,7 +534,7 @@ export class StoreReader {
       return {
         result: {},
         dataState: "empty",
-        missing: `Dangling reference to missing ${objectOrReference.__ref} object`,
+        [missingTreeSymbol]: `Dangling reference to missing ${objectOrReference.__ref} object`,
         partialBoundaries: new PartialBoundaries(),
       };
     }
@@ -504,8 +547,6 @@ export class StoreReader {
 
     const objectsToMerge: Record<string, any>[] = [];
     let dataState: DataState | undefined;
-    let missing: MissingTree | undefined;
-    const missingMerger = new DeepMerger();
     const partialBoundaries = new PartialBoundaries();
 
     if (typeof typename === "string" && !policies.rootIdsByTypename[typename]) {
@@ -516,10 +557,9 @@ export class StoreReader {
     }
 
     function handleMissing<T>(result: ExecResult<T>, resultName: string) {
-      if (result.missing) {
-        missing = missingMerger.merge(missing, {
-          [resultName]: result.missing,
-        });
+      const childMissing = result[missingTreeSymbol];
+      if (childMissing !== undefined) {
+        addMissing((missing ??= Object.create(null)), resultName, childMissing);
       }
       return result;
     }
@@ -548,14 +588,10 @@ export class StoreReader {
 
         if (fieldValue === void 0) {
           if (!addTypenameToDocument.added(selection)) {
-            missing = missingMerger.merge(missing, {
-              [resultName]: `Can't find field '${
-                selection.name.value
-              }' on ${missingFieldObjectDescription(
-                objectOrReference,
-                policies
-              )}`,
-            });
+            addMissing((missing ??= Object.create(null)), resultName, [
+              selection.name.value,
+              objectOrReference,
+            ]);
 
             dataState = mergeDataState(dataState, "empty");
           }
@@ -723,22 +759,24 @@ export class StoreReader {
           // implementations of the same fragment (see inmemory/fragmentRegistry and
           // cache.diff/incremental tests which provide guards against this
           // behavior).
-          const execResult = this.execSelectionSetImpl({
-            selectionSet: fragment.selectionSet,
-            objectOrReference,
-            enclosingRef,
-            context: fragmentContext,
-          });
+          // A fragment contributes at the same response path as its parent.
+          const execResult = this.execSelectionSetImpl(
+            {
+              selectionSet: fragment.selectionSet,
+              objectOrReference,
+              enclosingRef,
+              context: fragmentContext,
+            },
+            missing
+          );
           const { result, dataState: nextDataState } = execResult;
+          const fragmentMissing = execResult[missingTreeSymbol];
+          if (typeof fragmentMissing !== "string") missing = fragmentMissing;
 
           partialBoundaries.merge(execResult.partialBoundaries);
 
           if (result !== void 0) {
             objectsToMerge.push(result);
-          }
-
-          if (execResult.missing) {
-            missing = missingMerger.merge(missing, execResult.missing);
           }
 
           if (
@@ -786,10 +824,10 @@ export class StoreReader {
 
     const finalResult: ExecResult = {
       result,
-      missing,
       dataState,
       partialBoundaries,
     };
+    if (missing) finalResult[missingTreeSymbol] = missing;
     const frozen = maybeDeepFreeze(finalResult);
 
     // Store this result with its selection set so that we can quickly
@@ -809,17 +847,10 @@ export class StoreReader {
     context,
   }: ExecSubSelectedArrayOptions): ExecResult {
     let dataState: DataState = "complete";
-    let missing: MissingTree | undefined;
-    let missingMerger = new DeepMerger();
+    let missing: ComparableFields | undefined;
+    let missingCount = 0;
     const partialBoundaries = new PartialBoundaries();
     const isStreamed = isStreamField(field, context.variablesScope);
-
-    function handleMissing<T>(childResult: ExecResult<T>, i: number): T {
-      if (childResult.missing) {
-        missing = missingMerger.merge(missing, { [i]: childResult.missing });
-      }
-      return childResult.result;
-    }
 
     if (field.selectionSet) {
       array = array.filter(
@@ -872,7 +903,12 @@ export class StoreReader {
           : nextDataState
         );
 
-        return handleMissing(execResult, i);
+        const childMissing = execResult[missingTreeSymbol];
+        if (childMissing !== undefined) {
+          (missing ??= { [firstMissingKey]: i })[i] = childMissing;
+          ++missingCount;
+        }
+        return execResult.result;
       }
 
       if (__DEV__) {
@@ -882,12 +918,16 @@ export class StoreReader {
       return item;
     });
 
-    return {
+    const result: ExecResult = {
       result: array,
       dataState,
-      missing,
       partialBoundaries,
     };
+    if (missing) {
+      if (missingCount === array.length) missing[denseLength] = missingCount;
+      result[missingTreeSymbol] = missing;
+    }
+    return result;
   }
 
   private prunePartialBoundariesImpl({
@@ -1136,15 +1176,177 @@ export class StoreReader {
   }
 }
 
-function firstMissing(tree: MissingTree): string | undefined {
-  try {
-    JSON.stringify(tree, (_, value) => {
-      if (typeof value === "string") throw value;
-      return value;
-    });
-  } catch (result) {
-    return result as string;
+function firstMissing(
+  raw: ComparableFields | string,
+  policies: Policies
+): string {
+  // Reading the message alone need not build any public list or object.
+  while (typeof raw !== "string") {
+    const child = resolveMissing(raw[raw[firstMissingKey]!]);
+    if (Array.isArray(child)) return missingMessage(raw, child, policies);
+    raw = child;
   }
+  return raw;
+}
+
+function missingMessage(
+  raw: ComparableFields,
+  [field, parent]: MissingLeaf,
+  policies: Policies
+) {
+  let description = raw[parentDescription];
+  if (!description || description.parent !== parent) {
+    raw[parentDescription] = description = {
+      parent,
+      text: missingFieldObjectDescription(parent, policies),
+    };
+  }
+  return `Can't find field '${field}' on ${description.text}`;
+}
+
+const singleState = Symbol();
+const unreadMissing = Symbol();
+
+function missingView(
+  raw: ComparableFields | string,
+  policies: Policies,
+  pending?: MissingTarget["pending"]
+): MissingTree {
+  if (typeof raw === "string") return raw;
+  if (raw[publicView]) {
+    const target = raw[viewTarget];
+    return target && !target.pending.count ?
+        (target.fields as MissingTree)
+      : raw[publicView];
+  }
+
+  const first = raw[firstMissingKey]!;
+  const keys = raw[denseLength] ?? Object.keys(raw);
+  const count = typeof keys === "number" ? keys : keys.length;
+  const single = typeof first === "string" && count === 1;
+  if (single) {
+    // A single missing field has no proxies below it. Repeated selections
+    // of that field use the first message.
+    const field = raw[first];
+    const leaf =
+      !Array.isArray(field) && isMissingContributions(field) ?
+        field.$parts[0]
+      : field;
+    if (Array.isArray(leaf)) {
+      return (raw[publicView] = singleMissing(first, () =>
+        missingMessage(raw, leaf, policies)
+      ));
+    }
+  }
+
+  // Count unread slots as we open branches. Once every slot is filled,
+  // later diffs can use the targets without enumerating through proxies.
+  pending ??= { count: 0 };
+  pending.count += count;
+  let fields: MissingTarget["fields"];
+  if (typeof keys === "number") {
+    fields = {};
+    for (let i = 0; i < keys; ++i) fields[i] = unreadMissing;
+  } else {
+    fields = Object.create(null);
+    for (const key of keys) fields[key] = unreadMissing;
+    Object.setPrototypeOf(fields, Object.prototype);
+  }
+  raw[viewTarget] = { fields, pending };
+
+  // Keep the original child identities for callers holding this proxy.
+  let exposed: Record<string, MissingTree> | undefined;
+  const read = (key = first) => {
+    const child = resolveMissing(raw[key]);
+    let result: MissingTree;
+    let nested: MissingTarget | undefined;
+    if (Array.isArray(child)) {
+      result = missingMessage(raw, child, policies);
+    } else {
+      result = missingView(child, policies, pending);
+      if (typeof child !== "string") nested = child[viewTarget];
+    }
+    // A cached child from another diff may still have unread slots of its own.
+    if (nested?.pending === pending) {
+      fields[key] = nested.fields as MissingTree;
+      if (!single) (exposed ??= Object.create(null))[key] = result;
+    } else {
+      fields[key] = result;
+    }
+    --pending.count;
+    return result;
+  };
+  if (single) return (raw[publicView] = singleMissing(first, read));
+  return (raw[publicView] = new Proxy(fields, {
+    get(target, key) {
+      const value = target[key];
+      return value === unreadMissing ?
+          read(key as string)
+        : exposed?.[key as string] ?? value;
+    },
+  }) as MissingTree);
+}
+
+function singleMissing(key: string, read: () => MissingTree): MissingTree {
+  const view = {};
+  Object.defineProperty(view, singleState, { value: { read } });
+  Object.defineProperty(view, key, { enumerable: true, get: readSingle });
+  return view;
+}
+
+function readSingle(this: {
+  [singleState]: { read?: () => MissingTree; value?: MissingTree };
+}) {
+  const state = this[singleState];
+  if (state.read) {
+    state.value = state.read();
+    state.read = undefined;
+  }
+  return state.value!;
+}
+
+function addMissing(
+  fields: ComparableFields,
+  key: string,
+  value: ComparableMissing
+) {
+  fields[firstMissingKey] ??= key;
+  const previous = fields[key];
+  if (previous === undefined) {
+    // A group copied from a child must remain untouched by subsequent writes.
+    fields[key] = isMissingContributions(value) ? { $parts: [value] } : value;
+  } else if (isMissingContributions(previous)) {
+    previous.$parts.push(value);
+  } else {
+    fields[key] = { $parts: [previous, value] };
+  }
+}
+
+function isMissingContributions(
+  value: ComparableMissing
+): value is MissingContributions {
+  return typeof value === "object" && Object.hasOwn(value, "$parts");
+}
+
+function resolveMissing(value: ComparableMissing): MissingNode {
+  return isMissingContributions(value) ?
+      (value[resolvedMissing] ??= mergeMissingBranches(value.$parts))
+    : value;
+}
+
+function mergeMissingBranches(branches: ComparableMissing[]): MissingNode {
+  const merged: ComparableFields = Object.create(null);
+  let firstIndex: number | undefined;
+  for (const contribution of branches) {
+    const branch = resolveMissing(contribution);
+    if (typeof branch === "string" || Array.isArray(branch)) return branch;
+    const first = branch[firstMissingKey];
+    if (typeof first === "number")
+      firstIndex = Math.min(firstIndex ?? first, first);
+    for (const key of Object.keys(branch)) addMissing(merged, key, branch[key]);
+  }
+  if (firstIndex !== undefined) merged[firstMissingKey] = firstIndex;
+  return merged;
 }
 
 function assertSelectionSetForIdValue(

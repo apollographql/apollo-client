@@ -1,4 +1,7 @@
+import { isProxy } from "node:util/types";
+
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+import { equal } from "@wry/equality";
 import type { DocumentNode } from "graphql";
 import { gql } from "graphql-tag";
 
@@ -12,6 +15,7 @@ import { spyOnConsole } from "@apollo/client/testing/internal";
 import { isReference } from "@apollo/client/utilities";
 import {
   makeReference,
+  missingTreeSymbol,
   stringifyForDisplay,
 } from "@apollo/client/utilities/internal";
 import { InvariantError } from "@apollo/client/utilities/invariant";
@@ -27,6 +31,285 @@ import { supportsResultCaching } from "../entityStore.js";
 import type { StoreObject } from "../types.js";
 
 describe("EntityStore", () => {
+  it("keeps a separate missing message for each item using the shared getter", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: { people: [{ __ref: "Person:1" }, { __ref: "Person:2" }] },
+      "Person:1": { __typename: "Person" },
+      "Person:2": { __typename: "Person" },
+    });
+    const error = cache.diff({
+      query: gql`
+        {
+          people {
+            name
+          }
+        }
+      `,
+      optimistic: true,
+    }).missing!;
+    const tree = error.missing;
+    if (typeof tree === "string" || typeof tree.people === "string")
+      throw new Error("Expected missing indices");
+    const people = tree.people;
+    expect(isProxy(people)).toBe(true);
+    expect(isProxy(people[0])).toBe(false);
+    const getter = Object.getOwnPropertyDescriptor(people[0], "name")?.get;
+    expect(getter).toEqual(expect.any(Function));
+    expect(Object.getOwnPropertyDescriptor(people[1], "name")?.get).toBe(
+      getter
+    );
+    expect(people[1]).toEqual({
+      name: "Can't find field 'name' on Person:2 object",
+    });
+    expect(error.message).toBe("Can't find field 'name' on Person:1 object");
+    expect(people[1]).toEqual({
+      name: "Can't find field 'name' on Person:2 object",
+    });
+  });
+
+  it("reuses filled proxy targets on later diffs without changing an existing error", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: { people: [{ __typename: "Person" }] },
+    });
+    const options = {
+      query: gql`
+        {
+          people {
+            name
+            email
+          }
+        }
+      `,
+      optimistic: true,
+    };
+    const error = cache.diff(options).missing!;
+    const tree = error.missing;
+    if (
+      typeof tree === "string" ||
+      typeof tree.people === "string" ||
+      typeof tree.people[0] === "string"
+    )
+      throw new Error("Expected missing fields");
+    const people = tree.people;
+    const person = tree.people[0];
+    expect(person.name).toContain("'name'");
+    // Both ancestors are filled but the last field is still unread.
+    expect(cache.diff(options).missing!.missing).toBe(tree);
+    expect(person.email).toContain("'email'");
+
+    const next = cache.diff(options).missing!.missing;
+    if (typeof next === "string" || typeof next.people === "string")
+      throw new Error("Expected missing indices");
+    expect(isProxy(next.people)).toBe(false);
+    expect(isProxy(next.people[0])).toBe(false);
+    expect(next).toEqual(tree);
+    expect(cache.diff(options).missing!.missing).toBe(next);
+    expect(error.path).toBe(tree);
+    expect(error.missing).toBe(tree);
+    expect(tree.people).toBe(people);
+    expect(people[0]).toBe(person);
+  });
+
+  it("keeps a partially read branch lazy when another diff reuses it", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: { tick: 0, person: { __typename: "Person" } },
+    });
+    const options = {
+      query: gql`
+        {
+          tick
+          person {
+            name
+            email
+          }
+        }
+      `,
+      optimistic: true,
+    };
+    const first = cache.diff(options).missing!.missing;
+    if (typeof first === "string" || typeof first.person === "string")
+      throw new Error("Expected missing fields");
+    const person = first.person;
+    expect(person.name).toContain("'name'");
+    cache.writeQuery({
+      query: gql`
+        {
+          tick
+        }
+      `,
+      data: { tick: 1 },
+    });
+    const second = cache.diff(options).missing!.missing;
+    if (typeof second === "string") throw new Error("Expected missing fields");
+    expect(second).not.toBe(first);
+    expect(second.person).toBe(person);
+    expect(cache.diff(options).missing!.missing).toEqual({
+      person: {
+        name: expect.stringContaining("'name'"),
+        email: expect.stringContaining("'email'"),
+      },
+    });
+  });
+
+  it("reports the lowest missing index across overlapping list selections", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: { people: [{ __ref: "Person:0" }, { __ref: "Person:1" }] },
+      "Person:0": { __typename: "Person", name: "Ada" },
+      "Person:1": { __typename: "Person", email: "editor@example.org" },
+    });
+    const error = cache.diff({
+      query: gql`
+        {
+          people {
+            name
+          }
+          people {
+            email
+          }
+        }
+      `,
+      optimistic: true,
+    }).missing!;
+    expect(error.message).toBe("Can't find field 'email' on Person:0 object");
+  });
+
+  it("combines missing children from overlapping fields and fragments", () => {
+    const cache = new InMemoryCache({ resultCaching: false }).restore({
+      ROOT_QUERY: { person: { __ref: "Person:1" } },
+      "Person:1": { __typename: "Person" },
+    });
+    const query = gql`
+      {
+        person {
+          display: name
+        }
+        ...Contact
+        person {
+          phone
+        }
+      }
+      fragment Contact on Query {
+        person {
+          email
+          display: name
+        }
+      }
+    `;
+    const error = cache.diff({ query, optimistic: true }).missing!;
+    const raw = error[missingTreeSymbol];
+    const unread = cache.diff({ query, optimistic: true }).missing![
+      missingTreeSymbol
+    ];
+    expect(raw).not.toBe(unread);
+    expect(equal(raw, unread)).toBe(true);
+    expect(error.missing).toEqual({
+      person: {
+        display: "Can't find field 'name' on Person:1 object",
+        email: "Can't find field 'email' on Person:1 object",
+        phone: "Can't find field 'phone' on Person:1 object",
+      },
+    });
+    expect(equal(raw, unread)).toBe(true);
+    expect(error.message).toBe("Can't find field 'name' on Person:1 object");
+  });
+
+  it("exposes only the missing array indices without formatting sibling misses", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: {
+        people: [
+          { __typename: "Person" },
+          { __typename: "Person", name: "Ada" },
+          { __typename: "Person" },
+        ],
+      },
+    });
+    const identify = jest.spyOn(cache.policies, "identify");
+    const error = cache.diff({
+      query: gql`
+        {
+          people {
+            name
+          }
+        }
+      `,
+      optimistic: true,
+    }).missing!;
+    const raw = error[missingTreeSymbol] as { people: Record<number, unknown> };
+    const sibling = raw.people[0];
+    const readSibling = jest.fn(() => sibling);
+    Object.defineProperty(raw.people, "0", { get: readSibling });
+    const tree = error.missing;
+    if (typeof tree === "string" || typeof tree.people === "string")
+      throw new Error("Expected missing indices");
+    const indices = tree.people;
+    expect(Object.keys(indices)).toEqual(["0", "2"]);
+    expect(2 in indices).toBe(true);
+    expect(1 in indices).toBe(false);
+    expect(indices["02"]).toBeUndefined();
+    const child = indices[2];
+    expect(child).toEqual({ name: expect.stringContaining("Person") });
+    expect(indices[2]).toBe(child);
+    expect(readSibling).not.toHaveBeenCalled();
+    expect(identify).toHaveBeenCalledTimes(1);
+    expect(indices[0]).toEqual(indices[2]);
+    expect(readSibling).toHaveBeenCalledTimes(1);
+    expect(identify).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares lazy missing branches and only describes objects on accessed paths", () => {
+    const cache = new InMemoryCache().restore({
+      ROOT_QUERY: {
+        author: { __typename: "Author" },
+        editor: { __typename: "Editor" },
+      },
+    });
+    const options = {
+      query: gql`
+        {
+          author {
+            name
+          }
+          editor {
+            name
+            email
+          }
+        }
+      `,
+      optimistic: true,
+    };
+    const identify = jest.spyOn(cache.policies, "identify");
+    const error = cache.diff(options).missing!;
+    const tree = error.missing;
+    expect(Object.keys(tree)).toEqual(["author", "editor"]);
+    expect(identify).not.toHaveBeenCalled();
+    if (typeof tree === "string") throw new Error("Expected missing branches");
+    const editor = tree.editor;
+    expect(isProxy(editor)).toBe(true);
+    expect(identify).not.toHaveBeenCalled();
+    const description = 'object {\n  "__typename": "Editor"\n}';
+    expect(editor).toEqual({
+      name: `Can't find field 'name' on ${description}`,
+      email: `Can't find field 'email' on ${description}`,
+    });
+    expect(tree.editor).toBe(editor);
+    expect(identify).toHaveBeenCalledTimes(1);
+    expect(error.message).toContain("Author");
+    expect(identify).toHaveBeenCalledTimes(2);
+    expect(cache.diff(options).missing!.missing).toBe(tree);
+    cache.modify({
+      fields: {
+        editor: () => ({
+          __typename: "Editor",
+          name: "Ada",
+          email: "ada@example.org",
+        }),
+      },
+    });
+    expect(Object.keys(cache.diff(options).missing!.missing)).toEqual([
+      "author",
+    ]);
+  });
+
   it("should support result caching if so configured", () => {
     const cache = new InMemoryCache();
 

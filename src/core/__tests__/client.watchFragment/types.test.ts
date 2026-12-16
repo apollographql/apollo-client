@@ -490,24 +490,27 @@ describe.skip("type tests", () => {
     });
   });
 
-  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
     const fragment = gql``;
 
     client.watchFragment({ fragment, from: null });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     client.watchFragment({ fragment, from: null, fragmentVariables: {} });
     client.watchFragment({
       fragment,
       from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
     client.watchFragment({
       fragment,
       from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { bar: "baz" },
     });
   });
 
-  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
     const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
       gql``;
 
@@ -516,12 +519,14 @@ describe.skip("type tests", () => {
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: {},
     });
     client.watchFragment({
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
   });
@@ -766,6 +771,72 @@ describe.skip("type tests", () => {
         // @ts-expect-error operation variable passed to fragmentVariables
         locale: "en",
       },
+    });
+  });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    expectTypeOf(
+      client.watchFragment({
+        fragment,
+        from: "User:1",
+        variables: { locale: "en" },
+        fragmentVariables: { size: 32 },
+      })
+    ).toEqualTypeOf<ApolloClient.ObservableFragment<{ avatar: string }>>();
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    client.watchFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+    });
+    client.watchFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    client.watchFragment<
+      // @ts-expect-error TFragmentVariables cannot be specified
+      { greeting: string },
+      { size: number },
+      { id: string }
+    >({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    client.watchFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      from: "User:1",
+      fragmentVariables: { size: 32 },
     });
   });
 });

@@ -54,15 +54,29 @@ export const TDataTVariablesOrder = ESLintUtils.RuleCreator.withoutDocs({
           return;
         }
         if (node.name.name === "TData") {
-          const tVariables = node.parent.params.find(
+          const { params } = node.parent;
+          const tVariables = params.find(
             (param) => param.name.name === "TVariables"
           );
-          if (
-            tVariables &&
-            node.parent.params.indexOf(tVariables) -
-              node.parent.params.indexOf(node) !==
-              1
-          ) {
+          if (!tVariables) {
+            return;
+          }
+          const tFragmentVariables = params.find(
+            (param) => param.name.name === "TFragmentVariables"
+          );
+          const tDataIndex = params.indexOf(node);
+
+          if (tFragmentVariables) {
+            if (
+              params.indexOf(tFragmentVariables) - tDataIndex !== 1 ||
+              params.indexOf(tVariables) - tDataIndex !== 2
+            ) {
+              context.report({
+                messageId: "TDataTFragmentVariablesTVariablesOrder",
+                node: node,
+              });
+            }
+          } else if (params.indexOf(tVariables) - tDataIndex !== 1) {
             context.report({
               messageId: "TDataTVariablesOrder",
               node: node,
@@ -76,6 +90,8 @@ export const TDataTVariablesOrder = ESLintUtils.RuleCreator.withoutDocs({
     messages: {
       TDataTVariablesOrder:
         "`TVariables` should follow directly after `TData`.",
+      TDataTFragmentVariablesTVariablesOrder:
+        "`TFragmentVariables` should follow directly after `TData`, and `TVariables` should follow directly after `TFragmentVariables`.",
     },
     type: "problem",
     schema: [],

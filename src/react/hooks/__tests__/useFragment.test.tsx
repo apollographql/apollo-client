@@ -1853,7 +1853,7 @@ describe("useFragment", () => {
       ({ from }) => useFragment({ fragment, from }),
       {
         initialProps: {
-          from: null as useFragment.Options<any, never, never>["from"],
+          from: null as useFragment.Options<any, never>["from"],
         },
         wrapper: ({ children }) => (
           <ApolloProvider client={client}>{children}</ApolloProvider>
@@ -2917,9 +2917,9 @@ describe.skip("Type Tests", () => {
   });
 
   test("UseFragmentOptions interface shape", <TData, TVariables extends
-    OperationVariables, TFragmentVariables extends OperationVariables>() => {
+    OperationVariables>() => {
     expectTypeOf<
-      useFragment.Base.Options<TData, TVariables, TFragmentVariables>
+      useFragment.Base.Options<TData, TVariables>
     >().branded.toEqualTypeOf<{
       from:
         | string
@@ -2928,10 +2928,7 @@ describe.skip("Type Tests", () => {
         | FragmentType<TData>
         | null
         | Array<string | StoreObject | Reference | FragmentType<TData> | null>;
-      fragment:
-        | DocumentNode
-        | TypedDocumentNode<TData, TVariables>
-        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
       fragmentName?: string;
       optimistic?: boolean;
       client?: ApolloClient;
@@ -2954,16 +2951,19 @@ describe.skip("Type Tests", () => {
     });
   });
 
-  test("fragmentVariables are optional and can be anything with an untyped DocumentNode", () => {
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
     const fragment = gql``;
 
     useFragment({ fragment, from: null });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     useFragment({ fragment, from: null, fragmentVariables: {} });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     useFragment({ fragment, from: null, fragmentVariables: { bar: "baz" } });
   });
 
-  test("fragmentVariables are optional and can be anything with a TypedDocumentNode", () => {
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
     const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
       gql``;
 
@@ -2972,12 +2972,14 @@ describe.skip("Type Tests", () => {
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: {},
     });
     useFragment({
       fragment,
       from: null,
       variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
   });
@@ -3216,6 +3218,72 @@ describe.skip("Type Tests", () => {
         // @ts-expect-error operation variable passed to fragmentVariables
         locale: "en",
       },
+    });
+  });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    expectTypeOf(
+      useFragment({
+        fragment,
+        from: "User:1",
+        variables: { locale: "en" },
+        fragmentVariables: { size: 32 },
+      })
+    ).toEqualTypeOf<useFragment.Result<{ avatar: string }>>();
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+    });
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    useFragment<
+      // @ts-expect-error TFragmentVariables cannot be specified
+      { greeting: string },
+      { size: number },
+      { id: string }
+    >({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    useFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      from: "User:1",
+      fragmentVariables: { size: 32 },
     });
   });
 });

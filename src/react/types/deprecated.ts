@@ -105,7 +105,7 @@ export type OnSubscriptionDataOptions<TData = unknown> =
 export type UseFragmentOptions<
   TData,
   TVariables extends OperationVariables,
-> = useFragment.Options<TData, TVariables, Record<string, never>>;
+> = useFragment.Options<TData, TVariables>;
 
 /** @deprecated Use `useFragment.Result` instead */
 export type UseFragmentResult<TData> = useFragment.Result<TData>;
@@ -144,7 +144,7 @@ export type BackgroundQueryHookFetchPolicy = useBackgroundQuery.FetchPolicy;
 export type UseSuspenseFragmentOptions<
   TData,
   TVariables extends OperationVariables,
-> = useSuspenseFragment.Options<TData, TVariables, Record<string, never>>;
+> = useSuspenseFragment.Options<TData, TVariables>;
 
 /** @deprecated Use `useSuspenseFragment.Result` instead */
 export type UseSuspenseFragmentResult<TData> =

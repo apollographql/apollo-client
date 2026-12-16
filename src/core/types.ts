@@ -1,4 +1,3 @@
-import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 import type { DocumentNode, FormattedExecutionResult } from "graphql";
 import type {
   NextNotification,
@@ -23,39 +22,10 @@ import type {
 import type { ApolloClient } from "./ApolloClient.js";
 import type { ObservableQuery } from "./ObservableQuery.js";
 
-export type { TypedDocumentNode } from "@graphql-typed-document-node/core";
-
-// NOTE: TEMPORARY: Once
-// https://github.com/dotansimha/graphql-typed-document-node/pull/186 is merged,
-// we should update the dependency and export `TypedFragmentDocumentNode` from
-// that instead.
-interface FragmentVariablesDecoration<TFragmentVariables> {
-  /**
-   * This type is used to ensure that the fragment variables you pass in to the fragment are assignable to
-   * FragmentVariables. The method is never actually implemented, but the type is valid because we list it
-   * as optional
-   */
-  __fragmentVariables?: (fragmentVariables: TFragmentVariables) => void;
-}
-
-/**
- * A TypedDocumentNode for fragment documents that also tracks fragment variables.
- *
- * Fragment variables are defined on the fragment and provided as arguments to fragment spreads.
- * Operation variables are provided to the operation that includes the fragment. Tracking them
- * separately allows each to be typed independently.
- * @example
- * const myFragment = { ... }; // TypedFragmentDocumentNode<R, F, V>
- * type ResultType = ResultOf<typeof myFragment>; // Now it's R
- * type FragmentVariablesType = FragmentVariablesOf<typeof myFragment>; // Now it's F
- * type VariablesType = VariablesOf<typeof myFragment>; // Now it's V
- */
-export type TypedFragmentDocumentNode<
-  TResult = { [key: string]: any },
-  TFragmentVariables = { [key: string]: any },
-  TOperationVariables = { [key: string]: never },
-> = TypedDocumentNode<TResult, TOperationVariables> &
-  FragmentVariablesDecoration<TFragmentVariables>;
+export type {
+  TypedDocumentNode,
+  TypedFragmentDocumentNode,
+} from "@graphql-typed-document-node/core";
 
 export interface TypeOverrides {}
 

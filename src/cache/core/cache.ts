@@ -1424,9 +1424,15 @@ export abstract class ApolloCache {
       fragmentVariables?: TFragmentVariables;
     } = {
       variables: variables ?? (fragmentInfo?.operationVariables as TVariables),
+      fragmentVariables: undefined,
     };
 
-    if (fragmentDef?.variableDefinitions) {
+    if (
+      // Avoid forwarding the `fragmentVariables` option in GraphQL v16 which
+      // doesn't have this AST type.
+      Kind.FRAGMENT_ARGUMENT !== undefined &&
+      fragmentDef?.variableDefinitions
+    ) {
       fragmentOptions.fragmentVariables =
         fragmentVariables ??
         (fragmentInfo?.fragments[fragmentName]

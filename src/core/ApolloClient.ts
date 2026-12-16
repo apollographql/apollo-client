@@ -1670,7 +1670,7 @@ export class ApolloClient {
         TVariables
       >;
       from: Array<ApolloCache.FromOptionValue<TData>>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<Array<TData>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1690,7 +1690,7 @@ export class ApolloClient {
         TVariables
       >;
       from: Array<null>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<Array<null>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1710,7 +1710,7 @@ export class ApolloClient {
         TVariables
       >;
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1730,7 +1730,7 @@ export class ApolloClient {
         TVariables
       >;
       from: null;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<null>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1750,7 +1750,7 @@ export class ApolloClient {
         TVariables
       >;
       from: ApolloCache.FromOptionValue<TData>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<TData>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1769,7 +1769,7 @@ export class ApolloClient {
         TFragmentVariables,
         TVariables
       >;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloClient.ObservableFragment<TData | null>;
 
   public watchFragment<

@@ -703,7 +703,7 @@ export abstract class ApolloCache {
         TVariables
       >;
       from: Array<ApolloCache.FromOptionValue<TData>>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -723,7 +723,7 @@ export abstract class ApolloCache {
         TVariables
       >;
       from: Array<null>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<Array<null>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -743,7 +743,7 @@ export abstract class ApolloCache {
         TVariables
       >;
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -763,7 +763,7 @@ export abstract class ApolloCache {
         TVariables
       >;
       from: null;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<null>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -783,7 +783,7 @@ export abstract class ApolloCache {
         TVariables
       >;
       from: ApolloCache.FromOptionValue<TData>;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<Unmasked<TData>>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -802,7 +802,7 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
   ): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
@@ -1136,8 +1136,8 @@ export abstract class ApolloCache {
     returnPartialData,
   }: Cache.ReadFragmentOptions<TData, TVariables> & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & Partial<
-      FragmentVariablesOption<NoInfer<TFragmentVariables>>
+  } & FragmentVariablesOption<
+      NoInfer<TFragmentVariables>
     >): Unmasked<TData> | null;
 
   public readFragment<
@@ -1266,7 +1266,7 @@ export abstract class ApolloCache {
     broadcast,
   }: Cache.WriteFragmentOptions<TData, TVariables> & {
     fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>):
+  } & FragmentVariablesOption<NoInfer<TFragmentVariables>>):
     | Reference
     | undefined;
 
@@ -1349,7 +1349,7 @@ export abstract class ApolloCache {
         TFragmentVariables,
         TVariables
       >;
-    } & Partial<FragmentVariablesOption<NoInfer<TFragmentVariables>>>,
+    } & FragmentVariablesOption<NoInfer<TFragmentVariables>>,
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null;
 

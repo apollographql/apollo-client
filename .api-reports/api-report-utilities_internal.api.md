@@ -210,10 +210,6 @@ export namespace DocumentationTypes {
         dataState: "complete" | "streaming" | "partial" | "empty";
     }
     // (undocumented)
-    export interface FragmentVariableOptions<TFragmentVariables extends OperationVariables> {
-        fragmentVariables?: TFragmentVariables;
-    }
-    // (undocumented)
     export interface RxjsObservable<TData> {
         // (undocumented)
         pipe<OperatorResult>(...operators: [
@@ -278,7 +274,9 @@ export interface FragmentMap {
 export type FragmentMapFunction = (fragmentName: string) => FragmentDefinitionNode | null;
 
 // @internal @deprecated (undocumented)
-export type FragmentVariablesOption<TFragmentVariables extends OperationVariables> = {} extends TFragmentVariables ? {
+export type FragmentVariablesOption<TFragmentVariables> = unknown extends TFragmentVariables ? {
+    fragmentVariables?: never;
+} : {} extends TFragmentVariables ? {
     fragmentVariables?: TFragmentVariables;
 } : {
     fragmentVariables: TFragmentVariables;
@@ -687,6 +685,11 @@ export type VariablesOption<TVariables extends OperationVariables> = {} extends 
 
 // @internal @deprecated
 export const variablesUnknownSymbol: unique symbol;
+
+// @internal @deprecated
+export type WithoutFragmentVariables = {
+    __fragmentVariables?: undefined;
+};
 
 // Warnings were encountered during analysis:
 //

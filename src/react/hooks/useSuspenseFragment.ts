@@ -298,8 +298,8 @@ export function useSuspenseFragment<
 
 export function useSuspenseFragment<
   TData = unknown,
-  TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragmentVariables?: TFragmentVariables;
@@ -315,8 +315,8 @@ export function useSuspenseFragment<
 
 function useSuspenseFragment_<
   TData = unknown,
-  TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TVariables extends OperationVariables = OperationVariables,
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragmentVariables?: TFragmentVariables;

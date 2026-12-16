@@ -1774,8 +1774,8 @@ export class ApolloClient {
 
   public watchFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;
@@ -1875,8 +1875,8 @@ export class ApolloClient {
 
   public readFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloClient.ReadFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;
@@ -1953,8 +1953,8 @@ export class ApolloClient {
 
   public writeFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloClient.WriteFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;

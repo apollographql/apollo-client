@@ -259,8 +259,8 @@ export function useFragment<
 
 export function useFragment<
   TData = unknown,
-  TVariables extends OperationVariables = OperationVariables,
   TFragmentVariables extends OperationVariables = OperationVariables,
+  TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragmentVariables?: TFragmentVariables;
@@ -276,8 +276,8 @@ export function useFragment<
 
 function useFragment_<
   TData,
-  TVariables extends OperationVariables,
   TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragmentVariables?: TFragmentVariables;

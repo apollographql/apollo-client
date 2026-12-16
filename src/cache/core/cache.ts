@@ -805,8 +805,8 @@ export abstract class ApolloCache {
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;
@@ -1153,8 +1153,8 @@ export abstract class ApolloCache {
 
   public readFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.ReadFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;
@@ -1269,8 +1269,8 @@ export abstract class ApolloCache {
 
   public writeFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.WriteFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;
@@ -1352,8 +1352,8 @@ export abstract class ApolloCache {
 
   public updateFragment<
     TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
     TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.UpdateFragmentOptions<TData, TVariables> & {
       fragmentVariables?: TFragmentVariables;

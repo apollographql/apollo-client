@@ -512,7 +512,6 @@ Array [
   "removeDirectivesFromDocument",
   "removeMaskedFragmentSpreads",
   "resultKeyNameFromField",
-  "rootFragmentVariablesSymbol",
   "shouldInclude",
   "storeKeyNameFromField",
   "streamInfoSymbol",

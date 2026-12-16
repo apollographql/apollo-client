@@ -34,7 +34,6 @@ import type { OperationVariables } from '@apollo/client';
 import type { Prettify } from '@apollo/client/utilities/internal';
 import { Reference } from '@apollo/client/utilities';
 import type { RemoveIndexSignature } from '@apollo/client/utilities/internal';
-import { rootFragmentVariablesSymbol } from '@apollo/client/utilities/internal';
 import type { SelectionSetNode } from 'graphql';
 import type { StoreObject } from '@apollo/client/utilities';
 import type { StoreValue } from '@apollo/client/utilities';
@@ -114,11 +113,11 @@ export abstract class ApolloCache {
     configuresScalars(): boolean;
     abstract diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
         [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Cache_2.InternalDiffResultWithDataState<TData> | Cache_2.DiffResult<TData>;
     // (undocumented)
     abstract diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Cache_2.DiffResult<TData>;
     // (undocumented)
     abstract evict(options: Cache_2.EvictOptions): boolean;
@@ -144,7 +143,7 @@ export abstract class ApolloCache {
     abstract performTransaction(transaction: Transaction, optimisticId?: string | null): void;
     // (undocumented)
     abstract read<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.ReadOptions<TData, TVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Unmasked<TData> | null;
     readFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(input: Cache_2.ReadFragmentOptions<TData, TVariables, TFragmentVariables>): Unmasked<TData> | null;
     // (undocumented)
@@ -173,7 +172,7 @@ export abstract class ApolloCache {
     updateQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.UpdateQueryOptions<TData, TVariables>, update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void): Unmasked<TData> | null;
     // (undocumented)
     abstract watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): () => void;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables, TFragmentVariables> & {
@@ -200,7 +199,7 @@ export abstract class ApolloCache {
     // (undocumented)
     abstract write<TData = unknown, TVariables extends OperationVariables = OperationVariables>(write: Cache_2.WriteOptions<TData, TVariables> & {
         [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Reference | undefined;
     writeFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables, TFragmentVariables extends OperationVariables = OperationVariables>(input: Cache_2.WriteFragmentOptions<TData, TVariables, TFragmentVariables>): Reference | undefined;
     writeQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.WriteQueryOptions<TData, TVariables>): Reference | undefined;
@@ -458,7 +457,7 @@ export interface DiffIncrementalInfo {
 
 // @public (undocumented)
 export type DiffQueryAgainstStoreOptions = ReadQueryOptions & {
-    [rootFragmentVariablesSymbol]?: OperationVariables;
+    fragmentVariables?: OperationVariables;
     returnPartialData?: boolean;
 };
 
@@ -698,11 +697,11 @@ export class InMemoryCache extends ApolloCache {
     // (undocumented)
     diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
         [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Cache_2.InternalDiffResultWithDataState<TData>;
     // (undocumented)
     diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Cache_2.DiffResult<TData>;
     // (undocumented)
     evict(options: Cache_2.EvictOptions): boolean;
@@ -736,11 +735,11 @@ export class InMemoryCache extends ApolloCache {
     // (undocumented)
     read<TData = unknown>(options: Cache_2.ReadOptions<TData, OperationVariables> & {
         returnPartialData: true;
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): TData | DeepPartial<TData> | null;
     // (undocumented)
     read<TData = unknown>(options: Cache_2.ReadOptions<TData, OperationVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): TData | null;
     // (undocumented)
     release(rootId: string, optimistic?: boolean): number;
@@ -760,12 +759,12 @@ export class InMemoryCache extends ApolloCache {
     transformDocument(document: DocumentNode): DocumentNode;
     // (undocumented)
     watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables> & {
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): () => void;
     // (undocumented)
     write<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.WriteOptions<TData, TVariables> & {
         [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
-        [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+        fragmentVariables?: OperationVariables | undefined;
     }): Reference | undefined;
 }
 
@@ -1253,13 +1252,13 @@ interface WriteContext extends ReadMergeModifyContext {
 
 // Warnings were encountered during analysis:
 //
-// src/cache/core/cache.ts:291:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/core/cache.ts:312:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/inmemory/inMemoryCache.ts:496:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/inmemory/inMemoryCache.ts:559:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:290:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:311:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/inmemory/inMemoryCache.ts:492:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/inmemory/inMemoryCache.ts:551:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
 // src/cache/inmemory/policies.ts:187:3 - (ae-forgotten-export) The symbol "KeySpecifier" needs to be exported by the entry point index.d.ts
-// src/cache/inmemory/types.ts:157:3 - (ae-forgotten-export) The symbol "KeyFieldsFunction" needs to be exported by the entry point index.d.ts
-// src/cache/inmemory/writeToStore.ts:75:7 - (ae-incompatible-release-tags) The symbol "varString" is marked as @public, but its signature references "VarString" which is marked as @internal
+// src/cache/inmemory/types.ts:156:3 - (ae-forgotten-export) The symbol "KeyFieldsFunction" needs to be exported by the entry point index.d.ts
+// src/cache/inmemory/writeToStore.ts:74:7 - (ae-incompatible-release-tags) The symbol "varString" is marked as @public, but its signature references "VarString" which is marked as @internal
 
 // (No @packageDocumentation comment for this package)
 

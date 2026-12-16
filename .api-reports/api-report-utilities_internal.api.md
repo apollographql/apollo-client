@@ -610,9 +610,6 @@ type ReplaceUndefinedWithDefault<Value, Default> = Value extends any ? Value ext
 // @internal @deprecated (undocumented)
 export function resultKeyNameFromField(field: FieldNode): string;
 
-// @internal @deprecated
-export const rootFragmentVariablesSymbol: unique symbol;
-
 // @internal @deprecated (undocumented)
 export function shouldInclude(input: SelectionNode, variables?: Record<string, any>): boolean;
 

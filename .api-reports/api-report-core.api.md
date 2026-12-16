@@ -108,6 +108,7 @@ import type { Subscription } from 'rxjs';
 import { Transaction } from '@apollo/client/cache';
 import { Trie } from '@wry/trie';
 import { TypedDocumentNode } from '@graphql-typed-document-node/core';
+import { TypedFragmentDocumentNode } from '@graphql-typed-document-node/core';
 import { TypePolicies } from '@apollo/client/cache';
 import { TypePolicy } from '@apollo/client/cache';
 import { UnconventionalError } from '@apollo/client/errors';
@@ -713,11 +714,6 @@ export { FieldPolicy }
 export { FieldReadFunction }
 
 export { FragmentType }
-
-// @public (undocumented)
-interface FragmentVariablesDecoration<TFragmentVariables> {
-    __fragmentVariables?: (fragmentVariables: TFragmentVariables) => void;
-}
 
 export { from }
 
@@ -1419,16 +1415,7 @@ interface TransformCacheEntry {
 
 export { TypedDocumentNode }
 
-// Warning: (ae-forgotten-export) The symbol "FragmentVariablesDecoration" needs to be exported by the entry point index.d.ts
-//
-// @public
-export type TypedFragmentDocumentNode<TResult = {
-    [key: string]: any;
-}, TFragmentVariables = {
-    [key: string]: any;
-}, TOperationVariables = {
-    [key: string]: never;
-}> = TypedDocumentNode<TResult, TOperationVariables> & FragmentVariablesDecoration<TFragmentVariables>;
+export { TypedFragmentDocumentNode }
 
 // @public (undocumented)
 export interface TypeOverrides {

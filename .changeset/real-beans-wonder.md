@@ -7,7 +7,10 @@ Add a `fragmentVariables` option to all fragment APIs (`useFragment`, `useSuspen
 ```ts
 import type { TypedFragmentDocumentNode } from "@apollo/client";
 
-const fragment: TypedFragmentDocumentNode<Data, FragmentVariables> = gql`
+const fragment: TypedFragmentDocumentNode<
+  UserCardData,
+  UserCardFragmentVariables
+> = gql`
   fragment UserCard($avatarSize: Int) on User {
     id
     avatar(size: $avatarSize)

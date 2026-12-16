@@ -35,13 +35,6 @@ export declare namespace DocumentationTypes {
     variables?: TVariables;
   }
 
-  export interface FragmentVariableOptions<
-    TFragmentVariables extends OperationVariables,
-  > {
-    /** {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member} */
-    fragmentVariables?: TFragmentVariables;
-  }
-
   export interface ApolloQueryResult<TData> extends DataState<TData> {
     /** {@inheritDoc @apollo/client!QueryResultDocumentation#error:member} */
     error?: ErrorLike;

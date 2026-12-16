@@ -83,10 +83,8 @@ export declare namespace useFragment {
       export interface Options<
         TData = unknown,
         TVariables extends OperationVariables = OperationVariables,
-        TFragmentVariables extends OperationVariables = OperationVariables,
       > extends Base.Options<TData, TVariables>,
-          UtilityDocumentationTypes.VariableOptions<TVariables>,
-          UtilityDocumentationTypes.FragmentVariableOptions<TFragmentVariables> {}
+          UtilityDocumentationTypes.VariableOptions<TVariables> {}
     }
   }
 
@@ -204,10 +202,15 @@ export function useFragment<
   // this overload should never be manually defined, it should always be inferred
   _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
 >(
-  options: useFragment.Options<TData, TVariables> & {
-    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-    from: Array<useFragment.FromOptionValue<TData>>;
-  } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<useFragment.FromOptionValue<TData>>;
+    }
 ): useFragment.Result<Array<TData>>;
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
@@ -220,10 +223,15 @@ export function useFragment<
   // this overload should never be manually defined, it should always be inferred
   _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
 >(
-  options: useFragment.Options<TData, TVariables> & {
-    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-    from: Array<null>;
-  } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<null>;
+    }
 ): useFragment.Result<Array<null>>;
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
@@ -236,10 +244,15 @@ export function useFragment<
   // this overload should never be manually defined, it should always be inferred
   _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
 >(
-  options: useFragment.Options<TData, TVariables> & {
-    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-    from: Array<useFragment.FromOptionValue<TData> | null>;
-  } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<useFragment.FromOptionValue<TData> | null>;
+    }
 ): useFragment.Result<Array<TData | null>>;
 
 /** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
@@ -252,9 +265,14 @@ export function useFragment<
   // this overload should never be manually defined, it should always be inferred
   _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
 >(
-  options: useFragment.Options<TData, TVariables> & {
-    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
-  } & FragmentVariablesOption<NoInfer<TFragmentVariables>>
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }
 ): useFragment.Result<TData>;
 
 export function useFragment<

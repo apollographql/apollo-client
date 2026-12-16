@@ -2876,6 +2876,46 @@ describe("ApolloClient", () => {
     });
   });
 
+  it("compares repeated incomplete reads without describing missing fields", async () => {
+    const cache = new InMemoryCache({ resultCaching: false }).restore({
+      ROOT_QUERY: { tick: 0, info: { __typename: "Info" } },
+    });
+    const client = new ApolloClient({ cache, link: ApolloLink.empty() });
+    const identify = jest.spyOn(cache.policies, "identify");
+    const query = gql`
+      {
+        tick
+        info {
+          missing
+        }
+      }
+    `;
+    using stream = new ObservableStream(
+      client.watchQuery({
+        query,
+        fetchPolicy: "cache-only",
+        returnPartialData: true,
+      })
+    );
+    await stream.takeNext();
+    for (const tick of [1, 2]) {
+      cache.writeQuery({
+        query: gql`
+          {
+            tick
+          }
+        `,
+        data: { tick },
+      });
+      await stream.takeNext();
+    }
+    expect(identify).not.toHaveBeenCalledWith({ __typename: "Info" });
+    expect(cache.diff({ query, optimistic: false }).missing!.message).toContain(
+      "Can't find field 'missing'"
+    );
+    expect(identify).toHaveBeenCalledWith({ __typename: "Info" });
+  });
+
   it("stops repeated refetches when queries feud over non-normalized data", async () => {
     // Silence the feud-stop warning; warn content is covered in dedicated tests.
     using _ = spyOnConsole("warn");

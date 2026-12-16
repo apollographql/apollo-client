@@ -8,6 +8,7 @@ import type {
   StoreObject,
   StoreValue,
 } from "@apollo/client/utilities";
+import type { missingTreeSymbol } from "@apollo/client/utilities/internal";
 
 import type { StorageType } from "../../inmemory/policies.js";
 
@@ -27,6 +28,9 @@ export type MissingTree =
     };
 
 export class MissingFieldError extends Error {
+  /** @internal */
+  declare readonly [missingTreeSymbol]?: unknown;
+
   constructor(
     public readonly message: string,
     public readonly path: MissingTree | Array<string | number>,

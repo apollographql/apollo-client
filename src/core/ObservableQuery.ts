@@ -28,6 +28,7 @@ import {
   getOperationName,
   getQueryDefinition,
   handleIncrementalSymbol,
+  missingTreeSymbol,
   preventUnhandledRejection,
   toDiffWithDataState,
   toQueryResult,
@@ -335,7 +336,7 @@ export class ObservableQuery<
 
   private didWarnOnFeud = false;
   private lastMissing?: {
-    missing: MissingTree | undefined;
+    missing: unknown;
     variables: TVariables;
     dmCount: number | undefined;
   };
@@ -1871,6 +1872,8 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
       return;
     }
 
+    const error = diff.complete ? undefined : diff.missing;
+    const missing = error?.[missingTreeSymbol] ?? error?.missing;
     if (diff.complete) {
       this.lastMissing = undefined;
     } else if (
@@ -1881,12 +1884,12 @@ Did you mean to call refetch(variables) instead of refetch({ variables })?`,
       // as before.
       lastMissing.dmCount !== destructiveMethodCounts.get(this.cache) ||
       !equal(lastMissing.variables, this.variables) ||
-      !equal(lastMissing.missing, diff.missing?.missing)
+      !equal(lastMissing.missing, missing)
     ) {
       this.didWarnOnFeud = false;
       this.lastMissing = {
         variables: this.variables,
-        missing: diff.missing?.missing,
+        missing,
         dmCount: destructiveMethodCounts.get(this.cache),
       };
     } else if (

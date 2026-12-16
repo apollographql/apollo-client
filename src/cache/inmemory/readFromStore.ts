@@ -47,6 +47,7 @@ import {
   makeReference,
   maybeDeepFreeze,
   mergeDeepArray,
+  missingTreeSymbol,
   resultKeyNameFromField,
   rootFragmentVariablesSymbol,
   shouldInclude,
@@ -112,12 +113,21 @@ type ExecResult<R = any> = {
   dataState: DataState;
   partialBoundaries: PartialBoundaries;
   [missingDiagnostic]?: MissingTree;
+  [missingTreeSymbol]?: ComparableMissing;
 };
 
 type MissingReader = () => MissingTree;
 type MissingReaders = MissingReader | MissingReader[];
 type MissingFields = Record<string, MissingReaders>;
+type ComparableMissing =
+  | string
+  | [string, StoreObject | Reference]
+  | ComparableFields;
+interface ComparableFields {
+  [key: string]: ComparableMissing;
+}
 type MissingCollector = {
+  comparable?: ComparableFields;
   fields?: MissingFields;
   firstKey?: string | number;
   single?: MissingReaders;
@@ -450,6 +460,9 @@ export class StoreReader {
       get missing() {
         if (missing !== undefined && !missingError) {
           missingError = new MissingFieldError("", missing, query, variables);
+          Object.defineProperty(missingError, missingTreeSymbol, {
+            value: execResult[missingTreeSymbol] ?? missing,
+          });
           let message: string | undefined;
           Object.defineProperty(missingError, "message", {
             get: () => (message ??= firstMissing(missing)),
@@ -535,6 +548,11 @@ export class StoreReader {
       const childMissing = result[missingDiagnostic];
       if (childMissing !== undefined) {
         addMissing((missing ??= {}), resultName, () => childMissing);
+        addComparable(
+          missing,
+          resultName,
+          result[missingTreeSymbol] ?? childMissing
+        );
       }
       return result;
     }
@@ -570,6 +588,10 @@ export class StoreReader {
               );
               return `Can't find field '${selection.name.value}' on ${objectDescription}`;
             });
+            addComparable(missing, resultName, [
+              selection.name.value,
+              objectOrReference,
+            ]);
 
             dataState = mergeDataState(dataState, "empty");
           }
@@ -805,6 +827,7 @@ export class StoreReader {
     };
     if (!fragmentMissing && missing?.firstKey !== undefined) {
       finalResult[missingDiagnostic] = missingTree(missing);
+      finalResult[missingTreeSymbol] = missing.comparable;
     }
 
     // Store this result with its selection set so that we can quickly
@@ -825,6 +848,7 @@ export class StoreReader {
   }: ExecSubSelectedArrayOptions): ExecResult {
     let dataState: DataState = "complete";
     let missing: Record<number, MissingTree> | undefined;
+    let comparable: ComparableFields | undefined;
     const partialBoundaries = new PartialBoundaries();
     const isStreamed = isStreamField(field, context.variablesScope);
 
@@ -836,6 +860,7 @@ export class StoreReader {
           Object.defineProperty(missing, firstMissingKey, { value: i });
         }
         missing[i] = childMissing;
+        (comparable ??= {})[i] = childResult[missingTreeSymbol] ?? childMissing;
       }
       return childResult.result;
     }
@@ -906,7 +931,10 @@ export class StoreReader {
       dataState,
       partialBoundaries,
     };
-    if (missing) result[missingDiagnostic] = missing;
+    if (missing) {
+      result[missingDiagnostic] = missing;
+      result[missingTreeSymbol] = comparable;
+    }
     return result;
   }
 
@@ -1154,6 +1182,32 @@ export class StoreReader {
 
     return { result: changed ? pruned : array, dataState };
   }
+}
+
+// Keep unformatted leaves alongside the lazy diagnostics. Overlapping
+// selections follow mergeMissing's first-leaf rule.
+function addComparable(
+  collector: MissingCollector,
+  key: string,
+  value: ComparableMissing
+) {
+  const fields: ComparableFields = (collector.comparable ??=
+    Object.create(null));
+  fields[key] = mergeComparable(fields[key], value);
+}
+
+function mergeComparable(
+  left: ComparableMissing | undefined,
+  right: ComparableMissing
+): ComparableMissing {
+  if (left === undefined || left === right) return right;
+  if (typeof left === "string" || Array.isArray(left)) return left;
+  if (typeof right === "string" || Array.isArray(right)) return right;
+  const merged: ComparableFields = Object.assign(Object.create(null), left);
+  for (const key of Object.keys(right)) {
+    merged[key] = mergeComparable(merged[key], right[key]);
+  }
+  return merged;
 }
 
 function addMissing(

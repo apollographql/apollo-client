@@ -58,6 +58,9 @@ export const handleIncrementalSymbol = Symbol.for(
   "apollo.cache.handleIncremental"
 );
 
+/** @internal Unformatted diagnostics for comparing incomplete cache reads. */
+export const missingTreeSymbol = Symbol.for("apollo.cache.missingTree");
+
 /**
  * @internal
  * Used to determine whether a cache provides fragment variables on the returned

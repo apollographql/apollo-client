@@ -97,6 +97,7 @@ export {
   extensionsSymbol,
   fragmentInfoSymbol,
   handleIncrementalSymbol,
+  missingTreeSymbol,
   rootFragmentVariablesSymbol,
   streamInfoSymbol,
   supportsFragmentVariablesSymbol,

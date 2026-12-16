@@ -130,7 +130,6 @@ export declare namespace ApolloCache {
     export interface WatchFragmentOptions<
       TData = unknown,
       TVariables extends OperationVariables = OperationVariables,
-      TFragmentVariables extends OperationVariables = OperationVariables,
     > {
       /**
        * A GraphQL fragment document parsed into an AST with the `gql`
@@ -138,10 +137,7 @@ export declare namespace ApolloCache {
        *
        * @docGroup 1. Required options
        */
-      fragment:
-        | DocumentNode
-        | TypedDocumentNode<TData, TVariables>
-        | TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
       /**
        * An object containing a `__typename` and primary key fields
        * (such as `id`) identifying the entity object from which the fragment will
@@ -154,12 +150,6 @@ export declare namespace ApolloCache {
         | ApolloCache.FromOptionValue<TData>
         | Array<ApolloCache.FromOptionValue<TData> | null>
         | null;
-      /**
-       * Any fragment variables that the GraphQL fragment may depend on.
-       *
-       * @docGroup 2. Cache options
-       */
-      fragmentVariables?: NoInfer<TFragmentVariables>;
       /**
        * The name of the fragment defined in the fragment document.
        *
@@ -195,6 +185,7 @@ export declare namespace ApolloCache {
      */
     export interface WatchFragmentOptions<
       TData = unknown,
+      TFragmentVariables extends OperationVariables = OperationVariables,
       TVariables extends OperationVariables = OperationVariables,
     > extends Base.WatchFragmentOptions<TData, TVariables> {
       /**
@@ -203,6 +194,12 @@ export declare namespace ApolloCache {
        * @docGroup 2. Cache options
        */
       variables?: TVariables;
+      /**
+       * Any fragment variables that the GraphQL fragment may depend on.
+       *
+       * @docGroup 2. Cache options
+       */
+      fragmentVariables?: TFragmentVariables;
     }
   }
 
@@ -1365,10 +1362,9 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readFragment<TData, TVariables>({
-          ...options,
-          fragment: options.fragment as DocumentNode,
-        });
+        const value = cache.readFragment(
+          options as Cache.ReadFragmentOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
         const fragmentVariablesOptions =

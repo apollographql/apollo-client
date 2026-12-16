@@ -4575,6 +4575,8 @@ test("binds operation variables of a nested fragment shadowed by a parent fragme
   });
 
   using stream = new ObservableStream(
+    // @ts-expect-error fragmentVariables are provided by `from`. Remove once
+    // required fragment variables are optional when `from` provides them.
     client.watchFragment({
       fragment: fooFragment,
       fragmentName: "Foo",

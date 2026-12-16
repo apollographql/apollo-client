@@ -11,7 +11,6 @@ import type {
   ExtensionsWithStreamInfo,
   handleIncrementalSymbol,
   RemoveIndexSignature,
-  rootFragmentVariablesSymbol,
   StreamInfoTrie,
 } from "@apollo/client/utilities/internal";
 
@@ -149,7 +148,7 @@ export interface WithHandleIncremental {
 }
 
 export type DiffQueryAgainstStoreOptions = ReadQueryOptions & {
-  [rootFragmentVariablesSymbol]?: OperationVariables;
+  fragmentVariables?: OperationVariables;
   returnPartialData?: boolean;
 };
 

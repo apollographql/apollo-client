@@ -49,7 +49,6 @@ import {
   maybeDeepFreeze,
   mergeDeepArray,
   resultKeyNameFromField,
-  rootFragmentVariablesSymbol,
   shouldInclude,
 } from "@apollo/client/utilities/internal";
 import {
@@ -331,11 +330,11 @@ export class StoreReader {
     rootId = "ROOT_QUERY",
     variables,
     returnPartialData = true,
-    [rootFragmentVariablesSymbol]: rootFragmentVariables,
+    fragmentVariables,
     ...options
   }: DiffQueryAgainstStoreOptions & {
     [handleIncrementalSymbol]?: DiffIncrementalInfo;
-    [rootFragmentVariablesSymbol]?: OperationVariables;
+    fragmentVariables?: OperationVariables;
   }): Cache.DiffResult<T> & {
     dataState?: "empty" | "partial" | "streaming" | "complete";
   } {
@@ -350,8 +349,8 @@ export class StoreReader {
       query,
       policies,
       variables,
-      variablesScope: rootFragmentVariables ?? variables,
-      varString: makeVarString({ variables, scope: rootFragmentVariables }),
+      variablesScope: fragmentVariables ?? variables,
+      varString: makeVarString({ variables, scope: fragmentVariables }),
       ...extractFragmentContext(query, this.config.fragments),
       ...options[handleIncrementalSymbol],
     };

@@ -32,7 +32,6 @@ import {
   getOperationDefinition,
   isPlainObject,
   matchScalarList,
-  rootFragmentVariablesSymbol,
   supportsFragmentVariablesSymbol,
   unwrapScalarType,
 } from "@apollo/client/utilities/internal";
@@ -189,7 +188,7 @@ export class InMemoryCache extends ApolloCache {
           defaultCacheSizes["inMemoryCache.maybeBroadcastWatch"],
         makeCacheKey: (
           c: Cache.WatchOptions & {
-            [rootFragmentVariablesSymbol]?: OperationVariables;
+            fragmentVariables?: OperationVariables;
           }
         ) => {
           // Return a cache key (thus enabling result caching) only if we're
@@ -200,7 +199,7 @@ export class InMemoryCache extends ApolloCache {
             const variables = this.serializeVariables(c.query, c.variables);
             const rootFragmentVariables = this.serializeVariables(
               c.query,
-              c[rootFragmentVariablesSymbol]
+              c.fragmentVariables
             );
             return store.makeCacheKey(
               c.query,
@@ -446,25 +445,25 @@ export class InMemoryCache extends ApolloCache {
   public read<TData = unknown>(
     options: Cache.ReadOptions<TData, OperationVariables> & {
       returnPartialData: true;
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): TData | DeepPartial<TData> | null;
 
   public read<TData = unknown>(
     options: Cache.ReadOptions<TData, OperationVariables> & {
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): TData | null;
 
   public read<TData = unknown>(
     options: Cache.ReadOptions<TData, OperationVariables> & {
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): TData | DeepPartial<TData> | null {
     const {
       query,
       variables,
-      [rootFragmentVariablesSymbol]: fragmentVariables,
+      fragmentVariables,
       // Since read returns data or null, without any additional metadata
       // about whether/where there might have been missing fields, the
       // default behavior cannot be returnPartialData = true (like it is
@@ -477,10 +476,7 @@ export class InMemoryCache extends ApolloCache {
 
     return this.storeReader.diffQueryAgainstStore<TData>({
       ...options,
-      [rootFragmentVariablesSymbol]: this.serializeVariables(
-        query,
-        fragmentVariables
-      ),
+      fragmentVariables: this.serializeVariables(query, fragmentVariables),
       variables: this.serializeVariables(query, variables),
       store: options.optimistic ? this.optimisticData : this.data,
       config: this.config,
@@ -494,21 +490,17 @@ export class InMemoryCache extends ApolloCache {
   >(
     options: Cache.WriteOptions<TData, TVariables> & {
       [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): Reference | undefined {
-    const {
-      query,
-      variables,
-      [rootFragmentVariablesSymbol]: fragmentVariables,
-    } = options;
+    const { query, variables, fragmentVariables } = options;
 
     try {
       ++this.txCount;
       return this.storeWriter.writeToStore(this.data, {
         ...options,
         variables: this.serializeVariables(query, variables),
-        [rootFragmentVariablesSymbol]: this.serializeVariables(
+        fragmentVariables: this.serializeVariables(
           query,
           fragmentVariables as TVariables
         ),
@@ -557,7 +549,7 @@ export class InMemoryCache extends ApolloCache {
   >(
     query: Cache.DiffOptions<TData, TVariables> & {
       [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): Cache.InternalDiffResultWithDataState<TData>;
 
@@ -566,7 +558,7 @@ export class InMemoryCache extends ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     query: Cache.DiffOptions<TData, TVariables> & {
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): Cache.DiffResult<TData>;
 
@@ -575,20 +567,18 @@ export class InMemoryCache extends ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.DiffOptions<TData, TVariables> & {
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): Cache.DiffResult<TData> {
-    const { variables, [rootFragmentVariablesSymbol]: rootFragmentVariables } =
-      options;
+    const { variables, fragmentVariables } = options;
 
     return this.storeReader.diffQueryAgainstStore({
       ...options,
       variables: this.serializeVariables(options.query, variables),
-      [rootFragmentVariablesSymbol]:
-        this.serializeVariables<OperationVariables>(
-          options.query,
-          rootFragmentVariables
-        ),
+      fragmentVariables: this.serializeVariables<OperationVariables>(
+        options.query,
+        fragmentVariables
+      ),
       store: options.optimistic ? this.optimisticData : this.data,
       rootId: options.id || "ROOT_QUERY",
       config: this.config,
@@ -600,7 +590,7 @@ export class InMemoryCache extends ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     watch: Cache.WatchOptions<TData, TVariables> & {
-      [rootFragmentVariablesSymbol]?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
     }
   ): () => void {
     if (!this.watches.size) {

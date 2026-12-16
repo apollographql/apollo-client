@@ -121,7 +121,7 @@ interface MissingContributions {
   $parts: ComparableMissing[];
   [resolvedMissing]?: MissingNode;
 }
-const resolvedMissing = Symbol("resolvedMissing");
+const resolvedMissing = Symbol();
 interface ComparableFields {
   [key: string]: ComparableMissing;
   [firstMissingKey]?: string | number;
@@ -130,11 +130,11 @@ interface ComparableFields {
   [viewTarget]?: MissingTarget;
   [parentDescription]?: { parent: MissingLeaf[1]; text: string };
 }
-const firstMissingKey = Symbol("firstMissingKey");
-const denseLength = Symbol("denseLength");
-const publicView = Symbol("publicView");
-const viewTarget = Symbol("viewTarget");
-const parentDescription = Symbol("parentDescription");
+const firstMissingKey = Symbol();
+const denseLength = Symbol();
+const publicView = Symbol();
+const viewTarget = Symbol();
+const parentDescription = Symbol();
 
 interface MissingTarget {
   fields: Record<PropertyKey, MissingTree | typeof unreadMissing>;
@@ -461,7 +461,6 @@ export class StoreReader {
       dataState === "streaming" ||
       (returnPartialData && Object.keys(result).length);
 
-    const thisReader = this;
     const diffResult = {
       result: keepResult ? result : null,
       complete,
@@ -471,7 +470,7 @@ export class StoreReader {
           // Both properties keep the same view for the lifetime of this error.
           let view: MissingTree | undefined;
           const tree = {
-            get: () => (view ??= thisReader.missingView(missing)),
+            get: () => (view ??= missingView(missing, policies)),
           };
           Object.defineProperty(missingError, "missing", tree);
           Object.defineProperty(missingError, "path", tree);
@@ -480,7 +479,7 @@ export class StoreReader {
           });
           let message: string | undefined;
           Object.defineProperty(missingError, "message", {
-            get: () => (message ??= thisReader.firstMissing(missing)),
+            get: () => (message ??= firstMissing(missing, policies)),
           });
         }
         return missingError;
@@ -525,7 +524,7 @@ export class StoreReader {
       enclosingRef,
       context,
     }: ExecSelectionSetOptions,
-    fragmentMissing?: ComparableFields
+    missing?: ComparableFields
   ): ExecResult {
     if (
       isReference(objectOrReference) &&
@@ -548,7 +547,6 @@ export class StoreReader {
 
     const objectsToMerge: Record<string, any>[] = [];
     let dataState: DataState | undefined;
-    let missing = fragmentMissing;
     const partialBoundaries = new PartialBoundaries();
 
     if (typeof typename === "string" && !policies.rootIdsByTypename[typename]) {
@@ -769,9 +767,11 @@ export class StoreReader {
               enclosingRef,
               context: fragmentContext,
             },
-            (missing ??= Object.create(null))
+            missing
           );
           const { result, dataState: nextDataState } = execResult;
+          const fragmentMissing = execResult[missingTreeSymbol];
+          if (typeof fragmentMissing !== "string") missing = fragmentMissing;
 
           partialBoundaries.merge(execResult.partialBoundaries);
 
@@ -827,9 +827,7 @@ export class StoreReader {
       dataState,
       partialBoundaries,
     };
-    if (!fragmentMissing && missing?.[firstMissingKey] !== undefined) {
-      finalResult[missingTreeSymbol] = missing;
-    }
+    if (missing) finalResult[missingTreeSymbol] = missing;
     const frozen = maybeDeepFreeze(finalResult);
 
     // Store this result with its selection set so that we can quickly
@@ -853,19 +851,6 @@ export class StoreReader {
     let missingCount = 0;
     const partialBoundaries = new PartialBoundaries();
     const isStreamed = isStreamField(field, context.variablesScope);
-
-    function handleMissing<T>(childResult: ExecResult<T>, i: number): T {
-      const childMissing = childResult[missingTreeSymbol];
-      if (childMissing !== undefined) {
-        if (!missing) {
-          missing = {};
-          missing[firstMissingKey] = i;
-        }
-        missing[i] = childMissing;
-        ++missingCount;
-      }
-      return childResult.result;
-    }
 
     if (field.selectionSet) {
       array = array.filter(
@@ -918,7 +903,12 @@ export class StoreReader {
           : nextDataState
         );
 
-        return handleMissing(execResult, i);
+        const childMissing = execResult[missingTreeSymbol];
+        if (childMissing !== undefined) {
+          (missing ??= { [firstMissingKey]: i })[i] = childMissing;
+          ++missingCount;
+        }
+        return execResult.result;
       }
 
       if (__DEV__) {
@@ -1184,121 +1174,118 @@ export class StoreReader {
 
     return { result: changed ? pruned : array, dataState };
   }
+}
 
-  private missingView(
-    raw: ComparableFields | string,
-    pending?: MissingTarget["pending"]
-  ): MissingTree {
-    if (typeof raw === "string") return raw;
-    const cached = raw[publicView];
-    if (cached) {
-      const target = raw[viewTarget];
-      return target && !target.pending.count ?
-          (target.fields as MissingTree)
-        : cached;
-    }
+function firstMissing(
+  raw: ComparableFields | string,
+  policies: Policies
+): string {
+  // Reading the message alone need not build any public list or object.
+  while (typeof raw !== "string") {
+    const child = resolveMissing(raw[raw[firstMissingKey]!]);
+    if (Array.isArray(child)) return missingMessage(raw, child, policies);
+    raw = child;
+  }
+  return raw;
+}
 
-    const first = raw[firstMissingKey]!;
-    const keys = raw[denseLength] ?? Object.keys(raw);
-    const count = typeof keys === "number" ? keys : keys.length;
-    const single = typeof first === "string" && count === 1;
-    if (single) {
-      // The typical list item has one missing field and no proxies below it.
-      const field = raw[first];
-      // Repeated selections of the same missing field use its first message.
-      const leaf =
-        !Array.isArray(field) && isMissingContributions(field) ?
-          field.$parts[0]
-        : field;
-      if (Array.isArray(leaf)) {
-        return (raw[publicView] = singleMissing(first, () =>
-          this.missingMessage(raw, leaf)
-        ));
-      }
-    }
+function missingMessage(
+  raw: ComparableFields,
+  [field, parent]: MissingLeaf,
+  policies: Policies
+) {
+  let description = raw[parentDescription];
+  if (!description || description.parent !== parent) {
+    raw[parentDescription] = description = {
+      parent,
+      text: missingFieldObjectDescription(parent, policies),
+    };
+  }
+  return `Can't find field '${field}' on ${description.text}`;
+}
 
-    // Count unread slots as we open branches. Once every slot is filled,
-    // later diffs can use the targets without enumerating through proxies.
-    pending ??= { count: 0 };
-    pending.count += count;
-    let fields: MissingTarget["fields"];
-    if (typeof keys === "number") {
-      fields = {};
-      for (let i = 0; i < keys; ++i) fields[i] = unreadMissing;
-    } else {
-      fields = Object.create(null);
-      for (const key of keys) fields[key] = unreadMissing;
-      Object.setPrototypeOf(fields, Object.prototype);
-    }
-    const target = (raw[viewTarget] = { fields, pending });
-    if (single) {
-      return (raw[publicView] = singleMissing(first, () =>
-        this.missingChild(raw, first, target)
-      ));
-    }
+const singleState = Symbol();
+const unreadMissing = Symbol();
 
-    // Preserve the identity of children already returned by this proxy.
-    let exposed: Record<string, MissingTree> | undefined;
-    return (raw[publicView] = new Proxy(fields, {
-      get: (fields, key) => {
-        const value = fields[key];
-        const index = key as string;
-        if (value !== unreadMissing) return exposed?.[index] ?? value;
-        const child = this.missingChild(raw, index, target);
-        if (child !== fields[index])
-          (exposed ??= Object.create(null))[index] = child;
-        return child;
-      },
-    }) as MissingTree);
+function missingView(
+  raw: ComparableFields | string,
+  policies: Policies,
+  pending?: MissingTarget["pending"]
+): MissingTree {
+  if (typeof raw === "string") return raw;
+  if (raw[publicView]) {
+    const target = raw[viewTarget];
+    return target && !target.pending.count ?
+        (target.fields as MissingTree)
+      : raw[publicView];
   }
 
-  private missingChild(
-    raw: ComparableFields,
-    key: string,
-    target: MissingTarget
-  ): MissingTree {
+  const first = raw[firstMissingKey]!;
+  const keys = raw[denseLength] ?? Object.keys(raw);
+  const count = typeof keys === "number" ? keys : keys.length;
+  const single = typeof first === "string" && count === 1;
+  if (single) {
+    // A single missing field has no proxies below it. Repeated selections
+    // of that field use the first message.
+    const field = raw[first];
+    const leaf =
+      !Array.isArray(field) && isMissingContributions(field) ?
+        field.$parts[0]
+      : field;
+    if (Array.isArray(leaf)) {
+      return (raw[publicView] = singleMissing(first, () =>
+        missingMessage(raw, leaf, policies)
+      ));
+    }
+  }
+
+  // Count unread slots as we open branches. Once every slot is filled,
+  // later diffs can use the targets without enumerating through proxies.
+  pending ??= { count: 0 };
+  pending.count += count;
+  let fields: MissingTarget["fields"];
+  if (typeof keys === "number") {
+    fields = {};
+    for (let i = 0; i < keys; ++i) fields[i] = unreadMissing;
+  } else {
+    fields = Object.create(null);
+    for (const key of keys) fields[key] = unreadMissing;
+    Object.setPrototypeOf(fields, Object.prototype);
+  }
+  raw[viewTarget] = { fields, pending };
+
+  // Keep the original child identities for callers holding this proxy.
+  let exposed: Record<string, MissingTree> | undefined;
+  const read = (key = first) => {
     const child = resolveMissing(raw[key]);
     let result: MissingTree;
     let nested: MissingTarget | undefined;
     if (Array.isArray(child)) {
-      result = this.missingMessage(raw, child);
+      result = missingMessage(raw, child, policies);
     } else {
-      result = this.missingView(child, target.pending);
+      result = missingView(child, policies, pending);
       if (typeof child !== "string") nested = child[viewTarget];
     }
-    // A cached child from another diff can still have unread slots of its own.
-    target.fields[key] =
-      nested?.pending === target.pending ?
-        (nested.fields as MissingTree)
-      : result;
-    --target.pending.count;
+    // A cached child from another diff may still have unread slots of its own.
+    if (nested?.pending === pending) {
+      fields[key] = nested.fields as MissingTree;
+      if (!single) (exposed ??= Object.create(null))[key] = result;
+    } else {
+      fields[key] = result;
+    }
+    --pending.count;
     return result;
-  }
-
-  private missingMessage(raw: ComparableFields, [field, parent]: MissingLeaf) {
-    let description = raw[parentDescription];
-    if (!description || description.parent !== parent) {
-      raw[parentDescription] = description = {
-        parent,
-        text: missingFieldObjectDescription(parent, this.config.cache.policies),
-      };
-    }
-    return `Can't find field '${field}' on ${description.text}`;
-  }
-
-  private firstMissing(raw: ComparableFields | string): string {
-    // Reading the message alone need not build any public list or object.
-    while (typeof raw !== "string") {
-      const child = resolveMissing(raw[raw[firstMissingKey]!]);
-      if (Array.isArray(child)) return this.missingMessage(raw, child);
-      raw = child;
-    }
-    return raw;
-  }
+  };
+  if (single) return (raw[publicView] = singleMissing(first, read));
+  return (raw[publicView] = new Proxy(fields, {
+    get(target, key) {
+      const value = target[key];
+      return value === unreadMissing ?
+          read(key as string)
+        : exposed?.[key as string] ?? value;
+    },
+  }) as MissingTree);
 }
-
-const singleState = Symbol("singleState");
-const unreadMissing = Symbol("unreadMissing");
 
 function singleMissing(key: string, read: () => MissingTree): MissingTree {
   const view = {};

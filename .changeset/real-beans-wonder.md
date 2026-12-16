@@ -24,4 +24,4 @@ useFragment({
 When you pass an object from a query result to `from`, `fragmentVariables` overrides the fragment arguments from that object and `variables` overrides its operation variables. Each option overrides only its own values.
 
 > [!NOTE]
-> This changes the behavior of the `variables` option from previous alpha versions. `variables` no longer provides values for the root fragment variables and sets operation variables only. If you use `variables` to provide values for root fragment variables, use `fragmentVariables` instead.
+> This changes the behavior of the `variables` option from previous alpha versions when using GraphQL 17. `variables` no longer provides values for the root fragment variables and sets operation variables only. If you use `variables` to provide values for root fragment variables, use `fragmentVariables` instead.

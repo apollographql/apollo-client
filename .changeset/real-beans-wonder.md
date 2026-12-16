@@ -5,7 +5,9 @@
 Add a `fragmentVariables` option to all fragment APIs (`useFragment`, `useSuspenseFragment`, `readFragment`, `writeFragment`, `watchFragment`, and `updateFragment`). Use it to provide values for the variables declared by the root fragment.
 
 ```ts
-const fragment = gql`
+import type { TypedFragmentDocumentNode } from "@apollo/client";
+
+const fragment: TypedFragmentDocumentNode<Data, FragmentVariables> = gql`
   fragment UserCard($avatarSize: Int) on User {
     id
     avatar(size: $avatarSize)

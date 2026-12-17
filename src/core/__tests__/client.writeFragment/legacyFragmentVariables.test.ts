@@ -152,7 +152,7 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
 
   expect(client.cache.write).toHaveBeenCalledTimes(1);
   expect(client.cache.write).toHaveBeenLastCalledWith(
-    expect.objectContaining({ fragmentVariables: undefined })
+    expect.not.objectContaining({ fragmentVariables: expect.anything() })
   );
 
   client.writeFragment({
@@ -175,7 +175,7 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
 
   expect(client.cache.write).toHaveBeenCalledTimes(2);
   expect(client.cache.write).toHaveBeenLastCalledWith(
-    expect.objectContaining({ fragmentVariables: undefined })
+    expect.not.objectContaining({ fragmentVariables: expect.anything() })
   );
   expect(console.warn).toHaveBeenCalledTimes(2);
   expect(console.warn).toHaveBeenNthCalledWith(

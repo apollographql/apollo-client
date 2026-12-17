@@ -87,7 +87,7 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
 
   expect(client.cache.watch).toHaveBeenCalledTimes(1);
   expect(client.cache.watch).toHaveBeenLastCalledWith(
-    expect.objectContaining({ fragmentVariables: undefined })
+    expect.not.objectContaining({ fragmentVariables: expect.anything() })
   );
   expect(console.warn).toHaveBeenCalledTimes(1);
   expect(console.warn).toHaveBeenNthCalledWith(

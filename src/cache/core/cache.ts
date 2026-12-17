@@ -853,10 +853,11 @@ export abstract class ApolloCache {
     });
 
     if (!Array.isArray(from)) {
-      const observable = this.watchSingleFragment(ids[0], query, {
-        ...options,
-        ...this.getFragmentVariablesOptions(options),
-      });
+      const observable = this.watchSingleFragment(
+        ids[0],
+        query,
+        this.getFragmentVariablesOptions(options)
+      );
       // Unfortunately we forgot to allow for `null` on watchFragment in 4.0
       // when `from` is a single record. As such, we need to fallback to {}
       // when diff.result is null to maintain backwards compatibility. We
@@ -915,13 +916,14 @@ export abstract class ApolloCache {
 
     let subscribed = false;
     const observables = ids.map((id, idx) =>
-      this.watchSingleFragment(id, query, {
-        ...options,
-        ...this.getFragmentVariablesOptions({
-          ...options,
-          from: (from as Array<ApolloCache.FromOptionValue<any>>)[idx],
-        }),
-      })
+      this.watchSingleFragment(
+        id,
+        query,
+        this.getFragmentVariablesOptions(
+          options,
+          (from as Array<ApolloCache.FromOptionValue<any>>)[idx]
+        )
+      )
     ) as Array<ApolloCache.ObservableFragment<TData>>;
 
     const cacheEntry = this.fragmentArrayWatches.lookupArray(observables);
@@ -1174,13 +1176,14 @@ export abstract class ApolloCache {
       );
     }
 
-    return this.read({
-      ...options,
-      query: this.getFragmentDoc(fragment, fragmentName),
-      rootId: id,
-      optimistic,
-      ...this.getFragmentVariablesOptions(options),
-    });
+    return this.read(
+      this.getFragmentVariablesOptions({
+        ...options,
+        query: this.getFragmentDoc(fragment, fragmentName),
+        rootId: id,
+        optimistic,
+      })
+    );
   }
 
   /**
@@ -1293,12 +1296,15 @@ export abstract class ApolloCache {
     }
 
     return this.write(
-      Object.assign(options, {
-        query: this.getFragmentDoc(fragment, fragmentName),
-        dataId: id,
-        result: data,
-        ...this.getFragmentVariablesOptions({ ...options, from: data }),
-      })
+      this.getFragmentVariablesOptions(
+        {
+          ...options,
+          query: this.getFragmentDoc(fragment, fragmentName),
+          dataId: id,
+          result: data,
+        },
+        data
+      )
     );
   }
 
@@ -1374,10 +1380,9 @@ export abstract class ApolloCache {
         const data = update(value);
         if (data === void 0 || data === null) return value;
         cache.writeFragment<TData, TVariables>({
-          ...options,
+          ...cache.getFragmentVariablesOptions(options),
           fragment: options.fragment as DocumentNode,
           data,
-          ...cache.getFragmentVariablesOptions(options),
         } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
       },
@@ -1389,34 +1394,32 @@ export abstract class ApolloCache {
   }
 
   private getFragmentVariablesOptions<
-    TVariables extends OperationVariables = OperationVariables,
-    TFragmentVariables extends OperationVariables = OperationVariables,
-  >(options: {
-    fragment: DocumentNode;
-    fragmentName?: string | undefined;
-    variables?: TVariables | undefined;
-    fragmentVariables?: TFragmentVariables | undefined;
-    from?: unknown;
-  }) {
-    const { fragment, fragmentVariables, variables, from } = options;
+    TOptions extends {
+      fragment: DocumentNode;
+      fragmentName?: string | undefined;
+      variables?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
+      from?: unknown;
+    },
+  >(options: TOptions, from: unknown = options.from): TOptions {
+    const { fragmentVariables, ...rest } = options;
     const fragmentInfo = (from as ObjectWithFragmentInfo | null | undefined)?.[
       fragmentInfoSymbol
     ];
     const fragmentName =
-      options.fragmentName ?? getFragmentDefinition(fragment).name.value;
-    const fragmentDefs = getFragmentDefinitions(fragment);
+      options.fragmentName ??
+      getFragmentDefinition(options.fragment).name.value;
+    const fragmentDefs = getFragmentDefinitions(options.fragment);
     const fragmentDef =
       fragmentDefs.length === 1 ?
         fragmentDefs[0]
       : fragmentDefs.find((def) => def.name.value === fragmentName);
 
-    const fragmentOptions: {
-      variables: TVariables | undefined;
-      fragmentVariables?: TFragmentVariables;
-    } = {
-      variables: variables ?? (fragmentInfo?.operationVariables as TVariables),
-      fragmentVariables: undefined,
-    };
+    const fragmentOptions = {
+      ...rest,
+      variables: (options.variables ??
+        fragmentInfo?.operationVariables) as TOptions["variables"],
+    } as TOptions;
 
     if (
       // Avoid forwarding the `fragmentVariables` option in GraphQL v16 which
@@ -1426,8 +1429,7 @@ export abstract class ApolloCache {
     ) {
       fragmentOptions.fragmentVariables =
         fragmentVariables ??
-        (fragmentInfo?.fragments[fragmentName]
-          ?.variables as TFragmentVariables) ??
+        fragmentInfo?.fragments[fragmentName]?.variables ??
         {};
     }
 

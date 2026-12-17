@@ -856,7 +856,7 @@ export abstract class ApolloCache {
       const observable = this.watchSingleFragment(
         ids[0],
         query,
-        this.getFragmentVariablesOptions(options)
+        this.getOptionsWithFragmentVariables(options)
       );
       // Unfortunately we forgot to allow for `null` on watchFragment in 4.0
       // when `from` is a single record. As such, we need to fallback to {}
@@ -919,7 +919,7 @@ export abstract class ApolloCache {
       this.watchSingleFragment(
         id,
         query,
-        this.getFragmentVariablesOptions(
+        this.getOptionsWithFragmentVariables(
           options,
           (from as Array<ApolloCache.FromOptionValue<any>>)[idx]
         )
@@ -1177,7 +1177,7 @@ export abstract class ApolloCache {
     }
 
     return this.read(
-      this.getFragmentVariablesOptions({
+      this.getOptionsWithFragmentVariables({
         ...options,
         query: this.getFragmentDoc(fragment, fragmentName),
         rootId: id,
@@ -1296,7 +1296,7 @@ export abstract class ApolloCache {
     }
 
     return this.write(
-      this.getFragmentVariablesOptions(
+      this.getOptionsWithFragmentVariables(
         {
           ...options,
           query: this.getFragmentDoc(fragment, fragmentName),
@@ -1380,7 +1380,7 @@ export abstract class ApolloCache {
         const data = update(value);
         if (data === void 0 || data === null) return value;
         cache.writeFragment<TData, TVariables>({
-          ...cache.getFragmentVariablesOptions(options),
+          ...cache.getOptionsWithFragmentVariables(options),
           fragment: options.fragment as DocumentNode,
           data,
         } as Cache.WriteFragmentOptions<TData, TVariables>);
@@ -1393,7 +1393,7 @@ export abstract class ApolloCache {
     return typeof from === "string" ? from : this.identify(from);
   }
 
-  private getFragmentVariablesOptions<
+  private getOptionsWithFragmentVariables<
     TOptions extends {
       fragment: DocumentNode;
       fragmentName?: string | undefined;

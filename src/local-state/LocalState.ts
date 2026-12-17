@@ -37,6 +37,7 @@ import {
   createFragmentMap,
   dealias,
   getFragmentDefinitions,
+  getFragmentScope,
   getMainDefinition,
   hasDirectives,
   mergeDeep,
@@ -55,6 +56,7 @@ interface ExecContext {
   fragmentMap: FragmentMap;
   context: unknown;
   variables: OperationVariables;
+  variablesScope: OperationVariables;
   exportedVariables: OperationVariables;
   onlyRunForcedResolvers: boolean;
   selectionsToResolve: Set<SelectionNode>;
@@ -399,6 +401,7 @@ export class LocalState<
           variables: variables ?? {},
         }) ?? (requestContext as TContext),
       variables,
+      variablesScope: variables,
       exportedVariables: {},
       selectionsToResolve,
       onlyRunForcedResolvers,
@@ -480,6 +483,7 @@ export class LocalState<
           variables: variables ?? {},
         }) ?? (requestContext as TContext),
       variables,
+      variablesScope: variables,
       exportedVariables: {},
       selectionsToResolve: exportsToResolve,
       onlyRunForcedResolvers: false,
@@ -511,7 +515,8 @@ export class LocalState<
     execContext: ExecContext,
     path: LocalState.Path
   ) {
-    const { client, fragmentMap, variables, operationDefinition } = execContext;
+    const { client, fragmentMap, variablesScope, operationDefinition } =
+      execContext;
     const { cache } = client;
     const resultsToMerge: Array<Record<string, any>> = [];
 
@@ -524,7 +529,7 @@ export class LocalState<
         // (still processing if one of the ancestors or one of the child fields has @client directive)
         return;
       }
-      if (!shouldInclude(selection, variables)) {
+      if (!shouldInclude(selection, variablesScope)) {
         // Skip this entirely.
         return;
       }
@@ -597,11 +602,22 @@ export class LocalState<
           cache.fragmentMatches(fragment, typename ?? "");
 
         if (matches) {
+          let context = execContext;
+          const variablesScope = getFragmentScope(selection, {
+            fragment,
+            variables: execContext.variables,
+            parentScope: execContext.variablesScope,
+          });
+
+          if (variablesScope !== execContext.variablesScope) {
+            context = { ...context, variablesScope };
+          }
+
           const fragmentResult = await this.resolveSelectionSet(
             fragment.selectionSet,
             isClientFieldDescendant,
             rootValue,
-            execContext,
+            context,
             path
           );
 
@@ -680,7 +696,7 @@ export class LocalState<
     const {
       client,
       diff,
-      variables,
+      variablesScope,
       operationDefinition,
       phase,
       onlyRunForcedResolvers,
@@ -756,10 +772,8 @@ export class LocalState<
               // set cacheSlot to the current cache instance.
               cacheSlot.withValue(client.cache, resolver, [
                 rootValue ? dealias(rootValue, parentSelectionSet) : {},
-                (argumentsObjectFromField(field, variables) ?? {}) as Record<
-                  string,
-                  unknown
-                >,
+                (argumentsObjectFromField(field, variablesScope) ??
+                  {}) as Record<string, unknown>,
                 { requestContext: execContext.context as any, client, phase },
                 { field, fragmentMap: execContext.fragmentMap, path },
               ])

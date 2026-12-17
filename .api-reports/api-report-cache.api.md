@@ -17,6 +17,8 @@ import type { FieldNode } from 'graphql';
 import type { FragmentDefinitionNode } from 'graphql';
 import type { FragmentMap } from '@apollo/client/utilities/internal';
 import type { FragmentMapFunction } from '@apollo/client/utilities/internal';
+import type { FragmentVariablesOption } from '@apollo/client/utilities/internal';
+import { fragmentVariablesSymbol } from '@apollo/client/utilities/internal';
 import { getApolloCacheMemoryInternals } from '@apollo/client/utilities/internal';
 import type { GetDataState } from '@apollo/client';
 import { getInMemoryCacheMemoryInternals } from '@apollo/client/utilities/internal';
@@ -38,10 +40,14 @@ import type { SelectionSetNode } from 'graphql';
 import type { StoreObject } from '@apollo/client/utilities';
 import type { StoreValue } from '@apollo/client/utilities';
 import type { StreamInfoTrie } from '@apollo/client/utilities/internal';
+import { supportsFragmentVariablesSymbol } from '@apollo/client/utilities/internal';
 import { Trie } from '@wry/trie';
 import type { TypedDocumentNode } from '@apollo/client';
+import type { TypedFragmentDocumentNode } from '@apollo/client';
 import type { TypeOverrides } from '@apollo/client';
 import type { Unmasked } from '@apollo/client/masking';
+import type { VariablesOption } from '@apollo/client/utilities/internal';
+import type { WithoutFragmentVariables } from '@apollo/client/utilities/internal';
 
 // Warning: (ae-forgotten-export) The symbol "StoreObjectValueMaybeReference" needs to be exported by the entry point index.d.ts
 //
@@ -50,6 +56,22 @@ type AllFieldsModifier<Entity extends Record<string, any>> = Modifier<Entity[key
 
 // @public (undocumented)
 export namespace ApolloCache {
+    // (undocumented)
+    export namespace Base {
+        export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
+            fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+            fragmentName?: string;
+            from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
+            optimistic?: boolean;
+        }
+    }
+    // (undocumented)
+    export namespace DocumentationTypes {
+        export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.WatchFragmentOptions<TData, TVariables> {
+            fragmentVariables?: OperationVariables;
+            variables?: TVariables;
+        }
+    }
     export type FromOptionValue<TData> = ApplyHKTImplementationWithDefault<TypeOverrides, "FromOptionValue", InternalTypes.OverridableTypes.Defaults, TData>;
     // (undocumented)
     export type GetScalarType<TKey extends keyof ApolloCache.Scalars> = ApolloCache.Scalars[TKey] extends ({
@@ -63,13 +85,7 @@ export namespace ApolloCache {
     // (undocumented)
     export interface Scalars {
     }
-    export interface WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
-        fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
-        fragmentName?: string;
-        from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
-        optimistic?: boolean;
-        variables?: NoInfer<TVariables>;
-    }
+    export type WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> = Base.WatchFragmentOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     export type WatchFragmentResult<TData = unknown> = true extends IsAny<TData> ? ({
         complete: true;
         missing?: never;
@@ -92,15 +108,20 @@ export namespace ApolloCache {
 
 // @public (undocumented)
 export abstract class ApolloCache {
+    // @internal @deprecated
+    readonly [supportsFragmentVariablesSymbol]?: boolean;
     // (undocumented)
     readonly assumeImmutableResults: boolean;
     batch<U>(options: Cache_2.BatchOptions<this, U>): U;
     configuresScalars(): boolean;
     abstract diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
         [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }): Cache_2.InternalDiffResultWithDataState<TData> | Cache_2.DiffResult<TData>;
     // (undocumented)
-    abstract diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables>): Cache_2.DiffResult<TData>;
+    abstract diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): Cache_2.DiffResult<TData>;
     // (undocumented)
     abstract evict(options: Cache_2.EvictOptions): boolean;
     abstract extract(optimistic?: boolean): unknown;
@@ -124,10 +145,21 @@ export abstract class ApolloCache {
     // (undocumented)
     abstract performTransaction(transaction: Transaction, optimisticId?: string | null): void;
     // (undocumented)
-    abstract read<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.ReadOptions<TData, TVariables>): Unmasked<TData> | null;
-    readFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.ReadFragmentOptions<TData, TVariables>): Unmasked<TData> | null;
+    abstract read<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.ReadOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): Unmasked<TData> | null;
+    readFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.ReadFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
+    }): Unmasked<TData> | null;
+    readFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(input: Cache_2.ReadFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    }): Unmasked<TData> | null;
     // (undocumented)
-    readFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.ReadFragmentOptions<TData, TVariables>,
+    readFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.ReadFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
+    },
     optimistic: boolean): Unmasked<TData> | null;
     readQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.ReadQueryOptions<TData, TVariables>): Unmasked<TData> | null;
     readQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.ReadQueryOptions<TData, TVariables>,
@@ -147,38 +179,90 @@ export abstract class ApolloCache {
     // (undocumented)
     transformForLink(document: DocumentNode): DocumentNode;
     // (undocumented)
-    updateFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.UpdateFragmentOptions<TData, TVariables>, update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void): Unmasked<TData> | null;
+    updateFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.UpdateFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
+    }, update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void): Unmasked<TData> | null;
+    // (undocumented)
+    updateFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: Cache_2.UpdateFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    }, update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void): Unmasked<TData> | null;
     // (undocumented)
     updateQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.UpdateQueryOptions<TData, TVariables>, update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void): Unmasked<TData> | null;
     // (undocumented)
-    abstract watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables>): () => void;
+    abstract watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): () => void;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
         from: Array<ApolloCache.FromOptionValue<TData>>;
     }): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
         from: Array<null>;
     }): ApolloCache.ObservableFragment<Array<null>>;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
         from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
         from: null;
     }): ApolloCache.ObservableFragment<null>;
     // (undocumented)
     watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
         from: ApolloCache.FromOptionValue<TData>;
     }): ApolloCache.ObservableFragment<Unmasked<TData>>;
     // (undocumented)
-    watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables>): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
+    watchFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
+    }): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+        from: Array<ApolloCache.FromOptionValue<TData>>;
+    }): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+        from: Array<null>;
+    }): ApolloCache.ObservableFragment<Array<null>>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+        from: Array<ApolloCache.FromOptionValue<TData> | null>;
+    }): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+        from: null;
+    }): ApolloCache.ObservableFragment<null>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+        from: ApolloCache.FromOptionValue<TData>;
+    }): ApolloCache.ObservableFragment<Unmasked<TData>>;
+    watchFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: ApolloCache.WatchFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    }): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
     // (undocumented)
     abstract write<TData = unknown, TVariables extends OperationVariables = OperationVariables>(write: Cache_2.WriteOptions<TData, TVariables> & {
         [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }): Reference | undefined;
-    writeFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.WriteFragmentOptions<TData, TVariables>): Reference | undefined;
+    writeFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.WriteFragmentOptions<TData, TVariables> & {
+        fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+        fragmentVariables?: never;
+    }): Reference | undefined;
+    writeFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(input: Cache_2.WriteFragmentOptions<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    }): Reference | undefined;
     writeQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(input: Cache_2.WriteQueryOptions<TData, TVariables>): Reference | undefined;
     // (undocumented)
     writeQuery<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.WriteQueryOptions.WithIncremental<TData, TVariables>): Reference | undefined;
@@ -194,6 +278,28 @@ type BroadcastOptions = Pick<Cache_2.BatchOptions<InMemoryCache>, "optimistic" |
 
 // @public (undocumented)
 namespace Cache_2 {
+    // (undocumented)
+    namespace Base {
+        // (undocumented)
+        interface ReadQueryOptions<TData, TVariables extends OperationVariables> {
+            id?: string;
+            optimistic?: boolean;
+            query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
+            returnPartialData?: boolean;
+        }
+    }
+    // (undocumented)
+    namespace Base {
+        // (undocumented)
+        interface WriteQueryOptions<TData, TVariables extends OperationVariables> {
+            broadcast?: boolean;
+            data: Unmasked<TData>;
+            extensions?: ExtensionsWithStreamInfo;
+            id?: string;
+            overwrite?: boolean;
+            query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
+        }
+    }
     // (undocumented)
     interface BatchOptions<TCache extends Cache_2.Implementation, TUpdateResult = void> {
         onWatchUpdated?: (this: TCache, watch: Cache_2.WatchOptions, diff: Cache_2.DiffResult<any>, lastDiff?: Cache_2.DiffResult<any> | undefined) => any;
@@ -282,10 +388,9 @@ namespace Cache_2 {
     type ReadFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: NoInfer<TVariables>;
         returnPartialData?: boolean;
         optimistic?: boolean;
-    } & Cache_2.CacheIdentifierOption<TData>;
+    } & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
     interface ReadOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
         id?: string;
@@ -301,13 +406,7 @@ namespace Cache_2 {
         variables?: TVariables;
     }
     // (undocumented)
-    interface ReadQueryOptions<TData, TVariables extends OperationVariables> {
-        id?: string;
-        optimistic?: boolean;
-        query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
-        returnPartialData?: boolean;
-        variables?: NoInfer<TVariables>;
-    }
+    type ReadQueryOptions<TData, TVariables extends OperationVariables> = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     interface ResetOptions {
         // (undocumented)
@@ -316,8 +415,7 @@ namespace Cache_2 {
     // (undocumented)
     type UpdateFragmentOptions<TData, TVariables extends OperationVariables> = Omit<ReadFragmentOptions<TData, TVariables> & WriteFragmentOptions<TData, TVariables>, "data" | "id" | "from"> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
-    interface UpdateQueryOptions<TData, TVariables extends OperationVariables> extends Omit<ReadQueryOptions<TData, TVariables> & WriteQueryOptions<TData, TVariables>, "data"> {
-    }
+    type UpdateQueryOptions<TData, TVariables extends OperationVariables> = Omit<Base.ReadQueryOptions<TData, TVariables> & Base.WriteQueryOptions<TData, TVariables>, "data"> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     type WatchCallback<TData = unknown> = (diff: Cache_2.DiffResult<TData>, lastDiff?: Cache_2.DiffResult<TData>) => void;
     // (undocumented)
@@ -335,11 +433,10 @@ namespace Cache_2 {
     type WriteFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: NoInfer<TVariables>;
         data: Unmasked<TData>;
         broadcast?: boolean;
         overwrite?: boolean;
-    } & Cache_2.CacheIdentifierOption<TData>;
+    } & VariablesOption<NoInfer<TVariables>> & Cache_2.CacheIdentifierOption<TData>;
     // (undocumented)
     interface WriteOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> {
         broadcast?: boolean;
@@ -353,22 +450,13 @@ namespace Cache_2 {
         variables?: TVariables;
     }
     // (undocumented)
-    interface WriteQueryOptions<TData, TVariables extends OperationVariables> {
-        broadcast?: boolean;
-        data: Unmasked<TData>;
-        extensions?: ExtensionsWithStreamInfo;
-        id?: string;
-        overwrite?: boolean;
-        query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
-        variables?: NoInfer<TVariables>;
-    }
+    type WriteQueryOptions<TData, TVariables extends OperationVariables> = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<NoInfer<TVariables>>;
     // (undocumented)
     namespace WriteQueryOptions {
         // Warning: (ae-forgotten-export) The symbol "WithHandleIncremental" needs to be exported by the entry point index.d.ts
         //
         // (undocumented)
-        interface WithIncremental<TData, TVariables extends OperationVariables> extends WriteQueryOptions<TData, TVariables>, WithHandleIncremental {
-        }
+        type WithIncremental<TData, TVariables extends OperationVariables> = WriteQueryOptions<TData, TVariables> & WithHandleIncremental;
     }
 }
 export { Cache_2 as Cache }
@@ -428,6 +516,7 @@ export interface DiffIncrementalInfo {
 
 // @public (undocumented)
 export type DiffQueryAgainstStoreOptions = ReadQueryOptions & {
+    [fragmentVariablesSymbol]?: OperationVariables;
     returnPartialData?: boolean;
 };
 
@@ -648,6 +737,8 @@ export namespace InMemoryCache {
 
 // @public (undocumented)
 export class InMemoryCache extends ApolloCache {
+    // @internal @deprecated (undocumented)
+    readonly [supportsFragmentVariablesSymbol] = true;
     constructor(...args: {} extends InMemoryCache.ScalarsOption ? [
     config?: InMemoryCacheConfig
     ] : [config: InMemoryCacheConfig]);
@@ -665,9 +756,12 @@ export class InMemoryCache extends ApolloCache {
     // (undocumented)
     diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
         [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }): Cache_2.InternalDiffResultWithDataState<TData>;
     // (undocumented)
-    diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables>): Cache_2.DiffResult<TData>;
+    diff<TData = unknown, TVariables extends OperationVariables = OperationVariables>(query: Cache_2.DiffOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): Cache_2.DiffResult<TData>;
     // (undocumented)
     evict(options: Cache_2.EvictOptions): boolean;
     // (undocumented)
@@ -700,9 +794,12 @@ export class InMemoryCache extends ApolloCache {
     // (undocumented)
     read<TData = unknown>(options: Cache_2.ReadOptions<TData, OperationVariables> & {
         returnPartialData: true;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }): TData | DeepPartial<TData> | null;
     // (undocumented)
-    read<TData = unknown>(options: Cache_2.ReadOptions<TData, OperationVariables>): TData | null;
+    read<TData = unknown>(options: Cache_2.ReadOptions<TData, OperationVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): TData | null;
     // (undocumented)
     release(rootId: string, optimistic?: boolean): number;
     // (undocumented)
@@ -720,10 +817,13 @@ export class InMemoryCache extends ApolloCache {
     // (undocumented)
     transformDocument(document: DocumentNode): DocumentNode;
     // (undocumented)
-    watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables>): () => void;
+    watch<TData = unknown, TVariables extends OperationVariables = OperationVariables>(watch: Cache_2.WatchOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }): () => void;
     // (undocumented)
     write<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: Cache_2.WriteOptions<TData, TVariables> & {
         [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }): Reference | undefined;
 }
 
@@ -832,6 +932,8 @@ export interface MergeInfo {
     path: Array<string | number>;
     // (undocumented)
     typename: string | undefined;
+    // (undocumented)
+    variables: OperationVariables | undefined;
 }
 
 // @public (undocumented)
@@ -1033,7 +1135,11 @@ export interface ReadMergeModifyContext {
     // (undocumented)
     variables?: OperationVariables;
     // (undocumented)
-    varString?: string;
+    variablesScope?: OperationVariables;
+    // Warning: (ae-incompatible-release-tags) The symbol "varString" is marked as @public, but its signature references "VarString" which is marked as @internal
+    //
+    // (undocumented)
+    varString?: VarString;
 }
 
 // @public (undocumented)
@@ -1148,6 +1254,14 @@ export type TypePolicy = {
     };
 };
 
+// @internal @deprecated (undocumented)
+export type VarString = string & {
+    readonly [varStringBrand]: true;
+};
+
+// @public (undocumented)
+const varStringBrand: unique symbol;
+
 // @public @deprecated (undocumented)
 export type WatchFragmentOptions<TData = unknown, TVariables extends OperationVariables = OperationVariables> = ApolloCache_2.WatchFragmentOptions<TData, TVariables>;
 
@@ -1188,18 +1302,22 @@ interface WriteContext extends ReadMergeModifyContext {
     overwrite: boolean;
     // (undocumented)
     readonly written: {
-        [dataId: string]: SelectionSetNode[];
+        [dataId: string]: Array<{
+            selectionSet: SelectionSetNode;
+            varString: VarString | undefined;
+        }>;
     };
 }
 
 // Warnings were encountered during analysis:
 //
-// src/cache/core/cache.ts:238:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/core/cache.ts:258:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/inmemory/inMemoryCache.ts:468:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
-// src/cache/inmemory/inMemoryCache.ts:522:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:288:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/core/cache.ts:309:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/inmemory/inMemoryCache.ts:495:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
+// src/cache/inmemory/inMemoryCache.ts:558:7 - (ae-incompatible-release-tags) The symbol "[handleIncrementalSymbol]" is marked as @public, but its signature references "DiffIncrementalInfo" which is marked as @internal
 // src/cache/inmemory/policies.ts:187:3 - (ae-forgotten-export) The symbol "KeySpecifier" needs to be exported by the entry point index.d.ts
-// src/cache/inmemory/types.ts:155:3 - (ae-forgotten-export) The symbol "KeyFieldsFunction" needs to be exported by the entry point index.d.ts
+// src/cache/inmemory/types.ts:157:3 - (ae-forgotten-export) The symbol "KeyFieldsFunction" needs to be exported by the entry point index.d.ts
+// src/cache/inmemory/writeToStore.ts:75:7 - (ae-incompatible-release-tags) The symbol "varString" is marked as @public, but its signature references "VarString" which is marked as @internal
 
 // (No @packageDocumentation comment for this package)
 

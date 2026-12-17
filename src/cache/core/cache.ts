@@ -7,6 +7,7 @@ import type {
   InlineFragmentNode,
   OperationTypeNode,
 } from "graphql";
+import { Kind } from "graphql";
 import { wrap } from "optimism";
 import {
   distinctUntilChanged,
@@ -25,6 +26,7 @@ import type {
   InternalTypes,
   OperationVariables,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
   TypeOverrides,
 } from "@apollo/client";
 import type { Unmasked } from "@apollo/client/masking";
@@ -33,19 +35,27 @@ import { cacheSizes, canonicalStringify } from "@apollo/client/utilities";
 import { __DEV__ } from "@apollo/client/utilities/environment";
 import type {
   ApplyHKTImplementationWithDefault,
+  FragmentVariablesOption,
   handleIncrementalSymbol,
   IsAny,
+  ObjectWithFragmentInfo,
   Prettify,
+  VariablesOption,
+  WithoutFragmentVariables,
 } from "@apollo/client/utilities/internal";
 import {
   bindCacheKey,
   capitalize,
   combineLatestBatched,
   equalByQuery,
+  fragmentInfoSymbol,
+  fragmentVariablesSymbol,
   getApolloCacheMemoryInternals,
   getFragmentDefinition,
+  getFragmentDefinitions,
   getFragmentQueryDocument,
   mapObservableFragmentMemoized,
+  supportsFragmentVariablesSymbol,
 } from "@apollo/client/utilities/internal";
 import { invariant } from "@apollo/client/utilities/invariant";
 
@@ -114,55 +124,84 @@ export declare namespace ApolloCache {
     TData
   >;
 
+  export namespace Base {
+    /**
+     * Watched fragment options.
+     */
+    export interface WatchFragmentOptions<
+      TData = unknown,
+      TVariables extends OperationVariables = OperationVariables,
+    > {
+      /**
+       * A GraphQL fragment document parsed into an AST with the `gql`
+       * template literal.
+       *
+       * @docGroup 1. Required options
+       */
+      fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
+      /**
+       * An object containing a `__typename` and primary key fields
+       * (such as `id`) identifying the entity object from which the fragment will
+       * be retrieved, or a `{ __ref: "..." }` reference, or a `string` ID
+       * (uncommon).
+       *
+       * @docGroup 1. Required options
+       */
+      from:
+        | ApolloCache.FromOptionValue<TData>
+        | Array<ApolloCache.FromOptionValue<TData> | null>
+        | null;
+      /**
+       * The name of the fragment defined in the fragment document.
+       *
+       * Required if the fragment document includes more than one fragment,
+       * optional otherwise.
+       *
+       * @docGroup 2. Cache options
+       */
+      fragmentName?: string;
+      /**
+       * If `true`, `watchFragment` returns optimistic results.
+       *
+       * The default value is `true`.
+       *
+       * @docGroup 2. Cache options
+       */
+      optimistic?: boolean;
+    }
+  }
+
   /**
    * Watched fragment options.
    */
-  export interface WatchFragmentOptions<
+  export type WatchFragmentOptions<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  > {
+  > = Base.WatchFragmentOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
+
+  export namespace DocumentationTypes {
     /**
-     * A GraphQL fragment document parsed into an AST with the `gql`
-     * template literal.
-     *
-     * @docGroup 1. Required options
+     * Watched fragment options.
      */
-    fragment: DocumentNode | TypedDocumentNode<TData, TVariables>;
-    /**
-     * An object containing a `__typename` and primary key fields
-     * (such as `id`) identifying the entity object from which the fragment will
-     * be retrieved, or a `{ __ref: "..." }` reference, or a `string` ID
-     * (uncommon).
-     *
-     * @docGroup 1. Required options
-     */
-    from:
-      | ApolloCache.FromOptionValue<TData>
-      | Array<ApolloCache.FromOptionValue<TData> | null>
-      | null;
-    /**
-     * Any variables that the GraphQL fragment may depend on.
-     *
-     * @docGroup 2. Cache options
-     */
-    variables?: NoInfer<TVariables>;
-    /**
-     * The name of the fragment defined in the fragment document.
-     *
-     * Required if the fragment document includes more than one fragment,
-     * optional otherwise.
-     *
-     * @docGroup 2. Cache options
-     */
-    fragmentName?: string;
-    /**
-     * If `true`, `watchFragment` returns optimistic results.
-     *
-     * The default value is `true`.
-     *
-     * @docGroup 2. Cache options
-     */
-    optimistic?: boolean;
+    export interface WatchFragmentOptions<
+      TData = unknown,
+      TVariables extends OperationVariables = OperationVariables,
+    > extends Base.WatchFragmentOptions<TData, TVariables> {
+      /**
+       * Any variables that the GraphQL fragment may depend on.
+       *
+       * @docGroup 2. Cache options
+       */
+      variables?: TVariables;
+
+      /**
+       * {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member}
+       *
+       * @docGroup 2. Cache options
+       */
+      fragmentVariables?: OperationVariables;
+    }
   }
 
   /**
@@ -224,18 +263,30 @@ export declare namespace ApolloCache {
 export abstract class ApolloCache {
   public readonly assumeImmutableResults: boolean = false;
 
+  /**
+   * @internal
+   * Used to determine whether the cache supports passing fragment variables
+   * in the result object.
+   */
+  public readonly [supportsFragmentVariablesSymbol]?: boolean;
+
   // required to implement
   // core API
   public abstract read<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  >(query: Cache.ReadOptions<TData, TVariables>): Unmasked<TData> | null;
+  >(
+    query: Cache.ReadOptions<TData, TVariables> & {
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }
+  ): Unmasked<TData> | null;
   public abstract write<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
   >(
     write: Cache.WriteOptions<TData, TVariables> & {
       [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Reference | undefined;
 
@@ -256,17 +307,26 @@ export abstract class ApolloCache {
   >(
     query: Cache.DiffOptions<TData, TVariables> & {
       [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Cache.InternalDiffResultWithDataState<TData> | Cache.DiffResult<TData>;
 
   public abstract diff<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  >(query: Cache.DiffOptions<TData, TVariables>): Cache.DiffResult<TData>;
+  >(
+    query: Cache.DiffOptions<TData, TVariables> & {
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }
+  ): Cache.DiffResult<TData>;
   public abstract watch<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
-  >(watch: Cache.WatchOptions<TData, TVariables>): () => void;
+  >(
+    watch: Cache.WatchOptions<TData, TVariables> & {
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
+    }
+  ): () => void;
 
   // Empty the cache and restart all current watches (unless
   // options.discardWatches is true).
@@ -561,11 +621,17 @@ export abstract class ApolloCache {
     observable?: ApolloCache.ObservableFragment<any> & { dirty: boolean };
   }>(true);
 
+  private fragmentArrayWatches = new Trie<{
+    observable?: ApolloCache.ObservableFragment<any>;
+  }>(true);
+
   public watchFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
@@ -575,6 +641,8 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<null>;
     }
   ): ApolloCache.ObservableFragment<Array<null>>;
@@ -584,6 +652,8 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
@@ -593,6 +663,8 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: null;
     }
   ): ApolloCache.ObservableFragment<null>;
@@ -602,6 +674,8 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloCache.ObservableFragment<Unmasked<TData>>;
@@ -610,23 +684,164 @@ export abstract class ApolloCache {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloCache.WatchFragmentOptions<TData, TVariables>
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
+    }
+  ): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+        from: Array<ApolloCache.FromOptionValue<TData>>;
+      }
+  ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+        from: Array<null>;
+      }
+  ): ApolloCache.ObservableFragment<Array<null>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+        from: Array<ApolloCache.FromOptionValue<TData> | null>;
+      }
+  ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+        from: null;
+      }
+  ): ApolloCache.ObservableFragment<null>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+        from: ApolloCache.FromOptionValue<TData>;
+      }
+  ): ApolloCache.ObservableFragment<Unmasked<TData>>;
+
+  /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
+  public watchFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+      }
   ): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
 
   /** {@inheritDoc @apollo/client!ApolloClient#watchFragment:member(1)} */
   public watchFragment<
     TData = unknown,
+    TFragmentVariables extends OperationVariables = OperationVariables,
     TVariables extends OperationVariables = OperationVariables,
   >(
-    options: ApolloCache.WatchFragmentOptions<TData, TVariables>
+    options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+      fragmentVariables?: TFragmentVariables;
+    }
   ):
     | ApolloCache.ObservableFragment<Unmasked<TData> | null>
     | ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>> {
-    const { fragment, fragmentName, from } = options;
+    const { fragment, from } = options;
     const query = this.getFragmentDoc(
       fragment,
-      fragmentName
+      options.fragmentName
     ) as TypedDocumentNode<TData, TVariables>;
+    const fragmentName =
+      options.fragmentName || getFragmentDefinition(fragment).name.value;
+
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
 
     const fromArray = Array.isArray(from) ? from : [from];
 
@@ -640,13 +855,10 @@ export abstract class ApolloCache {
       const id = value == null ? value : this.toCacheId(value);
 
       if (__DEV__) {
-        const actualFragmentName =
-          fragmentName || getFragmentDefinition(fragment).name.value;
-
         if (id === undefined) {
           invariant.warn(
             "Could not identify object passed to `from` for '%s' fragment, either because the object is non-normalized or the key fields are missing. If you are masking this object, please ensure the key fields are requested by the parent object.",
-            actualFragmentName
+            fragmentName
           );
         }
       }
@@ -655,7 +867,11 @@ export abstract class ApolloCache {
     });
 
     if (!Array.isArray(from)) {
-      const observable = this.watchSingleFragment(ids[0], query, options);
+      const observable = this.watchSingleFragment(
+        ids[0],
+        query,
+        this.getOptionsWithFragmentVariables(options)
+      );
       // Unfortunately we forgot to allow for `null` on watchFragment in 4.0
       // when `from` is a single record. As such, we need to fallback to {}
       // when diff.result is null to maintain backwards compatibility. We
@@ -713,9 +929,22 @@ export abstract class ApolloCache {
     }
 
     let subscribed = false;
-    const observables = ids.map((id) =>
-      this.watchSingleFragment(id, query, options)
+    const observables = ids.map((id, idx) =>
+      this.watchSingleFragment(
+        id,
+        query,
+        this.getOptionsWithFragmentVariables(
+          options,
+          (from as Array<ApolloCache.FromOptionValue<any>>)[idx]
+        )
+      )
     ) as Array<ApolloCache.ObservableFragment<TData>>;
+
+    const cacheEntry = this.fragmentArrayWatches.lookupArray(observables);
+
+    if (cacheEntry.observable) {
+      return cacheEntry.observable;
+    }
 
     const observable = combineLatestBatched(observables).pipe(
       map(toResult),
@@ -726,7 +955,7 @@ export abstract class ApolloCache {
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-    return Object.assign(observable, {
+    return (cacheEntry.observable = Object.assign(observable, {
       getCurrentResult: () => {
         if (subscribed && currentResult) {
           return currentResult as any;
@@ -742,7 +971,7 @@ export abstract class ApolloCache {
       | ApolloCache.ObservableFragment<Unmasked<TData> | null>
       | ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>,
       "getCurrentResult"
-    >) as any;
+    >)) as any;
   }
 
   /**
@@ -758,7 +987,9 @@ export abstract class ApolloCache {
     id: string | null,
     fragmentQuery: TypedDocumentNode<TData, TVariables>,
     options: Omit<
-      ApolloCache.WatchFragmentOptions<TData, TVariables>,
+      ApolloCache.WatchFragmentOptions<TData, TVariables> & {
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
+      },
       "from" | "fragment" | "fragmentName"
     >
   ): ApolloCache.ObservableFragment<Unmasked<TData> | null> & {
@@ -768,11 +999,23 @@ export abstract class ApolloCache {
       return nullObservable as any;
     }
 
-    const { optimistic = true, variables } = options;
+    const {
+      optimistic = true,
+      variables,
+      [fragmentVariablesSymbol]: fragmentVariables,
+    } = options;
 
     const cacheKey = [
       fragmentQuery,
-      canonicalStringify({ id, optimistic, variables }),
+      canonicalStringify({
+        id,
+        optimistic,
+        variables,
+        fragmentVariables: this.serializeVariables<OperationVariables>(
+          fragmentQuery,
+          fragmentVariables
+        ),
+      }),
     ];
     const cacheEntry = this.fragmentWatches.lookupArray(cacheKey);
 
@@ -789,7 +1032,8 @@ export abstract class ApolloCache {
             fragmentQuery,
             { data: currentResult.data },
             { data },
-            options.variables
+            options.variables,
+            fragmentVariables
           )
         ) {
           currentResult = {
@@ -817,6 +1061,7 @@ export abstract class ApolloCache {
           query: fragmentQuery,
           optimistic,
           immediate: true,
+          [fragmentVariablesSymbol]: fragmentVariables,
           callback: (diff) => {
             observable.dirty = true;
             this.onAfterBroadcast(() => {
@@ -853,6 +1098,7 @@ export abstract class ApolloCache {
               returnPartialData: true,
               optimistic,
               variables,
+              [fragmentVariablesSymbol]: fragmentVariables,
             })
           );
         },
@@ -889,13 +1135,47 @@ export abstract class ApolloCache {
     from,
     optimistic,
     returnPartialData,
-  }: Cache.ReadFragmentOptions<TData, TVariables>): Unmasked<TData> | null;
+  }: Cache.ReadFragmentOptions<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
+  }): Unmasked<TData> | null;
+
+  /** {@inheritDoc @apollo/client!ApolloCache#readFragment:member(1)} */
+  public readFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >({
+    // spread in type definitions for discoverability in the docs
+    fragment,
+    variables,
+    fragmentVariables,
+    fragmentName,
+    id,
+    from,
+    optimistic,
+    returnPartialData,
+  }: Cache.ReadFragmentOptions<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }): Unmasked<TData> | null;
 
   public readFragment<
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.ReadFragmentOptions<TData, TVariables>,
+    options: Cache.ReadFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
+    },
     /**
      * @deprecated Pass the `optimistic` argument as part of the first argument
      * instead of passing it as a separate option.
@@ -905,20 +1185,33 @@ export abstract class ApolloCache {
 
   public readFragment<
     TData = unknown,
+    TFragmentVariables extends OperationVariables = OperationVariables,
     TVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.ReadFragmentOptions<TData, TVariables>,
+    options: Cache.ReadFragmentOptions<TData, TVariables> & {
+      fragmentVariables?: TFragmentVariables;
+    },
     optimistic = !!options.optimistic
   ): Unmasked<TData> | null {
-    const id =
-      options.from !== undefined ? this.toCacheId(options.from) : options.id;
+    const { from, fragment, fragmentName } = options;
+    const id = from !== undefined ? this.toCacheId(from) : options.id;
 
-    return this.read({
-      ...options,
-      query: this.getFragmentDoc(options.fragment, options.fragmentName),
-      rootId: id,
-      optimistic,
-    });
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
+
+    return this.read(
+      this.getOptionsWithFragmentVariables({
+        ...options,
+        query: this.getFragmentDoc(fragment, fragmentName),
+        rootId: id,
+        optimistic,
+      })
+    );
   }
 
   /**
@@ -978,26 +1271,71 @@ export abstract class ApolloCache {
     id,
     from,
     broadcast,
-  }: Cache.WriteFragmentOptions<TData, TVariables>): Reference | undefined;
+  }: Cache.WriteFragmentOptions<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
+  }): Reference | undefined;
 
+  /** {@inheritDoc @apollo/client!ApolloCache#writeFragment:member(1)} */
   public writeFragment<
-    TData = unknown,
-    TVariables extends OperationVariables = OperationVariables,
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
   >({
+    // spread in type definitions for discoverability in the docs
     data,
     fragment,
     fragmentName,
-    ...options
-  }: Cache.WriteFragmentOptions<TData, TVariables>): Reference | undefined {
-    const id =
-      options.from !== undefined ? this.toCacheId(options.from) : options.id;
+    variables,
+    overwrite,
+    id,
+    from,
+    broadcast,
+  }: Cache.WriteFragmentOptions<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }): Reference | undefined;
+
+  public writeFragment<
+    TData = unknown,
+    TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
+  >(
+    options: Cache.WriteFragmentOptions<TData, TVariables> & {
+      fragmentVariables?: TFragmentVariables;
+    }
+  ): Reference | undefined {
+    const { data, fragment, fragmentName, from } = options;
+    const id = from !== undefined ? this.toCacheId(from) : options.id;
+
+    if (__DEV__) {
+      warnOnUnsupportedFragmentVariables(
+        fragment,
+        fragmentName,
+        options.fragmentVariables
+      );
+    }
 
     return this.write(
-      Object.assign(options, {
-        query: this.getFragmentDoc(fragment, fragmentName),
-        dataId: id,
-        result: data,
-      })
+      this.getOptionsWithFragmentVariables(
+        {
+          ...options,
+          query: this.getFragmentDoc(fragment, fragmentName),
+          dataId: id,
+          result: data,
+        },
+        (from as ObjectWithFragmentInfo | undefined)?.[fragmentInfoSymbol] ?
+          from
+        : data
+      )
     );
   }
 
@@ -1010,10 +1348,15 @@ export abstract class ApolloCache {
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readQuery<TData, TVariables>(options);
+        const value = cache.readQuery(
+          options as Cache.ReadQueryOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeQuery<TData, TVariables>({ ...options, data });
+        cache.writeQuery({
+          ...options,
+          data,
+        } as Cache.WriteQueryOptions<TData, TVariables>);
         return data;
       },
     });
@@ -1023,15 +1366,57 @@ export abstract class ApolloCache {
     TData = unknown,
     TVariables extends OperationVariables = OperationVariables,
   >(
-    options: Cache.UpdateFragmentOptions<TData, TVariables>,
+    options: Cache.UpdateFragmentOptions<TData, TVariables> & {
+      fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
+    },
+    update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
+  ): Unmasked<TData> | null;
+
+  /** {@inheritDoc @apollo/client!ApolloCache#updateFragment:member(1)} */
+  public updateFragment<
+    TData,
+    // `TFragmentVariables` is unconstrained so that it is `unknown`
+    // when the document is not a `TypedFragmentDocumentNode`.
+    TFragmentVariables,
+    TVariables extends OperationVariables,
+    // this overload should never be manually defined, it should always be inferred
+    _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+  >(
+    options: Cache.UpdateFragmentOptions<TData, TVariables> &
+      FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+        fragment: TypedFragmentDocumentNode<
+          TData,
+          TFragmentVariables,
+          TVariables
+        >;
+      },
+    update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
+  ): Unmasked<TData> | null;
+
+  public updateFragment<
+    TData = unknown,
+    TFragmentVariables extends OperationVariables = OperationVariables,
+    TVariables extends OperationVariables = OperationVariables,
+  >(
+    options: Cache.UpdateFragmentOptions<TData, TVariables> & {
+      fragmentVariables?: TFragmentVariables;
+    },
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null {
     return this.batch({
       update(cache) {
-        const value = cache.readFragment<TData, TVariables>(options);
+        const value = cache.readFragment(
+          options as Cache.ReadFragmentOptions<TData, TVariables>
+        );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeFragment<TData, TVariables>({ ...options, data });
+        const writeOptions = cache.getOptionsWithFragmentVariables(options);
+        cache.writeFragment({
+          ...writeOptions,
+          fragmentVariables: writeOptions[fragmentVariablesSymbol],
+          data,
+        } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
       },
     });
@@ -1039,6 +1424,52 @@ export abstract class ApolloCache {
 
   private toCacheId(from: ApolloCache.FromOptionValue<any>) {
     return typeof from === "string" ? from : this.identify(from);
+  }
+
+  private getOptionsWithFragmentVariables<
+    TOptions extends {
+      fragment: DocumentNode;
+      fragmentName?: string | undefined;
+      variables?: OperationVariables | undefined;
+      fragmentVariables?: OperationVariables | undefined;
+      from?: unknown;
+    },
+  >(
+    options: TOptions,
+    from: unknown = options.from
+  ): TOptions & { [fragmentVariablesSymbol]?: OperationVariables } {
+    const { fragmentVariables, ...rest } = options;
+    const fragmentInfo = (from as ObjectWithFragmentInfo | null | undefined)?.[
+      fragmentInfoSymbol
+    ];
+    const fragmentName =
+      options.fragmentName ??
+      getFragmentDefinition(options.fragment).name.value;
+    const fragmentDefs = getFragmentDefinitions(options.fragment);
+    const fragmentDef =
+      fragmentDefs.length === 1 ?
+        fragmentDefs[0]
+      : fragmentDefs.find((def) => def.name.value === fragmentName);
+
+    const fragmentOptions = {
+      ...rest,
+      variables: (options.variables ??
+        fragmentInfo?.operationVariables) as TOptions["variables"],
+    } as TOptions & { [fragmentVariablesSymbol]?: OperationVariables };
+
+    if (
+      // Avoid forwarding the `fragmentVariables` option in GraphQL v16 which
+      // doesn't have this AST type.
+      Kind.FRAGMENT_ARGUMENT !== undefined &&
+      fragmentDef?.variableDefinitions
+    ) {
+      fragmentOptions[fragmentVariablesSymbol] =
+        fragmentVariables ??
+        fragmentInfo?.fragments[fragmentName]?.variables ??
+        {};
+    }
+
+    return fragmentOptions;
   }
 
   /**
@@ -1081,3 +1512,16 @@ const emptyArrayObservable: ApolloCache.ObservableFragment<any[]> =
     }),
     { getCurrentResult: () => emptyArrayResult }
   );
+
+function warnOnUnsupportedFragmentVariables(
+  fragment: DocumentNode,
+  fragmentName: string | undefined,
+  fragmentVariables: OperationVariables | undefined
+) {
+  if (Kind.FRAGMENT_ARGUMENT === undefined && fragmentVariables !== undefined) {
+    invariant.warn(
+      "`fragmentVariables` is ignored for the '%s' fragment because fragment arguments require GraphQL 17. Use `variables` instead.",
+      fragmentName || getFragmentDefinition(fragment).name.value
+    );
+  }
+}

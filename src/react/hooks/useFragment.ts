@@ -7,13 +7,18 @@ import type {
   GetDataState,
   OperationVariables,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import type { ApolloCache, MissingTree } from "@apollo/client/cache";
 import type { MaybeMasked } from "@apollo/client/masking";
 import type {
   DocumentationTypes as UtilityDocumentationTypes,
+  FragmentVariablesOption,
+  ObjectWithFragmentInfo,
   VariablesOption,
+  WithoutFragmentVariables,
 } from "@apollo/client/utilities/internal";
+import { fragmentInfoSymbol } from "@apollo/client/utilities/internal";
 
 import { useDeepMemo, wrapHook } from "./internal/index.js";
 import { useApolloClient } from "./useApolloClient.js";
@@ -79,7 +84,8 @@ export declare namespace useFragment {
         TData = unknown,
         TVariables extends OperationVariables = OperationVariables,
       > extends Base.Options<TData, TVariables>,
-          UtilityDocumentationTypes.VariableOptions<TVariables> {}
+          UtilityDocumentationTypes.VariableOptions<TVariables>,
+          UtilityDocumentationTypes.FragmentVariableOptions {}
     }
   }
 
@@ -150,6 +156,8 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -160,6 +168,8 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -170,6 +180,8 @@ export function useFragment<
   TVariables extends OperationVariables = OperationVariables,
 >(
   options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -178,13 +190,104 @@ export function useFragment<
 export function useFragment<
   TData = unknown,
   TVariables extends OperationVariables = OperationVariables,
->(options: useFragment.Options<TData, TVariables>): useFragment.Result<TData>;
+>(
+  options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
+  }
+): useFragment.Result<TData>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  TData,
+  // `TFragmentVariables` is unconstrained so that it is `unknown`
+  // when the document is not a `TypedFragmentDocumentNode`.
+  TFragmentVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<useFragment.FromOptionValue<TData>>;
+    }
+): useFragment.Result<Array<TData>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  TData,
+  // `TFragmentVariables` is unconstrained so that it is `unknown`
+  // when the document is not a `TypedFragmentDocumentNode`.
+  TFragmentVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<null>;
+    }
+): useFragment.Result<Array<null>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  TData,
+  // `TFragmentVariables` is unconstrained so that it is `unknown`
+  // when the document is not a `TypedFragmentDocumentNode`.
+  TFragmentVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+      from: Array<useFragment.FromOptionValue<TData> | null>;
+    }
+): useFragment.Result<Array<TData | null>>;
+
+/** {@inheritDoc @apollo/client/react!useFragment:function(1)} */
+export function useFragment<
+  TData,
+  // `TFragmentVariables` is unconstrained so that it is `unknown`
+  // when the document is not a `TypedFragmentDocumentNode`.
+  TFragmentVariables,
+  TVariables extends OperationVariables,
+  // this overload should never be manually defined, it should always be inferred
+  _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred",
+>(
+  options: useFragment.Options<TData, TVariables> &
+    FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+      fragment: TypedFragmentDocumentNode<
+        TData,
+        TFragmentVariables,
+        TVariables
+      >;
+    }
+): useFragment.Result<TData>;
 
 export function useFragment<
   TData = unknown,
+  TFragmentVariables extends OperationVariables = OperationVariables,
   TVariables extends OperationVariables = OperationVariables,
 >(
-  options: useFragment.Options<TData, TVariables>
+  options: useFragment.Options<TData, TVariables> & {
+    fragmentVariables?: TFragmentVariables;
+  }
 ): useFragment.Result<TData> | useFragment.Result<Array<TData | null>> {
   "use no memo";
   return wrapHook(
@@ -194,14 +297,20 @@ export function useFragment<
   )(options);
 }
 
-function useFragment_<TData, TVariables extends OperationVariables>(
-  options: useFragment.Options<TData, TVariables>
+function useFragment_<
+  TData,
+  TFragmentVariables extends OperationVariables,
+  TVariables extends OperationVariables,
+>(
+  options: useFragment.Options<TData, TVariables> & {
+    fragmentVariables?: TFragmentVariables;
+  }
 ): useFragment.Result<TData> | useFragment.Result<Array<TData | null>> {
   const client = useApolloClient(options.client);
   const { from, ...rest } = options;
   const { cache } = client;
 
-  // We calculate the cache id seperately because we don't want changes to non
+  // We calculate the cache id separately because we don't want changes to non
   // key fields in the `from` property to recreate the observable. If the cache
   // identifier stays the same between renders, we want to reuse the existing
   // subscription.
@@ -217,15 +326,28 @@ function useFragment_<TData, TVariables extends OperationVariables>(
     return Array.isArray(from) ? ids : ids[0];
   }, [cache, from]);
 
+  // `useDeepMemo` does not compare symbol keys, so the fragment info is
+  // passed as a separate dependency to recreate the observable when it changes.
+  const fragmentInfo =
+    Array.isArray(from) ?
+      from.map(
+        (value) =>
+          (value as ObjectWithFragmentInfo | null)?.[fragmentInfoSymbol]
+      )
+    : (from as ObjectWithFragmentInfo | null)?.[fragmentInfoSymbol];
+
   const stableOptions = useDeepMemo(
-    () => ({ ...rest, from: ids as any }),
-    [rest, ids]
+    () => ({ ...rest, from }),
+    [rest, ids, fragmentInfo]
   );
 
   const observable = React.useMemo(
-    () => client.watchFragment(stableOptions),
+    () =>
+      client.watchFragment(
+        stableOptions as ApolloClient.WatchFragmentOptions<TData, TVariables>
+      ),
     [client, stableOptions]
-  );
+  ) as ApolloCache.ObservableFragment<any>;
 
   // Unfortunately we forgot to update the use case of `from: null` on
   // useFragment in 4.0 to match `useSuspenseFragment`. As such, we need to

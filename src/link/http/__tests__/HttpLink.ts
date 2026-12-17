@@ -20,7 +20,7 @@ import {
 } from "@apollo/client/errors";
 import {
   Defer20220824Handler,
-  GraphQL17Alpha9Handler,
+  GraphQL17Handler,
 } from "@apollo/client/incremental";
 import { ApolloLink } from "@apollo/client/link";
 import { BaseHttpLink, HttpLink } from "@apollo/client/link/http";
@@ -1593,7 +1593,7 @@ describe("HttpLink", () => {
         );
       });
 
-      it("sets correct accept header on request with deferred query using GraphQL17Alpha9Handler", async () => {
+      it("sets correct accept header on request with deferred query using GraphQL17Handler", async () => {
         const stream = ReadableStream.from(
           bodyAlpha9.split("\r\n").map((line) => line + "\r\n")
         );
@@ -1611,7 +1611,7 @@ describe("HttpLink", () => {
         const client = new ApolloClient({
           link,
           cache: new InMemoryCache(),
-          incrementalHandler: new GraphQL17Alpha9Handler(),
+          incrementalHandler: new GraphQL17Handler(),
         });
         void client.query({ query: sampleDeferredQuery });
 
@@ -1700,7 +1700,7 @@ describe("HttpLink", () => {
         );
       });
 
-      it("sets correct accept header on request with streamed query using GraphQL17Alpha9Handler", async () => {
+      it("sets correct accept header on request with streamed query using GraphQL17Handler", async () => {
         const stream = ReadableStream.from(
           streamBodyAlpha9.split("\r\n").map((line) => line + "\r\n")
         );
@@ -1718,7 +1718,7 @@ describe("HttpLink", () => {
         const client = new ApolloClient({
           link,
           cache: new InMemoryCache(),
-          incrementalHandler: new GraphQL17Alpha9Handler(),
+          incrementalHandler: new GraphQL17Handler(),
         });
         void client.query({ query: sampleStreamedQuery });
 

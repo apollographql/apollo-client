@@ -9,6 +9,7 @@ import type {
 } from "@apollo/client/utilities";
 import type {
   ExtensionsWithStreamInfo,
+  fragmentVariablesSymbol,
   handleIncrementalSymbol,
   RemoveIndexSignature,
   StreamInfoTrie,
@@ -148,6 +149,7 @@ export interface WithHandleIncremental {
 }
 
 export type DiffQueryAgainstStoreOptions = ReadQueryOptions & {
+  [fragmentVariablesSymbol]?: OperationVariables;
   returnPartialData?: boolean;
 };
 
@@ -185,6 +187,7 @@ export interface MergeInfo {
   typename: string | undefined;
   merge: FieldMergeFunction;
   path: Array<string | number>;
+  variables: OperationVariables | undefined;
 }
 
 export interface MergeTree {
@@ -194,9 +197,13 @@ export interface MergeTree {
 
 export interface ReadMergeModifyContext {
   store: NormalizedCache;
+  // The operation variables.
   variables?: OperationVariables;
-  // A JSON.stringify-serialized version of context.variables.
-  varString?: string;
+  // The variables in scope for the current selection set. This is the same as
+  // variables except in fragments that have arguments.
+  variablesScope?: OperationVariables;
+  // A serialized version of variablesScope and variables.
+  varString?: VarString;
   extensions?: ExtensionsWithStreamInfo;
   isDeferPending?: (
     path: Incremental.Path,
@@ -218,3 +225,8 @@ export type KnownScalars = RemoveIndexSignature<ApolloCache.Scalars>;
 export type ScalarType =
   | NestedScalarName<keyof KnownScalars & string>
   | (string extends keyof ApolloCache.Scalars ? string & {} : never);
+
+declare const varStringBrand: unique symbol;
+
+/** @internal */
+export type VarString = string & { readonly [varStringBrand]: true };

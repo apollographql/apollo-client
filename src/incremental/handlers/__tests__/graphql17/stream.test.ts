@@ -11,7 +11,7 @@ import {
   InMemoryCache,
   NetworkStatus,
 } from "@apollo/client";
-import { GraphQL17Alpha9Handler } from "@apollo/client/incremental";
+import { GraphQL17Handler } from "@apollo/client/incremental";
 import {
   executeSchemaGraphQL17Alpha9,
   friendListSchemaGraphQL17Alpha9,
@@ -70,7 +70,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -112,7 +112,7 @@ describe("graphql-js test cases", () => {
         scalarList @stream
       }
     `;
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -167,7 +167,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -209,7 +209,7 @@ describe("graphql-js test cases", () => {
         scalarListList @stream(initialCount: 1)
       }
     `;
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -263,7 +263,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -331,7 +331,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -410,7 +410,7 @@ describe("graphql-js test cases", () => {
         }
       }
     `;
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -491,7 +491,7 @@ describe("graphql-js test cases", () => {
         }
       }
     `;
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(
@@ -549,7 +549,7 @@ describe("graphql-js test cases", () => {
         }
       }
     `;
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -621,7 +621,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -689,7 +689,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -771,7 +771,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -874,7 +874,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -962,7 +962,7 @@ describe("graphql-js test cases", () => {
       },
     });
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1064,7 +1064,7 @@ describe("graphql-js test cases", () => {
       },
     });
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(
@@ -1118,7 +1118,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1197,7 +1197,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1251,7 +1251,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1305,7 +1305,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1356,7 +1356,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1437,7 +1437,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1498,7 +1498,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1622,7 +1622,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1708,7 +1708,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1770,7 +1770,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1853,7 +1853,7 @@ describe("graphql-js test cases", () => {
       }
     `;
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -1954,7 +1954,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -2055,7 +2055,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -2171,7 +2171,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -2270,7 +2270,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -2382,7 +2382,7 @@ describe("graphql-js test cases", () => {
       }
     `);
 
-    const handler = new GraphQL17Alpha9Handler();
+    const handler = new GraphQL17Handler();
     const request = handler.startRequest({ query });
 
     const incoming = run(query, {
@@ -2492,11 +2492,11 @@ describe("graphql-js test cases", () => {
 
 // quick smoke test. More exhaustive `@stream` tests can be found in
 // src/core/__tests__/client.watchQuery/streamGraphQL17Alpha9.test.ts
-test("GraphQL17Alpha9Handler can be used with `ApolloClient`", async () => {
+test("GraphQL17Handler can be used with `ApolloClient`", async () => {
   const client = new ApolloClient({
     link: createSchemaLink({ friendList: friends }),
     cache: new InMemoryCache(),
-    incrementalHandler: new GraphQL17Alpha9Handler(),
+    incrementalHandler: new GraphQL17Handler(),
   });
 
   const query = gql`
@@ -2553,7 +2553,7 @@ test("properly merges streamed data into cache data", async () => {
     }
   `;
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {
@@ -2627,7 +2627,7 @@ test("properly merges streamed data into partial cache data", async () => {
     }
   `;
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {
@@ -2697,7 +2697,7 @@ test("properly merges streamed data into list with fewer items", async () => {
     }
   `;
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {
@@ -2767,7 +2767,7 @@ test("properly merges streamed data into list with more items", async () => {
     }
   `;
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {
@@ -2842,7 +2842,7 @@ test("truncates cache data to the streamed items when the stream completes with 
     }
   `;
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {
@@ -2925,7 +2925,7 @@ test("properly merges cache data when list is included in deferred chunk", async
     }
   `);
 
-  const handler = new GraphQL17Alpha9Handler();
+  const handler = new GraphQL17Handler();
   const request = handler.startRequest({ query });
 
   const incoming = run(query, {

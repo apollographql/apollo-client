@@ -1,6 +1,6 @@
 {
   "name": "@apollo/client",
-  "version": "4.3.11",
+  "version": "4.4.0-alpha.4",
   "description": "A fully-featured caching GraphQL client.",
   "private": true,
   "keywords": [
@@ -155,7 +155,7 @@
     }
   },
   "dependencies": {
-    "@graphql-typed-document-node/core": "^3.1.1",
+    "@graphql-typed-document-node/core": "^3.3.0",
     "@wry/caches": "^1.0.0",
     "@wry/equality": "^0.5.6",
     "@wry/trie": "^0.5.0",

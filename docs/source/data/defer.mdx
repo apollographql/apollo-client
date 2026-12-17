@@ -21,12 +21,13 @@ Apollo Client provides the following incremental delivery handlers that are all 
 
 - `NotImplementedHandler` (default) - Throws when `@defer` or `@stream` is detected
 - `Defer20220824Handler` - Implements the `@defer` and `@stream` transport format that ships with [Apollo Router](https://www.apollographql.com/docs/graphos/routing/operations/defer)
+- `GraphQL17Handler` (v4.4) - Implements the `@defer` and `@stream` transport format that ships with GraphQL 17.0.0
 - `GraphQL17Alpha2Handler` - Implements the `@defer` and `@stream` transport format that ships with GraphQL 17.0.0-alpha.2
-- `GraphQL17Alpha9Handler` - Implements the `@defer` and `@stream` transport format that ships with GraphQL 17.0.0-alpha.9
+- `GraphQL17Alpha9Handler` - Implements the `@defer` and `@stream` transport format that ships with GraphQL 17.0.0-alpha.9.
 
 <Note>
 
-`Defer20220824Handler` and `GraphQL17Alpha2Handler` are aliases for the same delivery format and can be used interchangeably.
+`Defer20220824Handler` and `GraphQL17Alpha2Handler` are aliases for the same delivery format and can be used interchangeably. `GraphQL17Handler` and `GraphQL17Alpha9Handler` are also aliases for the same delivery format.
 
 </Note>
 

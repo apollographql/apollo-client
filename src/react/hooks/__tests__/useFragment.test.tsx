@@ -27,6 +27,7 @@ import type {
   Reference,
   StoreObject,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import {
   ApolloClient,
@@ -1717,7 +1718,7 @@ describe("useFragment", () => {
     await expect(takeSnapshot).not.toRerender();
   });
 
-  it("warns when passing parent object to `from` when key fields are missing", async () => {
+  it("warns once when passing parent object to `from` when key fields are missing", async () => {
     using _ = spyOnConsole("warn");
 
     interface Fragment {
@@ -1736,7 +1737,7 @@ describe("useFragment", () => {
     });
 
     using _disabledAct = disableActEnvironment();
-    const { takeSnapshot } = await renderHookToSnapshotStream(
+    const { takeSnapshot, rerender } = await renderHookToSnapshotStream(
       () => useFragment({ fragment, from: { __typename: "User" } }),
       {
         wrapper: ({ children }) => (
@@ -1750,6 +1751,24 @@ describe("useFragment", () => {
 
       expect(data).toStrictEqualTyped({});
       // TODO: Update when https://github.com/apollographql/apollo-client/issues/12003 is fixed
+      expect(complete).toBe(true);
+    }
+
+    await rerender();
+
+    {
+      const { data, complete } = await takeSnapshot();
+
+      expect(data).toStrictEqualTyped({});
+      expect(complete).toBe(true);
+    }
+
+    await rerender();
+
+    {
+      const { data, complete } = await takeSnapshot();
+
+      expect(data).toStrictEqualTyped({});
       expect(complete).toBe(true);
     }
 
@@ -1833,7 +1852,9 @@ describe("useFragment", () => {
     const { takeSnapshot, rerender } = await renderHookToSnapshotStream(
       ({ from }) => useFragment({ fragment, from }),
       {
-        initialProps: { from: null as useFragment.Options<any, never>["from"] },
+        initialProps: {
+          from: null as useFragment.Options<any, never>["from"],
+        },
         wrapper: ({ children }) => (
           <ApolloProvider client={client}>{children}</ApolloProvider>
         ),
@@ -2912,5 +2933,371 @@ describe.skip("Type Tests", () => {
       optimistic?: boolean;
       client?: ApolloClient;
     }>();
+  });
+
+  test("NoInfer prevents adding arbitrary additional fragment variables", () => {
+    const fragment = {} as TypedFragmentDocumentNode<
+      { foo: string },
+      { bar: number }
+    >;
+    useFragment({
+      fragment,
+      from: { __typename: "Query" },
+      fragmentVariables: {
+        bar: 4,
+        // @ts-expect-error
+        nonExistingVariable: "string",
+      },
+    });
+  });
+
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
+    const fragment = gql``;
+
+    useFragment({ fragment, from: null });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment({ fragment, from: null, fragmentVariables: {} });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment({ fragment, from: null, fragmentVariables: { bar: "baz" } });
+
+    const options = { fragment, from: null, fragmentVariables: { foo: "bar" } };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment(options);
+  });
+
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
+    const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
+      gql``;
+
+    useFragment({ fragment, from: null, variables: { id: "1" } });
+    useFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: {},
+    });
+    useFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: { foo: "bar" },
+    });
+
+    const options = {
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment(options);
+  });
+
+  test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }> = gql``;
+
+    useFragment({ fragment, from: null });
+    useFragment({ fragment, from: null, fragmentVariables: {} });
+    useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
+    useFragment({ fragment, from: null, fragmentVariables: { bar: "baz" } });
+  });
+
+  test("variables are optional and do not allow unknown variables with unspecified TOperationVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      { size: number }
+    > = gql``;
+
+    useFragment({ fragment, from: null, fragmentVariables: { size: 1 } });
+    useFragment({
+      fragment,
+      from: null,
+      variables: {},
+      fragmentVariables: { size: 1 },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      variables: {
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      fragmentVariables: { size: 1 },
+    });
+  });
+
+  test("fragmentVariables are optional when TFragmentVariables are empty", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      Record<string, never>
+    > = gql``;
+
+    useFragment({ fragment, from: null });
+    useFragment({ fragment, from: null, fragmentVariables: {} });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("is invalid with TFragmentVariables as `never`", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
+      gql``;
+
+    // @ts-expect-error
+    useFragment({ fragment, from: null });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error
+      fragmentVariables: {},
+    });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error no fragmentVariables argument allowed
+      fragmentVariables: {
+        foo: "bar",
+      },
+    });
+  });
+
+  test("optional fragment variables are optional to useFragment", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { posts: string[] },
+      { limit?: number }
+    > = gql``;
+
+    useFragment({ fragment, from: null });
+    useFragment({ fragment, from: null, fragmentVariables: {} });
+    useFragment({ fragment, from: null, fragmentVariables: { limit: 10 } });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        limit: 10,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("enforces required fragment variables when TFragmentVariables includes required variables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    useFragment({ fragment, from: null });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    useFragment({ fragment, from: null, fragmentVariables: { id: "1" } });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("requires fragmentVariables with mixed TFragmentVariables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string; language?: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    useFragment({ fragment, from: null });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    useFragment({ fragment, from: null, fragmentVariables: { id: "1" } });
+    useFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error missing required fragment variable
+      fragmentVariables: { language: "en" },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1", language: "en" },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        language: "en",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("types variables and fragmentVariables separately", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing variables argument
+    useFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables argument
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      variables: {
+        locale: "en",
+        // @ts-expect-error fragment variable passed to variables
+        size: 32,
+      },
+      fragmentVariables: { size: 32 },
+    });
+    useFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error operation variable passed to fragmentVariables
+        locale: "en",
+      },
+    });
+  });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    expectTypeOf(
+      useFragment({
+        fragment,
+        from: "User:1",
+        variables: { locale: "en" },
+        fragmentVariables: { size: 32 },
+      })
+    ).toEqualTypeOf<useFragment.Result<{ avatar: string }>>();
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+    });
+    useFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    useFragment<
+      // @ts-expect-error TFragmentVariables cannot be specified
+      { greeting: string },
+      { size: number },
+      { id: string }
+    >({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    useFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      from: "User:1",
+      // @ts-expect-error fragmentVariables requires type inference
+      fragmentVariables: { size: 32 },
+    });
   });
 });

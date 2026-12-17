@@ -17,6 +17,7 @@ import type { ErrorLike } from '@apollo/client';
 import type { ErrorPolicy } from '@apollo/client';
 import type { FetchMoreFunction } from '@apollo/client/react/internal';
 import type { FetchPolicy } from '@apollo/client';
+import type { FragmentVariablesOption } from '@apollo/client/utilities/internal';
 import type { GetDataState } from '@apollo/client';
 import type { HookWrappers } from '@apollo/client/react/internal';
 import type { IgnoreModifier } from '@apollo/client/cache';
@@ -50,10 +51,12 @@ import type { SignatureStyle } from '@apollo/client/utilities/internal';
 import type { SubscribeToMoreFunction } from '@apollo/client';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import type { TypedDocumentNode as TypedDocumentNode_2 } from '@apollo/client';
+import type { TypedFragmentDocumentNode } from '@apollo/client';
 import type { Unmasked } from '@apollo/client';
 import type { UpdateQueryMapFn } from '@apollo/client';
 import type { VariablesOption } from '@apollo/client/utilities/internal';
 import type { WatchQueryFetchPolicy } from '@apollo/client';
+import type { WithoutFragmentVariables } from '@apollo/client/utilities/internal';
 import type { wrapperSymbol } from '@apollo/client/react/internal';
 
 // @public (undocumented)
@@ -617,21 +620,53 @@ export type UseBackgroundQueryResult<TData = unknown, TVariables extends Operati
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData>>;
 }): useFragment.Result<Array<TData>>;
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
 }): useFragment.Result<Array<null>>;
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData> | null>;
 }): useFragment.Result<Array<TData | null>>;
 
 // @public
-export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables>): useFragment.Result<TData>;
+export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
+}): useFragment.Result<TData>;
+
+// @public
+export function useFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<useFragment.FromOptionValue<TData>>;
+}): useFragment.Result<Array<TData>>;
+
+// @public
+export function useFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<null>;
+}): useFragment.Result<Array<null>>;
+
+// @public
+export function useFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<useFragment.FromOptionValue<TData> | null>;
+}): useFragment.Result<Array<TData | null>>;
+
+// @public
+export function useFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+}): useFragment.Result<TData>;
 
 // @public (undocumented)
 export namespace useFragment {
@@ -651,7 +686,7 @@ export namespace useFragment {
         // (undocumented)
         export namespace useFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions {
             }
         }
     }
@@ -1427,36 +1462,92 @@ export namespace useSubscription {
 
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
 }): useSuspenseFragment.Result<Array<TData>>;
 
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
 }): useSuspenseFragment.Result<Array<null>>;
 
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
 }): useSuspenseFragment.Result<Array<TData | null>>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData>;
 }): useSuspenseFragment.Result<TData>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: null;
 }): useSuspenseFragment.Result<null>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData> | null;
 }): useSuspenseFragment.Result<TData | null>;
 
 // @public
-export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables>): useSuspenseFragment.Result<TData>;
+export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
+    fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
+}): useSuspenseFragment.Result<TData>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<useSuspenseFragment.FromOptionValue<TData>>;
+}): useSuspenseFragment.Result<Array<TData>>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<null>;
+}): useSuspenseFragment.Result<Array<null>>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
+}): useSuspenseFragment.Result<Array<TData | null>>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: useSuspenseFragment.FromOptionValue<TData>;
+}): useSuspenseFragment.Result<TData>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: null;
+}): useSuspenseFragment.Result<null>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+    from: useSuspenseFragment.FromOptionValue<TData> | null;
+}): useSuspenseFragment.Result<TData | null>;
+
+// @public
+export function useSuspenseFragment<TData, TFragmentVariables, TVariables extends OperationVariables, _INFERENCE_ONLY_DO_NOT_SPECIFY extends "inferred">(options: useSuspenseFragment.Options<TData, TVariables> & FragmentVariablesOption<NoInfer<TFragmentVariables>> & {
+    fragment: TypedFragmentDocumentNode<TData, TFragmentVariables, TVariables>;
+}): useSuspenseFragment.Result<TData>;
 
 // @public (undocumented)
 export namespace useSuspenseFragment {
@@ -1477,7 +1568,7 @@ export namespace useSuspenseFragment {
         // (undocumented)
         export namespace useSuspenseFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions {
             }
         }
     }

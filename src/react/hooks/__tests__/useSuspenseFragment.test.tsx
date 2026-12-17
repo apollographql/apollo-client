@@ -14,6 +14,7 @@ import type {
   MaybeMasked,
   OperationVariables,
   TypedDocumentNode,
+  TypedFragmentDocumentNode,
 } from "@apollo/client";
 import {
   ApolloClient,
@@ -967,6 +968,94 @@ it.failing(
     }
   }
 );
+
+test("warns once across rerenders when passing parent object to `from` when key fields are missing", async () => {
+  using _ = spyOnConsole("warn");
+
+  interface Fragment {
+    age: number;
+  }
+
+  const fragment: TypedDocumentNode<Fragment, Record<string, never>> = gql`
+    fragment UserFields on User {
+      age
+    }
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  const { replaceSnapshot, render, takeRender } =
+    createDefaultRenderStream<Fragment>();
+  const { SuspenseFallback } = createDefaultTrackedComponents();
+
+  function App(_props: { count: number }) {
+    useTrackRenders();
+    const result = useSuspenseFragment({
+      fragment,
+      from: { __typename: "User" },
+    });
+
+    replaceSnapshot({ result });
+
+    return null;
+  }
+
+  using _disabledAct = disableActEnvironment();
+  const { rerender } = await render(
+    <Suspense fallback={<SuspenseFallback />}>
+      <App count={1} />
+    </Suspense>,
+    {
+      wrapper: ({ children }) => (
+        <ApolloProvider client={client}>{children}</ApolloProvider>
+      ),
+    }
+  );
+
+  {
+    const { snapshot, renderedComponents } = await takeRender();
+
+    expect(renderedComponents).toStrictEqual([App]);
+    expect(snapshot.result).toStrictEqual({ data: {} });
+  }
+
+  await rerender(
+    <Suspense fallback={<SuspenseFallback />}>
+      <App count={2} />
+    </Suspense>
+  );
+
+  {
+    const { snapshot, renderedComponents } = await takeRender();
+
+    expect(renderedComponents).toStrictEqual([App]);
+    expect(snapshot.result).toStrictEqual({ data: {} });
+  }
+
+  await rerender(
+    <Suspense fallback={<SuspenseFallback />}>
+      <App count={3} />
+    </Suspense>
+  );
+
+  {
+    const { snapshot, renderedComponents } = await takeRender();
+
+    expect(renderedComponents).toStrictEqual([App]);
+    expect(snapshot.result).toStrictEqual({ data: {} });
+  }
+
+  await expect(takeRender).not.toRerender();
+
+  expect(console.warn).toHaveBeenCalledTimes(1);
+  expect(console.warn).toHaveBeenCalledWith(
+    "Could not identify object passed to `from` for '%s' fragment, either because the object is non-normalized or the key fields are missing. If you are masking this object, please ensure the key fields are requested by the parent object.",
+    "UserFields"
+  );
+});
 
 test("returns null if `from` is `null`", async () => {
   interface ItemFragment {
@@ -1925,6 +2014,79 @@ test("runs custom document transforms", async () => {
   await expect(takeRender).not.toRerender();
 });
 
+test("reads optimistic and non-optimistic data for the same entity in the same render", async () => {
+  interface User {
+    __typename: "User";
+    id: number;
+    name: string;
+  }
+
+  const fragment: TypedDocumentNode<User> = gql`
+    fragment UserFields on User {
+      id
+      name
+    }
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeFragment({
+    fragment,
+    data: { __typename: "User", id: 1, name: "Alice" },
+  });
+
+  using _disabledAct = disableActEnvironment();
+  const { takeSnapshot } = await renderHookToSnapshotStream(
+    () => ({
+      optimistic: useSuspenseFragment({
+        fragment,
+        from: { __typename: "User", id: 1 },
+      }),
+      nonOptimistic: useSuspenseFragment({
+        fragment,
+        from: { __typename: "User", id: 1 },
+        optimistic: false,
+      }),
+    }),
+    {
+      wrapper: ({ children }) => (
+        <ApolloProvider client={client}>{children}</ApolloProvider>
+      ),
+    }
+  );
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    optimistic: { data: { __typename: "User", id: 1, name: "Alice" } },
+    nonOptimistic: { data: { __typename: "User", id: 1, name: "Alice" } },
+  });
+
+  client.cache.recordOptimisticTransaction((cache) => {
+    cache.writeFragment({
+      fragment,
+      data: { __typename: "User", id: 1, name: "Alice (optimistic)" },
+    });
+  }, "optimistic-update");
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    optimistic: {
+      data: { __typename: "User", id: 1, name: "Alice (optimistic)" },
+    },
+    nonOptimistic: { data: { __typename: "User", id: 1, name: "Alice" } },
+  });
+
+  client.cache.removeOptimistic("optimistic-update");
+
+  await expect(takeSnapshot()).resolves.toStrictEqualTyped({
+    optimistic: { data: { __typename: "User", id: 1, name: "Alice" } },
+    nonOptimistic: { data: { __typename: "User", id: 1, name: "Alice" } },
+  });
+
+  await expect(takeSnapshot).not.toRerender();
+});
+
 describe.skip("type tests", () => {
   test("returns TData when from is a non-null value", () => {
     type Data = { foo: string };
@@ -2216,6 +2378,404 @@ describe.skip("type tests", () => {
         // @ts-expect-error unknown variable
         foo: "bar",
       },
+    });
+  });
+
+  test("NoInfer prevents adding arbitrary additional fragment variables", () => {
+    const fragment = {} as TypedFragmentDocumentNode<
+      { foo: string },
+      { bar: number }
+    >;
+    useSuspenseFragment({
+      fragment,
+      from: { __typename: "Query" },
+      fragmentVariables: {
+        bar: 4,
+        // @ts-expect-error
+        nonExistingVariable: "string",
+      },
+    });
+  });
+
+  test("does not allow fragmentVariables with an untyped DocumentNode", () => {
+    const fragment = gql``;
+
+    useSuspenseFragment({ fragment, from: null });
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useSuspenseFragment({ fragment, from: null, fragmentVariables: {} });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: { foo: "bar" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: { bar: "baz" },
+    });
+
+    const options = { fragment, from: null, fragmentVariables: { foo: "bar" } };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useSuspenseFragment(options);
+  });
+
+  test("does not allow fragmentVariables with a TypedDocumentNode", () => {
+    const fragment: TypedDocumentNode<{ greeting: string }, { id: string }> =
+      gql``;
+
+    useSuspenseFragment({ fragment, from: null, variables: { id: "1" } });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: {},
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+      fragmentVariables: { foo: "bar" },
+    });
+
+    const options = {
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useSuspenseFragment(options);
+  });
+
+  test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }> = gql``;
+
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({ fragment, from: null, fragmentVariables: {} });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { foo: "bar" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { bar: "baz" },
+    });
+  });
+
+  test("variables are optional and do not allow unknown variables with unspecified TOperationVariables on a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      { size: number }
+    > = gql``;
+
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 1 },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: {},
+      fragmentVariables: { size: 1 },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: {
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+      fragmentVariables: { size: 1 },
+    });
+  });
+
+  test("fragmentVariables are optional when TFragmentVariables are empty", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { greeting: string },
+      Record<string, never>
+    > = gql``;
+
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({ fragment, from: null, fragmentVariables: {} });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("is invalid with TFragmentVariables as `never`", () => {
+    const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
+      gql``;
+
+    // @ts-expect-error
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error
+      fragmentVariables: {},
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error no fragmentVariables argument allowed
+      fragmentVariables: {
+        foo: "bar",
+      },
+    });
+  });
+
+  test("optional fragment variables are optional to useSuspenseFragment", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { posts: string[] },
+      { limit?: number }
+    > = gql``;
+
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({ fragment, from: null, fragmentVariables: {} });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { limit: 10 },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        limit: 10,
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("enforces required fragment variables when TFragmentVariables includes required variables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("requires fragmentVariables with mixed TFragmentVariables", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { character: string },
+      { id: string; language?: string }
+    > = gql``;
+
+    // @ts-expect-error missing fragmentVariables argument
+    useSuspenseFragment({ fragment, from: null });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error empty fragmentVariables
+      fragmentVariables: {},
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      // @ts-expect-error missing required fragment variable
+      fragmentVariables: { language: "en" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { id: "1", language: "en" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: {
+        id: "1",
+        language: "en",
+        // @ts-expect-error unknown fragment variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("types variables and fragmentVariables separately", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing variables argument
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      fragmentVariables: { size: 32 },
+    });
+    // @ts-expect-error missing fragmentVariables argument
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: {
+        locale: "en",
+        // @ts-expect-error fragment variable passed to variables
+        size: 32,
+      },
+      fragmentVariables: { size: 32 },
+    });
+    useSuspenseFragment({
+      fragment,
+      from: null,
+      variables: { locale: "en" },
+      fragmentVariables: {
+        size: 32,
+        // @ts-expect-error operation variable passed to fragmentVariables
+        locale: "en",
+      },
+    });
+  });
+
+  test("infers TData from a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number },
+      { locale: string }
+    > = gql``;
+
+    expectTypeOf(
+      useSuspenseFragment({
+        fragment,
+        from: "User:1",
+        variables: { locale: "en" },
+        fragmentVariables: { size: 32 },
+      })
+    ).toEqualTypeOf<useSuspenseFragment.Result<{ avatar: string }>>();
+  });
+
+  test("allows explicit TData and TVariables generic arguments", () => {
+    const fragment = gql``;
+
+    useSuspenseFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+    });
+    useSuspenseFragment<{ greeting: string }, { id: string }>({
+      fragment,
+      from: "User:1",
+      variables: {
+        id: "1",
+        // @ts-expect-error unknown variable
+        foo: "bar",
+      },
+    });
+  });
+
+  test("does not allow an explicit TFragmentVariables generic argument", () => {
+    const fragment = gql``;
+
+    useSuspenseFragment<
+      // @ts-expect-error TFragmentVariables cannot be specified
+      { greeting: string },
+      { size: number },
+      { id: string }
+    >({
+      fragment,
+      from: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { size: 32 },
+    });
+  });
+
+  test("does not allow explicit generic arguments with a TypedFragmentDocumentNode", () => {
+    const fragment: TypedFragmentDocumentNode<
+      { avatar: string },
+      { size: number }
+    > = gql``;
+
+    useSuspenseFragment<{ avatar: string }>({
+      // @ts-expect-error TypedFragmentDocumentNode requires type inference
+      fragment,
+      from: "User:1",
+      // @ts-expect-error fragmentVariables requires type inference
+      fragmentVariables: { size: 32 },
     });
   });
 });

@@ -1,5 +1,156 @@
 # @apollo/client
 
+## 4.4.0-alpha.4
+
+### Minor Changes
+
+- [#13543](https://github.com/apollographql/apollo-client/pull/13543) [`5b97e77`](https://github.com/apollographql/apollo-client/commit/5b97e77be7b9c058f1dbb74893e514cbb7f2da38) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Add a `fragmentVariables` option to all fragment APIs (`useFragment`, `useSuspenseFragment`, `readFragment`, `writeFragment`, `watchFragment`, and `updateFragment`). Use it to provide values for the variables declared by the root fragment.
+
+  ```ts
+  import type { TypedFragmentDocumentNode } from "@apollo/client";
+
+  const fragment: TypedFragmentDocumentNode<
+    UserCardData,
+    UserCardFragmentVariables
+  > = gql`
+    fragment UserCard($avatarSize: Int) on User {
+      id
+      avatar(size: $avatarSize)
+    }
+  `;
+
+  useFragment({
+    fragment,
+    from: { __typename: "User", id: "1" },
+    fragmentVariables: { avatarSize: 32 },
+  });
+  ```
+
+  When you pass an object from a query result to `from`, `fragmentVariables` overrides the fragment arguments from that object and `variables` overrides its operation variables. Each option overrides only its own values.
+
+> [!NOTE]
+> This changes the behavior of the `variables` option from previous alpha versions when using GraphQL 17. `variables` no longer provides values for the root fragment variables and sets operation variables only. If you use `variables` to provide values for root fragment variables, use `fragmentVariables` instead.
+
+## 4.4.0-alpha.3
+
+### Minor Changes
+
+- [#13576](https://github.com/apollographql/apollo-client/pull/13576) [`8b938fd`](https://github.com/apollographql/apollo-client/commit/8b938fde2f0f893a3b2402bbd0ace7872bf71cb2) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Require the `variables` option in all APIs when the document contains required variables. This ensures consistency everywhere. The following APIs were affected:
+
+  - `cache.readQuery`
+  - `cache.writeQuery`
+  - `cache.updateQuery`
+  - `cache.readFragment`
+  - `cache.writeFragment`
+  - `cache.updateFragment`
+  - `cache.watchFragment`
+  - `client.watchFragment`
+
+- [#13561](https://github.com/apollographql/apollo-client/pull/13561) [`ea30048`](https://github.com/apollographql/apollo-client/commit/ea300486d95e64edce7fed7e846c8f3653ff143f) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Alias the `GraphQL17Alpha9Handler` to `GraphQL17Handler`.
+
+## 4.4.0-alpha.2
+
+### Minor Changes
+
+- [#13535](https://github.com/apollographql/apollo-client/pull/13535) [`705e698`](https://github.com/apollographql/apollo-client/commit/705e6988c42cbdd83aa471038f607aaa65e2d7a5) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Allow the `@unmask` directive on fragment definitions. This unmasks fragment data for every fragment spread that uses the fragment.
+
+  ```graphql
+  query GetPosts {
+    posts {
+      id
+      # PostDetails data is unmasked
+      ...PostDetails
+    }
+  }
+
+  fragment PostDetails on Post @unmask {
+    title
+  }
+  ```
+
+  An `@unmask` directive on a fragment spread takes precedence over an `@unmask` directive on the fragment definition. `@unmask(mode: "migrate")` is also supported on fragment definitions.
+
+  This change also adds a `--target` option to decide where the `@unmask` directive is added.
+
+## 4.4.0-alpha.1
+
+### Minor Changes
+
+- [#13522](https://github.com/apollographql/apollo-client/pull/13522) [`6f94cfb`](https://github.com/apollographql/apollo-client/commit/6f94cfb11b2f386fdd22275113ef87e0282f2b23) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fragment APIs now read fragment arguments and operation variables from the object passed to `from`. When you pass an object from a query result, you no longer need to pass `variables` to read the fragment with the correct values.
+
+  ```ts
+  const fragment = gql`
+    fragment UserCard($avatarSize: Int) on User {
+      id
+      avatar(size: $avatarSize)
+    }
+  `;
+
+  const query = gql`
+    query GetUsers($friendAvatarSize: Int) {
+      currentUser {
+        ...UserCard(avatarSize: 96)
+        friends {
+          ...UserCard(avatarSize: $friendAvatarSize)
+        }
+      }
+    }
+  `;
+
+  const { data } = useQuery(query, { variables: { friendAvatarSize: 32 } });
+
+  // Reads the avatar with `size: 96`
+  useFragment({ fragment, from: data.currentUser });
+
+  // Reads the avatars with `size: 32`
+  useFragment({ fragment, from: data.currentUser.friends });
+  ```
+
+  This works with `useFragment`, `useSuspenseFragment`, `watchFragment`, `readFragment`, `writeFragment`, and `updateFragment`. The same applies to fragments that use operation variables without fragment arguments.
+
+- [#13521](https://github.com/apollographql/apollo-client/pull/13521) [`7bd29db`](https://github.com/apollographql/apollo-client/commit/7bd29db1297e3e909f5226fae9efd1cd196f81f1) Thanks [@phryneas](https://github.com/phryneas)! - `CombinedGraphQLErrors` and `CombinedProtocolErrors` now extend `AggregateError`.
+  This means that you will need to use at least `lib: ["es2021"]` or `lib: ["es2021.promise"]` in your TypeScript configuration.
+
+## 4.4.0-alpha.0
+
+### Minor Changes
+
+- [#13508](https://github.com/apollographql/apollo-client/pull/13508) [`c1558e3`](https://github.com/apollographql/apollo-client/commit/c1558e3c96e9948de863f14a856ec770c344f5c2) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Support GraphQL 17 experimental fragment arguments. Fragment definitions can now include variable definitions, and fragment spreads can pass arguments for them.
+
+  ```graphql
+  fragment UserFragment($avatarSize: Int!) on User {
+    id
+    avatar(size: $avatarSize)
+  }
+  ```
+
+  Arguments can be passed to the fragment where it's used:
+
+  ```graphql
+  query CurrentUserQuery($friendAvatarSize: Int!) {
+    currentUser {
+      id
+      ...UserFragment(avatarSize: 32)
+
+      friends {
+        id
+        ...UserFragment(avatarSize: $friendAvatarSize)
+      }
+    }
+  }
+  ```
+
+  You must enable experimental fragment arguments to use this feature:
+
+  ```ts
+  import { enableExperimentalFragmentVariables } from "@apollo/client";
+
+  enableExperimentalFragmentVariables();
+  ```
+
+  > [!NOTE]
+  > This MUST be called before any GraphQL documents are parsed. We recommend calling this in your application's entry file.
+
 ## 4.3.11
 
 ### Patch Changes

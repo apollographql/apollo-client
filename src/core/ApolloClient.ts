@@ -1956,10 +1956,9 @@ export class ApolloClient {
       fragmentVariables?: TFragmentVariables;
     }
   ): Reference | undefined {
-    const ref = this.cache.writeFragment<TData, TVariables>({
-      ...options,
-      fragment: options.fragment as DocumentNode,
-    });
+    const ref = this.cache.writeFragment(
+      options as Cache.WriteFragmentOptions<TData, TVariables>
+    );
 
     if (options.broadcast !== false) {
       this.queryManager.broadcastQueries();

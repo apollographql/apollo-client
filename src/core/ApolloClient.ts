@@ -1590,6 +1590,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloClient.ObservableFragment<Array<TData>>;
@@ -1601,6 +1602,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<null>;
     }
   ): ApolloClient.ObservableFragment<Array<null>>;
@@ -1611,6 +1613,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloClient.ObservableFragment<Array<TData | null>>;
@@ -1622,6 +1625,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: null;
     }
   ): ApolloClient.ObservableFragment<null>;
@@ -1633,6 +1637,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloClient.ObservableFragment<TData>;
@@ -1644,6 +1649,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     }
   ): ApolloClient.ObservableFragment<TData | null>;
 
@@ -1787,7 +1793,7 @@ export class ApolloClient {
     const observable = this.cache.watchFragment({
       ...options,
       fragment: this.transform(options.fragment, dataMasking),
-    });
+    } as ApolloCache.WatchFragmentOptions<TData, TVariables>);
 
     if (__DEV__) {
       return mapObservableFragmentMemoized(
@@ -1833,6 +1839,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.ReadFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     }
   ): Unmasked<TData> | null;
 
@@ -1870,6 +1877,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.ReadFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     },
     optimistic: boolean
   ): Unmasked<TData> | null;
@@ -1930,6 +1938,7 @@ export class ApolloClient {
   >(
     options: ApolloClient.WriteFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     }
   ): Reference | undefined;
 

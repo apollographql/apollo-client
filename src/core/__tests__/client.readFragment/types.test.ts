@@ -213,12 +213,12 @@ describe.skip("type tests", () => {
       { foo: string },
       { bar: number }
     >;
-    // @ts-expect-error
     client.readFragment({
       fragment,
       id: "ROOT_QUERY",
       fragmentVariables: {
         bar: 4,
+        // @ts-expect-error
         nonExistingVariable: "string",
       },
     });
@@ -240,6 +240,16 @@ describe.skip("type tests", () => {
       // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
+
+    const options = {
+      fragment,
+      id: "User:1",
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    client.readFragment(options);
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    client.readFragment(options, true);
   });
 
   test("does not allow fragmentVariables with a TypedDocumentNode", () => {
@@ -261,6 +271,17 @@ describe.skip("type tests", () => {
       // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
+
+    const options = {
+      fragment,
+      id: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    client.readFragment(options);
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    client.readFragment(options, true);
   });
 
   test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
@@ -316,11 +337,11 @@ describe.skip("type tests", () => {
 
     client.readFragment({ fragment, id: "User:1" });
     client.readFragment({ fragment, id: "User:1", fragmentVariables: {} });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -332,16 +353,16 @@ describe.skip("type tests", () => {
 
     // @ts-expect-error
     client.readFragment({ fragment, id: "User:1" });
-    // @ts-expect-error
     client.readFragment({
       fragment,
       id: "User:1",
+      // @ts-expect-error
       fragmentVariables: {},
     });
-    // @ts-expect-error no fragmentVariables argument allowed
     client.readFragment({
       fragment,
       id: "User:1",
+      // @ts-expect-error no fragmentVariables argument allowed
       fragmentVariables: {
         foo: "bar",
       },
@@ -361,20 +382,20 @@ describe.skip("type tests", () => {
       id: "User:1",
       fragmentVariables: { limit: 10 },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
         limit: 10,
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -388,10 +409,10 @@ describe.skip("type tests", () => {
 
     // @ts-expect-error missing fragmentVariables argument
     client.readFragment({ fragment, id: "User:1" });
-    // @ts-expect-error empty fragmentVariables
     client.readFragment({
       fragment,
       id: "User:1",
+      // @ts-expect-error empty fragmentVariables
       fragmentVariables: {},
     });
     client.readFragment({
@@ -399,20 +420,20 @@ describe.skip("type tests", () => {
       id: "User:1",
       fragmentVariables: { id: "1" },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
         id: "1",
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -426,10 +447,10 @@ describe.skip("type tests", () => {
 
     // @ts-expect-error missing fragmentVariables argument
     client.readFragment({ fragment, id: "User:1" });
-    // @ts-expect-error empty fragmentVariables
     client.readFragment({
       fragment,
       id: "User:1",
+      // @ts-expect-error empty fragmentVariables
       fragmentVariables: {},
     });
     client.readFragment({
@@ -437,10 +458,10 @@ describe.skip("type tests", () => {
       id: "User:1",
       fragmentVariables: { id: "1" },
     });
-    // @ts-expect-error missing required fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
+      // @ts-expect-error missing required fragment variable
       fragmentVariables: { language: "en" },
     });
     client.readFragment({
@@ -448,30 +469,30 @@ describe.skip("type tests", () => {
       id: "User:1",
       fragmentVariables: { id: "1", language: "en" },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
         id: "1",
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
-    // @ts-expect-error unknown fragment variable
     client.readFragment({
       fragment,
       id: "User:1",
       fragmentVariables: {
         id: "1",
         language: "en",
+        // @ts-expect-error unknown fragment variable
         foo: "bar",
       },
     });
@@ -512,13 +533,13 @@ describe.skip("type tests", () => {
       },
       fragmentVariables: { size: 32 },
     });
-    // @ts-expect-error operation variable passed to fragmentVariables
     client.readFragment({
       fragment,
       id: "User:1",
       variables: { locale: "en" },
       fragmentVariables: {
         size: 32,
+        // @ts-expect-error operation variable passed to fragmentVariables
         locale: "en",
       },
     });
@@ -606,6 +627,7 @@ describe.skip("type tests", () => {
       // @ts-expect-error TypedFragmentDocumentNode requires type inference
       fragment,
       id: "User:1",
+      // @ts-expect-error fragmentVariables requires type inference
       fragmentVariables: { size: 32 },
     });
   });

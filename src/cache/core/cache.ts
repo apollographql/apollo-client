@@ -631,6 +631,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData>>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData>>>;
@@ -641,6 +642,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<null>;
     }
   ): ApolloCache.ObservableFragment<Array<null>>;
@@ -651,6 +653,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: Array<ApolloCache.FromOptionValue<TData> | null>;
     }
   ): ApolloCache.ObservableFragment<Array<Unmasked<TData> | null>>;
@@ -661,6 +664,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: null;
     }
   ): ApolloCache.ObservableFragment<null>;
@@ -671,6 +675,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
       from: ApolloCache.FromOptionValue<TData>;
     }
   ): ApolloCache.ObservableFragment<Unmasked<TData>>;
@@ -681,6 +686,7 @@ export abstract class ApolloCache {
   >(
     options: ApolloCache.WatchFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     }
   ): ApolloCache.ObservableFragment<Unmasked<TData> | null>;
 
@@ -1131,6 +1137,7 @@ export abstract class ApolloCache {
     returnPartialData,
   }: Cache.ReadFragmentOptions<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
   }): Unmasked<TData> | null;
 
   /** {@inheritDoc @apollo/client!ApolloCache#readFragment:member(1)} */
@@ -1167,6 +1174,7 @@ export abstract class ApolloCache {
   >(
     options: Cache.ReadFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     },
     /**
      * @deprecated Pass the `optimistic` argument as part of the first argument
@@ -1265,6 +1273,7 @@ export abstract class ApolloCache {
     broadcast,
   }: Cache.WriteFragmentOptions<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
   }): Reference | undefined;
 
   /** {@inheritDoc @apollo/client!ApolloCache#writeFragment:member(1)} */
@@ -1359,6 +1368,7 @@ export abstract class ApolloCache {
   >(
     options: Cache.UpdateFragmentOptions<TData, TVariables> & {
       fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+      fragmentVariables?: never;
     },
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null;

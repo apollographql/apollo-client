@@ -295,13 +295,13 @@ describe.skip("type tests", () => {
       { foo: string },
       { bar: number }
     >;
-    // @ts-expect-error
     cache.updateFragment(
       {
         fragment,
         id: "ROOT_QUERY",
         fragmentVariables: {
           bar: 4,
+          // @ts-expect-error
           nonExistingVariable: "string",
         },
       },
@@ -336,6 +336,14 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
+
+    const options = {
+      fragment,
+      id: "User:1",
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    cache.updateFragment(options, (data) => data);
   });
 
   test("does not allow fragmentVariables with a TypedDocumentNode", () => {
@@ -366,6 +374,15 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
+
+    const options = {
+      fragment,
+      id: "User:1",
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    cache.updateFragment(options, (data) => data);
   });
 
   test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
@@ -442,12 +459,12 @@ describe.skip("type tests", () => {
       { fragment, id: "User:1", fragmentVariables: {} },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
@@ -459,20 +476,20 @@ describe.skip("type tests", () => {
     const fragment: TypedFragmentDocumentNode<{ greeting: string }, never> =
       gql``;
 
-    // @ts-expect-error
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error
         fragmentVariables: {},
       },
       (data) => data
     );
-    // @ts-expect-error no fragmentVariables argument allowed
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error no fragmentVariables argument allowed
         fragmentVariables: {
           foo: "bar",
         },
@@ -500,24 +517,24 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
           limit: 10,
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
@@ -531,11 +548,11 @@ describe.skip("type tests", () => {
       { id: string }
     > = gql``;
 
-    // @ts-expect-error empty fragmentVariables
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error empty fragmentVariables
         fragmentVariables: {},
       },
       (data) => data
@@ -548,24 +565,24 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
           id: "1",
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
@@ -579,11 +596,11 @@ describe.skip("type tests", () => {
       { id: string; language?: string }
     > = gql``;
 
-    // @ts-expect-error empty fragmentVariables
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error empty fragmentVariables
         fragmentVariables: {},
       },
       (data) => data
@@ -596,11 +613,11 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
-    // @ts-expect-error missing required fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
+        // @ts-expect-error missing required fragment variable
         fragmentVariables: { language: "en" },
       },
       (data) => data
@@ -613,30 +630,29 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
         id: "User:1",
         fragmentVariables: {
           id: "1",
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
       (data) => data
     );
-    // @ts-expect-error unknown fragment variable
     cache.updateFragment(
       {
         fragment,
@@ -644,6 +660,7 @@ describe.skip("type tests", () => {
         fragmentVariables: {
           id: "1",
           language: "en",
+          // @ts-expect-error unknown fragment variable
           foo: "bar",
         },
       },
@@ -680,7 +697,6 @@ describe.skip("type tests", () => {
       },
       (data) => data
     );
-    // @ts-expect-error operation variable passed to fragmentVariables
     cache.updateFragment(
       {
         fragment,
@@ -688,6 +704,7 @@ describe.skip("type tests", () => {
         variables: { locale: "en" },
         fragmentVariables: {
           size: 32,
+          // @ts-expect-error operation variable passed to fragmentVariables
           locale: "en",
         },
       },
@@ -771,6 +788,7 @@ describe.skip("type tests", () => {
         // @ts-expect-error TypedFragmentDocumentNode requires type inference
         fragment,
         id: "User:1",
+        // @ts-expect-error fragmentVariables requires type inference
         fragmentVariables: { size: 32 },
       },
       (data) => data

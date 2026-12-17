@@ -157,6 +157,7 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData>>;
   }
 ): useFragment.Result<Array<TData>>;
@@ -168,6 +169,7 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
   }
 ): useFragment.Result<Array<null>>;
@@ -179,6 +181,7 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData> | null>;
   }
 ): useFragment.Result<Array<TData | null>>;
@@ -190,6 +193,7 @@ export function useFragment<
 >(
   options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
   }
 ): useFragment.Result<TData>;
 

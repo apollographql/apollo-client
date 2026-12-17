@@ -115,6 +115,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
   }
 ): useSuspenseFragment.Result<Array<TData>>;
@@ -126,6 +127,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
   }
 ): useSuspenseFragment.Result<Array<null>>;
@@ -137,6 +139,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
   }
 ): useSuspenseFragment.Result<Array<TData | null>>;
@@ -148,6 +151,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData>;
   }
 ): useSuspenseFragment.Result<TData>;
@@ -159,6 +163,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: null;
   }
 ): useSuspenseFragment.Result<null>;
@@ -170,6 +175,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData> | null;
   }
 ): useSuspenseFragment.Result<TData | null>;
@@ -181,6 +187,7 @@ export function useSuspenseFragment<
 >(
   options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
   }
 ): useSuspenseFragment.Result<TData>;
 

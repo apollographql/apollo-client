@@ -2961,6 +2961,10 @@ describe.skip("Type Tests", () => {
     useFragment({ fragment, from: null, fragmentVariables: { foo: "bar" } });
     // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
     useFragment({ fragment, from: null, fragmentVariables: { bar: "baz" } });
+
+    const options = { fragment, from: null, fragmentVariables: { foo: "bar" } };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment(options);
   });
 
   test("does not allow fragmentVariables with a TypedDocumentNode", () => {
@@ -2982,6 +2986,15 @@ describe.skip("Type Tests", () => {
       // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
       fragmentVariables: { foo: "bar" },
     });
+
+    const options = {
+      fragment,
+      from: null,
+      variables: { id: "1" },
+      fragmentVariables: { foo: "bar" },
+    };
+    // @ts-expect-error fragmentVariables requires a TypedFragmentDocumentNode
+    useFragment(options);
   });
 
   test("fragmentVariables are optional and can be anything with unspecified TFragmentVariables on a TypedFragmentDocumentNode", () => {
@@ -3283,6 +3296,7 @@ describe.skip("Type Tests", () => {
       // @ts-expect-error TypedFragmentDocumentNode requires type inference
       fragment,
       from: "User:1",
+      // @ts-expect-error fragmentVariables requires type inference
       fragmentVariables: { size: 32 },
     });
   });

@@ -198,10 +198,6 @@ export class InMemoryCache extends ApolloCache {
           if (supportsResultCaching(store)) {
             const { optimistic, id } = c;
             const variables = this.serializeVariables(c.query, c.variables);
-            const fragmentVariables = this.serializeVariables(
-              c.query,
-              c[fragmentVariablesSymbol]
-            );
             return store.makeCacheKey(
               c.query,
               // Different watches can have the same query, optimistic
@@ -215,7 +211,10 @@ export class InMemoryCache extends ApolloCache {
                 optimistic,
                 id,
                 variables,
-                fragmentVariables,
+                fragmentVariables: this.serializeVariables(
+                  c.query,
+                  c[fragmentVariablesSymbol]
+                ),
               })
             );
           }

@@ -439,6 +439,54 @@ test("serializes custom scalar fragmentVariables bound to root fragment argument
   ).toStrictEqualTyped({ __typename: "Event", id: "1", attendees: 10 });
 });
 
+test.failing(
+  "does not serialize variables with the custom scalar of a root fragment argument with the same name",
+  () => {
+    const fragment: FragmentDocument = gql`
+      fragment EventCard($filter: Date!) on Event {
+        id
+        attendees(since: $filter)
+        ...EventSessions
+      }
+
+      fragment EventSessions on Event {
+        sessionCount(filter: $filter)
+      }
+    `;
+
+    const client = new ApolloClient({
+      cache: new InMemoryCache({ scalars: { Date: dateScalar } }).restore({
+        "Event:1": {
+          __typename: "Event",
+          id: "1",
+          'attendees({"since":"2026-01-01"})': 10,
+          'sessionCount({"filter":{"track":"web"}})': 3,
+        },
+      }),
+      link: ApolloLink.empty(),
+    });
+
+    expect(
+      client.readFragment({
+        fragment,
+        fragmentName: "EventCard",
+        id: "Event:1",
+        variables: { filter: { track: "web" } },
+        fragmentVariables: { filter: new Date(2026, 0, 1) },
+      })
+    ).toStrictEqualTyped({
+      __typename: "Event",
+      id: "1",
+      attendees: 10,
+      sessionCount: 3,
+      [fragmentInfoSymbol]: {
+        operationVariables: { filter: { track: "web" } },
+        fragments: {},
+      },
+    });
+  }
+);
+
 test("applies custom scalar fragment argument defaults of the root fragment", () => {
   const fragment: FragmentDocument = gql`
     fragment EventFields($since: Date = "2026-01-01") on Event {

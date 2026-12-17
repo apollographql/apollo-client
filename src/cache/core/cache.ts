@@ -1411,8 +1411,10 @@ export abstract class ApolloCache {
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
+        const writeOptions = cache.getOptionsWithFragmentVariables(options);
         cache.writeFragment({
-          ...cache.getOptionsWithFragmentVariables(options),
+          ...writeOptions,
+          fragmentVariables: writeOptions[fragmentVariablesSymbol],
           data,
         } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
@@ -1430,7 +1432,6 @@ export abstract class ApolloCache {
       fragmentName?: string | undefined;
       variables?: OperationVariables | undefined;
       fragmentVariables?: OperationVariables | undefined;
-      [fragmentVariablesSymbol]?: OperationVariables | undefined;
       from?: unknown;
     },
   >(
@@ -1464,8 +1465,6 @@ export abstract class ApolloCache {
     ) {
       fragmentOptions[fragmentVariablesSymbol] =
         fragmentVariables ??
-        // `updateFragment` passes options that were already resolved.
-        options[fragmentVariablesSymbol] ??
         fragmentInfo?.fragments[fragmentName]?.variables ??
         {};
     }

@@ -18,6 +18,7 @@ import { MockLink } from "@apollo/client/testing";
 import type { WithFragmentInfo } from "@apollo/client/testing/internal";
 import {
   dateScalar,
+  jsonObjectScalar,
   ObservableStream,
   withProdMode,
 } from "@apollo/client/testing/internal";
@@ -4084,6 +4085,58 @@ test("serializes custom scalar fragmentVariables bound to root fragment argument
   });
 
   await expect(stream).not.toEmitAnything();
+});
+
+test("watches distinct custom scalar fragmentVariables separately when their parsed values stringify the same", async () => {
+  const fragment: FragmentDocument = gql`
+    fragment EventFields($filter: JSON!) on Event {
+      id
+      attendees(filter: $filter)
+    }
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache({ scalars: { JSON: jsonObjectScalar } }).restore({
+      "Event:1": {
+        __typename: "Event",
+        id: "1",
+        'attendees({"filter":{"type":"a"}})': 10,
+        'attendees({"filter":{"type":"b"}})': 20,
+      },
+    }),
+    link: ApolloLink.empty(),
+  });
+
+  using streamA = new ObservableStream(
+    client.watchFragment({
+      fragment,
+      from: { __typename: "Event", id: "1" },
+      fragmentVariables: { filter: new Map([["type", "a"]]) },
+    })
+  );
+
+  using streamB = new ObservableStream(
+    client.watchFragment({
+      fragment,
+      from: { __typename: "Event", id: "1" },
+      fragmentVariables: { filter: new Map([["type", "b"]]) },
+    })
+  );
+
+  await expect(streamA).toEmitTypedValue({
+    data: { __typename: "Event", id: "1", attendees: 10 },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(streamB).toEmitTypedValue({
+    data: { __typename: "Event", id: "1", attendees: 20 },
+    dataState: "complete",
+    complete: true,
+  });
+
+  await expect(streamA).not.toEmitAnything();
+  await expect(streamB).not.toEmitAnything();
 });
 
 test("binds fragment arguments for fragments from the fragment registry from a query result passed to from", async () => {

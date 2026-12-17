@@ -989,7 +989,15 @@ export abstract class ApolloCache {
 
     const cacheKey = [
       fragmentQuery,
-      canonicalStringify({ id, optimistic, variables, fragmentVariables }),
+      canonicalStringify({
+        id,
+        optimistic,
+        variables,
+        fragmentVariables: this.serializeVariables<OperationVariables>(
+          fragmentQuery,
+          fragmentVariables
+        ),
+      }),
     ];
     const cacheEntry = this.fragmentWatches.lookupArray(cacheKey);
 

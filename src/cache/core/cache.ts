@@ -1373,21 +1373,12 @@ export abstract class ApolloCache {
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        const fragmentVariablesOptions =
-          cache.getFragmentVariablesOptions(options);
-        const writeOptions = {
+        cache.writeFragment<TData, TVariables>({
           ...options,
           fragment: options.fragment as DocumentNode,
           data,
-          variables: fragmentVariablesOptions.variables as TVariables,
-          // Without fragment arguments, `fragmentVariables` is ignored, so
-          // avoid passing the resolved value which would cause a warning.
-          fragmentVariables:
-            Kind.FRAGMENT_ARGUMENT === undefined ?
-              undefined
-            : fragmentVariablesOptions.fragmentVariables,
-        };
-        cache.writeFragment<TData, TVariables>(writeOptions);
+          ...cache.getFragmentVariablesOptions(options),
+        } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;
       },
     });

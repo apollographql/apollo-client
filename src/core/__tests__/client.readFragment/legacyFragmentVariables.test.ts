@@ -109,6 +109,8 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
     }),
   });
 
+  jest.spyOn(client.cache, "read");
+
   expect(
     client.readFragment({
       fragment,
@@ -116,6 +118,11 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
       fragmentVariables: { size: 32 },
     })
   ).toStrictEqualTyped({ __typename: "User", id: "1", avatar: "default.png" });
+
+  expect(client.cache.read).toHaveBeenCalledTimes(1);
+  expect(client.cache.read).toHaveBeenLastCalledWith(
+    expect.objectContaining({ fragmentVariables: undefined })
+  );
 
   expect(
     client.readFragment({
@@ -126,6 +133,10 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
     })
   ).toStrictEqualTyped({ __typename: "User", id: "1", avatar: "large.png" });
 
+  expect(client.cache.read).toHaveBeenCalledTimes(2);
+  expect(client.cache.read).toHaveBeenLastCalledWith(
+    expect.objectContaining({ fragmentVariables: undefined })
+  );
   expect(console.warn).toHaveBeenCalledTimes(2);
   expect(console.warn).toHaveBeenNthCalledWith(
     1,

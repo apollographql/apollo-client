@@ -132,6 +132,8 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
     link: ApolloLink.empty(),
   });
 
+  jest.spyOn(client.cache, "write");
+
   client.writeFragment({
     fragment,
     id: "User:1",
@@ -147,6 +149,11 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
       avatar: "default.png",
     },
   });
+
+  expect(client.cache.write).toHaveBeenCalledTimes(1);
+  expect(client.cache.write).toHaveBeenLastCalledWith(
+    expect.objectContaining({ fragmentVariables: undefined })
+  );
 
   client.writeFragment({
     fragment,
@@ -166,6 +173,10 @@ test("warns and ignores fragmentVariables in a root fragment that declares varia
     },
   });
 
+  expect(client.cache.write).toHaveBeenCalledTimes(2);
+  expect(client.cache.write).toHaveBeenLastCalledWith(
+    expect.objectContaining({ fragmentVariables: undefined })
+  );
   expect(console.warn).toHaveBeenCalledTimes(2);
   expect(console.warn).toHaveBeenNthCalledWith(
     1,

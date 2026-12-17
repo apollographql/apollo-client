@@ -198,7 +198,7 @@ export class InMemoryCache extends ApolloCache {
           if (supportsResultCaching(store)) {
             const { optimistic, id } = c;
             const variables = this.serializeVariables(c.query, c.variables);
-            const rootFragmentVariables = this.serializeVariables(
+            const fragmentVariables = this.serializeVariables(
               c.query,
               c[fragmentVariablesSymbol]
             );
@@ -215,7 +215,7 @@ export class InMemoryCache extends ApolloCache {
                 optimistic,
                 id,
                 variables,
-                rootFragmentVariables,
+                fragmentVariables,
               })
             );
           }

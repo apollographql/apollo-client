@@ -1394,9 +1394,8 @@ export abstract class ApolloCache {
         );
         const data = update(value);
         if (data === void 0 || data === null) return value;
-        cache.writeFragment<TData, TVariables>({
+        cache.writeFragment({
           ...cache.getOptionsWithFragmentVariables(options),
-          fragment: options.fragment as DocumentNode,
           data,
         } as Cache.WriteFragmentOptions<TData, TVariables>);
         return data;

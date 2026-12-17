@@ -621,24 +621,28 @@ export type UseBackgroundQueryResult<TData = unknown, TVariables extends Operati
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData>>;
 }): useFragment.Result<Array<TData>>;
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
 }): useFragment.Result<Array<null>>;
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useFragment.FromOptionValue<TData> | null>;
 }): useFragment.Result<Array<TData | null>>;
 
 // @public
 export function useFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
 }): useFragment.Result<TData>;
 
 // @public
@@ -1459,42 +1463,49 @@ export namespace useSubscription {
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData>>;
 }): useSuspenseFragment.Result<Array<TData>>;
 
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<null>;
 }): useSuspenseFragment.Result<Array<null>>;
 
 // @public
 export function useSuspenseFragment<TData = unknown, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: Array<useSuspenseFragment.FromOptionValue<TData> | null>;
 }): useSuspenseFragment.Result<Array<TData | null>>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData>;
 }): useSuspenseFragment.Result<TData>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: null;
 }): useSuspenseFragment.Result<null>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
     from: useSuspenseFragment.FromOptionValue<TData> | null;
 }): useSuspenseFragment.Result<TData | null>;
 
 // @public
 export function useSuspenseFragment<TData, TVariables extends OperationVariables = OperationVariables>(options: useSuspenseFragment.Options<TData, TVariables> & {
     fragment: TypedDocumentNode_2<TData, TVariables> & WithoutFragmentVariables;
+    fragmentVariables?: never;
 }): useSuspenseFragment.Result<TData>;
 
 // @public

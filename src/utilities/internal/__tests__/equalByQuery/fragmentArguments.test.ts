@@ -45,9 +45,26 @@ test("uses root fragment variables instead of operation variables for the root f
   ).toBe(false);
 });
 
-test("uses variables as the root fragment scope when root fragment variables are not provided", () => {
+test("does not use variables as the root fragment scope when root fragment variables are not provided", () => {
   const query = getFragmentQueryDocument(gql`
-    fragment UserCard($showName: Boolean!) on User {
+    fragment UserCard($showName: Boolean! = false) on User {
+      id
+      name @include(if: $showName)
+    }
+  `);
+
+  const a = { data: { __typename: "User", id: 1, name: "Alice" } };
+  const b = { data: { __typename: "User", id: 1, name: "Bob" } };
+
+  expect(equalByQuery(query, a, b, { showName: true })).toBe(true);
+  expect(
+    equalByQuery(query, a, b, { showName: true }, { showName: true })
+  ).toBe(false);
+});
+
+test("uses variables as the root fragment scope when the root fragment declares no variables", () => {
+  const query = getFragmentQueryDocument(gql`
+    fragment UserCard on User {
       id
       name @include(if: $showName)
     }

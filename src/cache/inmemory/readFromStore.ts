@@ -11,7 +11,6 @@ import { Kind } from "graphql";
 import type { OptimisticWrapperFunction } from "optimism";
 import { wrap } from "optimism";
 
-import type { OperationVariables } from "@apollo/client";
 import type { Reference, StoreObject } from "@apollo/client/utilities";
 import {
   addTypenameToDocument,
@@ -30,6 +29,7 @@ import {
   compact,
   DeepMerger,
   fragmentInfoSymbol,
+  fragmentVariablesSymbol,
   getDefaultValues,
   getDirectiveArgValue,
   getFragmentFromSelection,
@@ -41,6 +41,7 @@ import {
   isArray,
   isDeferredFragment,
   isField,
+  isFragmentRoot,
   isNonEmptyObject,
   isNonNullObject,
   isStreamField,
@@ -48,7 +49,6 @@ import {
   maybeDeepFreeze,
   mergeDeepArray,
   resultKeyNameFromField,
-  rootFragmentVariablesSymbol,
   shouldInclude,
 } from "@apollo/client/utilities/internal";
 import {
@@ -330,11 +330,10 @@ export class StoreReader {
     rootId = "ROOT_QUERY",
     variables,
     returnPartialData = true,
-    [rootFragmentVariablesSymbol]: rootFragmentVariables,
+    [fragmentVariablesSymbol]: fragmentVariables,
     ...options
   }: DiffQueryAgainstStoreOptions & {
     [handleIncrementalSymbol]?: DiffIncrementalInfo;
-    [rootFragmentVariablesSymbol]?: OperationVariables;
   }): Cache.DiffResult<T> & {
     dataState?: "empty" | "partial" | "streaming" | "complete";
   } {
@@ -349,8 +348,8 @@ export class StoreReader {
       query,
       policies,
       variables,
-      variablesScope: rootFragmentVariables ?? variables,
-      varString: makeVarString({ variables, scope: rootFragmentVariables }),
+      variablesScope: fragmentVariables ?? variables,
+      varString: makeVarString({ variables, scope: fragmentVariables }),
       ...extractFragmentContext(query, this.config.fragments),
       ...options[handleIncrementalSymbol],
     };
@@ -1321,21 +1320,6 @@ function missingFieldObjectDescription(
         `object of type ${objectOrReference.__typename}`
       : "object";
   }
-}
-
-function isFragmentRoot(fragmentSpread: FragmentSpreadNode) {
-  return (
-    fragmentSpread.directives?.some(
-      (directive) =>
-        directive.name.value === "_apollo" &&
-        directive.arguments?.some(
-          (arg) =>
-            arg.name.value === "fragmentRoot" &&
-            arg.value.kind === Kind.BOOLEAN &&
-            arg.value.value
-        )
-    ) ?? false
-  );
 }
 
 function isMaskedSpread(fragmentSpread: FragmentSpreadNode) {

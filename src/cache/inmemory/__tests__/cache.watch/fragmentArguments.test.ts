@@ -1,8 +1,8 @@
 import { enableExperimentalFragmentVariables, gql } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
 import {
+  fragmentVariablesSymbol,
   getFragmentQueryDocument,
-  rootFragmentVariablesSymbol,
 } from "@apollo/client/utilities/internal";
 
 enableExperimentalFragmentVariables();
@@ -35,7 +35,7 @@ test("broadcasts to each watch with different root fragment variables that share
     optimistic: true,
     immediate: true,
     returnPartialData: true,
-    [rootFragmentVariablesSymbol]: { size: 96 },
+    [fragmentVariablesSymbol]: { size: 96 },
     callback,
   });
 
@@ -46,7 +46,7 @@ test("broadcasts to each watch with different root fragment variables that share
     optimistic: true,
     immediate: true,
     returnPartialData: true,
-    [rootFragmentVariablesSymbol]: { size: 32 },
+    [fragmentVariablesSymbol]: { size: 32 },
     callback,
   });
 

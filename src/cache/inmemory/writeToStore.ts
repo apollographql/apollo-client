@@ -23,6 +23,7 @@ import type {
 import {
   argumentsObjectFromField,
   cloneDeep,
+  fragmentVariablesSymbol,
   getDefaultValues,
   getFragmentFromSelection,
   getFragmentScope,
@@ -34,7 +35,6 @@ import {
   isStreamField,
   makeReference,
   resultKeyNameFromField,
-  rootFragmentVariablesSymbol,
   shouldInclude,
   streamInfoSymbol,
 } from "@apollo/client/utilities/internal";
@@ -160,10 +160,10 @@ export class StoreWriter {
       overwrite,
       extensions,
       [handleIncrementalSymbol]: incrementalInfo,
-      [rootFragmentVariablesSymbol]: rootFragmentVariables,
+      [fragmentVariablesSymbol]: fragmentVariables,
     }: Cache.WriteOptions<TData, TVariables> & {
       [handleIncrementalSymbol]?: DiffIncrementalInfo;
-      [rootFragmentVariablesSymbol]?: OperationVariables;
+      [fragmentVariablesSymbol]?: OperationVariables;
     }
   ): Reference | undefined {
     const operationDefinition = getOperationDefinition(query)!;
@@ -181,8 +181,8 @@ export class StoreWriter {
         return merger.merge(existing, incoming) as T;
       },
       variables,
-      variablesScope: rootFragmentVariables ?? variables,
-      varString: makeVarString({ variables, scope: rootFragmentVariables }),
+      variablesScope: fragmentVariables ?? variables,
+      varString: makeVarString({ variables, scope: fragmentVariables }),
       ...extractFragmentContext(query, this.fragments),
       overwrite: !!overwrite,
       incomingById: new Map(),

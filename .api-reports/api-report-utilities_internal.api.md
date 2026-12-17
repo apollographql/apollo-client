@@ -210,6 +210,10 @@ export namespace DocumentationTypes {
         dataState: "complete" | "streaming" | "partial" | "empty";
     }
     // (undocumented)
+    export interface FragmentVariableOptions {
+        fragmentVariables?: OperationVariables;
+    }
+    // (undocumented)
     export interface RxjsObservable<TData> {
         // (undocumented)
         pipe<OperatorResult>(...operators: [
@@ -272,6 +276,18 @@ export interface FragmentMap {
 
 // @internal @deprecated (undocumented)
 export type FragmentMapFunction = (fragmentName: string) => FragmentDefinitionNode | null;
+
+// @internal @deprecated (undocumented)
+export type FragmentVariablesOption<TFragmentVariables> = unknown extends TFragmentVariables ? {
+    fragmentVariables?: never;
+} : {} extends TFragmentVariables ? {
+    fragmentVariables?: TFragmentVariables;
+} : {
+    fragmentVariables: TFragmentVariables;
+};
+
+// @internal @deprecated
+export const fragmentVariablesSymbol: unique symbol;
 
 // @internal @deprecated (undocumented)
 export interface FulfilledPromise<TValue> extends Promise<TValue> {
@@ -437,6 +453,9 @@ export function isDocumentNode(value: unknown): value is DocumentNode;
 // @internal @deprecated (undocumented)
 export function isField(selection: SelectionNode): selection is FieldNode;
 
+// @public (undocumented)
+export function isFragmentRoot(selection: SelectionNode): boolean;
+
 // @public
 export type IsLooselyEqual<A, B> = [
 A
@@ -596,9 +615,6 @@ type ReplaceUndefinedWithDefault<Value, Default> = Value extends any ? Value ext
 // @internal @deprecated (undocumented)
 export function resultKeyNameFromField(field: FieldNode): string;
 
-// @internal @deprecated
-export const rootFragmentVariablesSymbol: unique symbol;
-
 // @internal @deprecated (undocumented)
 export function shouldInclude(input: SelectionNode, variables?: Record<string, any>): boolean;
 
@@ -676,6 +692,11 @@ export type VariablesOption<TVariables extends OperationVariables> = {} extends 
 
 // @internal @deprecated
 export const variablesUnknownSymbol: unique symbol;
+
+// @internal @deprecated
+export type WithoutFragmentVariables = {
+    __fragmentVariables?: undefined;
+};
 
 // Warnings were encountered during analysis:
 //

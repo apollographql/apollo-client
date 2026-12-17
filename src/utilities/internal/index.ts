@@ -99,6 +99,7 @@ export { mapObservableFragmentMemoized } from "./mapObservableFragment.js";
 export {
   extensionsSymbol,
   fragmentInfoSymbol,
+  fragmentVariablesSymbol,
   handleIncrementalSymbol,
   streamInfoSymbol,
   supportsFragmentVariablesSymbol,

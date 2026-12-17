@@ -49,6 +49,7 @@ import {
   combineLatestBatched,
   equalByQuery,
   fragmentInfoSymbol,
+  fragmentVariablesSymbol,
   getApolloCacheMemoryInternals,
   getFragmentDefinition,
   getFragmentDefinitions,
@@ -269,7 +270,7 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     query: Cache.ReadOptions<TData, TVariables> & {
-      fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Unmasked<TData> | null;
   public abstract write<
@@ -278,7 +279,7 @@ export abstract class ApolloCache {
   >(
     write: Cache.WriteOptions<TData, TVariables> & {
       [handleIncrementalSymbol]?: DiffIncrementalInfo | undefined;
-      fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Reference | undefined;
 
@@ -299,7 +300,7 @@ export abstract class ApolloCache {
   >(
     query: Cache.DiffOptions<TData, TVariables> & {
       [handleIncrementalSymbol]: DiffIncrementalInfo | undefined;
-      fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Cache.InternalDiffResultWithDataState<TData> | Cache.DiffResult<TData>;
 
@@ -308,7 +309,7 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     query: Cache.DiffOptions<TData, TVariables> & {
-      fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): Cache.DiffResult<TData>;
   public abstract watch<
@@ -316,7 +317,7 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     watch: Cache.WatchOptions<TData, TVariables> & {
-      fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
     }
   ): () => void;
 
@@ -974,7 +975,7 @@ export abstract class ApolloCache {
     fragmentQuery: TypedDocumentNode<TData, TVariables>,
     options: Omit<
       ApolloCache.WatchFragmentOptions<TData, TVariables> & {
-        fragmentVariables?: OperationVariables | undefined;
+        [fragmentVariablesSymbol]?: OperationVariables | undefined;
       },
       "from" | "fragment" | "fragmentName"
     >
@@ -985,7 +986,11 @@ export abstract class ApolloCache {
       return nullObservable as any;
     }
 
-    const { optimistic = true, variables, fragmentVariables } = options;
+    const {
+      optimistic = true,
+      variables,
+      [fragmentVariablesSymbol]: fragmentVariables,
+    } = options;
 
     const cacheKey = [
       fragmentQuery,
@@ -1043,7 +1048,7 @@ export abstract class ApolloCache {
           query: fragmentQuery,
           optimistic,
           immediate: true,
-          fragmentVariables,
+          [fragmentVariablesSymbol]: fragmentVariables,
           callback: (diff) => {
             observable.dirty = true;
             this.onAfterBroadcast(() => {
@@ -1080,7 +1085,7 @@ export abstract class ApolloCache {
               returnPartialData: true,
               optimistic,
               variables,
-              fragmentVariables,
+              [fragmentVariablesSymbol]: fragmentVariables,
             })
           );
         },
@@ -1409,9 +1414,13 @@ export abstract class ApolloCache {
       fragmentName?: string | undefined;
       variables?: OperationVariables | undefined;
       fragmentVariables?: OperationVariables | undefined;
+      [fragmentVariablesSymbol]?: OperationVariables | undefined;
       from?: unknown;
     },
-  >(options: TOptions, from: unknown = options.from): TOptions {
+  >(
+    options: TOptions,
+    from: unknown = options.from
+  ): TOptions & { [fragmentVariablesSymbol]?: OperationVariables } {
     const { fragmentVariables, ...rest } = options;
     const fragmentInfo = (from as ObjectWithFragmentInfo | null | undefined)?.[
       fragmentInfoSymbol
@@ -1429,7 +1438,7 @@ export abstract class ApolloCache {
       ...rest,
       variables: (options.variables ??
         fragmentInfo?.operationVariables) as TOptions["variables"],
-    } as TOptions;
+    } as TOptions & { [fragmentVariablesSymbol]?: OperationVariables };
 
     if (
       // Avoid forwarding the `fragmentVariables` option in GraphQL v16 which
@@ -1437,8 +1446,10 @@ export abstract class ApolloCache {
       Kind.FRAGMENT_ARGUMENT !== undefined &&
       fragmentDef?.variableDefinitions
     ) {
-      fragmentOptions.fragmentVariables =
+      fragmentOptions[fragmentVariablesSymbol] =
         fragmentVariables ??
+        // `updateFragment` passes options that were already resolved.
+        options[fragmentVariablesSymbol] ??
         fragmentInfo?.fragments[fragmentName]?.variables ??
         {};
     }

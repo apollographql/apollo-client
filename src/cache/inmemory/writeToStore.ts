@@ -23,6 +23,7 @@ import type {
 import {
   argumentsObjectFromField,
   cloneDeep,
+  fragmentVariablesSymbol,
   getDefaultValues,
   getFragmentFromSelection,
   getFragmentScope,
@@ -158,11 +159,11 @@ export class StoreWriter {
       variables,
       overwrite,
       extensions,
-      fragmentVariables,
       [handleIncrementalSymbol]: incrementalInfo,
+      [fragmentVariablesSymbol]: fragmentVariables,
     }: Cache.WriteOptions<TData, TVariables> & {
       [handleIncrementalSymbol]?: DiffIncrementalInfo;
-      fragmentVariables?: OperationVariables;
+      [fragmentVariablesSymbol]?: OperationVariables;
     }
   ): Reference | undefined {
     const operationDefinition = getOperationDefinition(query)!;

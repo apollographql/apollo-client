@@ -11,7 +11,6 @@ import { Kind } from "graphql";
 import type { OptimisticWrapperFunction } from "optimism";
 import { wrap } from "optimism";
 
-import type { OperationVariables } from "@apollo/client";
 import type { Reference, StoreObject } from "@apollo/client/utilities";
 import {
   addTypenameToDocument,
@@ -30,6 +29,7 @@ import {
   compact,
   DeepMerger,
   fragmentInfoSymbol,
+  fragmentVariablesSymbol,
   getDefaultValues,
   getDirectiveArgValue,
   getFragmentFromSelection,
@@ -330,11 +330,10 @@ export class StoreReader {
     rootId = "ROOT_QUERY",
     variables,
     returnPartialData = true,
-    fragmentVariables,
+    [fragmentVariablesSymbol]: fragmentVariables,
     ...options
   }: DiffQueryAgainstStoreOptions & {
     [handleIncrementalSymbol]?: DiffIncrementalInfo;
-    fragmentVariables?: OperationVariables;
   }): Cache.DiffResult<T> & {
     dataState?: "empty" | "partial" | "streaming" | "complete";
   } {

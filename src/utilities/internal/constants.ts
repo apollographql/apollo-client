@@ -21,6 +21,16 @@ export const fragmentInfoSymbol = Symbol.for("apollo.fragments.info");
 
 /**
  * @internal
+ * Used to pass the variables bound to the root fragment's arguments to
+ * `cache.read`, `cache.write`, `cache.diff`, and `cache.watch` when reading or
+ * writing a fragment that declares fragment arguments.
+ *
+ * Meant for cache implementations only!
+ */
+export const fragmentVariablesSymbol = Symbol.for("apollo.fragments.variables");
+
+/**
+ * @internal
  * Used as key for `ApolloClient.WatchQueryOptions`.
  *
  * Meant for framework integrators only!

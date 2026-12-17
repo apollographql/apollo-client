@@ -210,6 +210,10 @@ export namespace DocumentationTypes {
         dataState: "complete" | "streaming" | "partial" | "empty";
     }
     // (undocumented)
+    export interface FragmentVariableOptions {
+        fragmentVariables?: OperationVariables;
+    }
+    // (undocumented)
     export interface RxjsObservable<TData> {
         // (undocumented)
         pipe<OperatorResult>(...operators: [
@@ -281,6 +285,9 @@ export type FragmentVariablesOption<TFragmentVariables> = unknown extends TFragm
 } : {
     fragmentVariables: TFragmentVariables;
 };
+
+// @internal @deprecated
+export const fragmentVariablesSymbol: unique symbol;
 
 // @internal @deprecated (undocumented)
 export interface FulfilledPromise<TValue> extends Promise<TValue> {

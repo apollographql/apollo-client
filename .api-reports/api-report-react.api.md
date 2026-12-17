@@ -682,7 +682,7 @@ export namespace useFragment {
         // (undocumented)
         export namespace useFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions {
             }
         }
     }
@@ -1557,7 +1557,7 @@ export namespace useSuspenseFragment {
         // (undocumented)
         export namespace useSuspenseFragment {
             // (undocumented)
-            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables> {
+            export interface Options<TData = unknown, TVariables extends OperationVariables = OperationVariables> extends Base.Options<TData, TVariables>, DocumentationTypes.VariableOptions<TVariables>, DocumentationTypes.FragmentVariableOptions {
             }
         }
     }

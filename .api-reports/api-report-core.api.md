@@ -195,6 +195,7 @@ export namespace ApolloClient {
     export namespace DocumentationTypes {
         // (undocumented)
         export interface ReadFragmentOptions<TData, TVariables extends OperationVariables> extends Base.ReadFragmentOptions<TData, TVariables> {
+            fragmentVariables?: OperationVariables;
             from?: ApolloCache.FromOptionValue<TData>;
             id?: string;
         }
@@ -217,6 +218,7 @@ export namespace ApolloClient {
     export namespace DocumentationTypes {
         // (undocumented)
         export interface WriteFragmentOptions<TData, TVariables extends OperationVariables> extends Base.WriteFragmentOptions<TData, TVariables> {
+            fragmentVariables?: OperationVariables;
             from?: ApolloCache.FromOptionValue<TData>;
             id?: string;
             variables?: TVariables;

@@ -837,6 +837,9 @@ export declare namespace ApolloClient {
        * `from` is given precedence over `id` when both are provided.
        */
       from?: ApolloCache.FromOptionValue<TData>;
+
+      /** {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member} */
+      fragmentVariables?: OperationVariables;
     }
   }
 
@@ -989,6 +992,9 @@ export declare namespace ApolloClient {
        * Any variables that your GraphQL fragments depend on.
        */
       variables?: TVariables;
+
+      /** {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member} */
+      fragmentVariables?: OperationVariables;
     }
   }
 

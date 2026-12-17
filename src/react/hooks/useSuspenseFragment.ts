@@ -78,7 +78,8 @@ export declare namespace useSuspenseFragment {
         TData = unknown,
         TVariables extends OperationVariables = OperationVariables,
       > extends Base.Options<TData, TVariables>,
-          UtilityDocumentationTypes.VariableOptions<TVariables> {}
+          UtilityDocumentationTypes.VariableOptions<TVariables>,
+          UtilityDocumentationTypes.FragmentVariableOptions {}
     }
   }
 

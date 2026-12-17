@@ -194,6 +194,13 @@ export declare namespace ApolloCache {
        * @docGroup 2. Cache options
        */
       variables?: TVariables;
+
+      /**
+       * {@inheritDoc @apollo/client!FragmentOptionsDocumentation#fragmentVariables:member}
+       *
+       * @docGroup 2. Cache options
+       */
+      fragmentVariables?: OperationVariables;
     }
   }
 

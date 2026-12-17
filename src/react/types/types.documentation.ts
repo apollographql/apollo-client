@@ -603,9 +603,16 @@ export interface SubscriptionResultDocumentation {
 
 export interface FragmentOptionsDocumentation {
   /**
-   * An object containing all of the GraphQL variables a fragment requires.
+   * An object containing values for the variables declared by the fragment's
+   * own arguments (for example, `fragment UserCard($size: Int)`).
    *
    * Each key in the object corresponds to a variable name, and that key's value corresponds to the variable value.
+   *
+   * @remarks
+   * Only variables declared on the root fragment are bound by `fragmentVariables`.
+   * Provide operation variables used inside the fragment with `variables` instead.
+   * When provided, `fragmentVariables` takes precedence over the fragment
+   * arguments recorded on the object passed to `from`.
    */
   fragmentVariables: unknown;
 }

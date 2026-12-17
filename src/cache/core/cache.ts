@@ -1311,7 +1311,9 @@ export abstract class ApolloCache {
           dataId: id,
           result: data,
         },
-        data
+        (from as ObjectWithFragmentInfo | undefined)?.[fragmentInfoSymbol] ?
+          from
+        : data
       )
     );
   }

@@ -901,6 +901,164 @@ test("binds fragment arguments from the fragment info of a query result passed t
   });
 });
 
+test("uses the fragment info of a query result passed to from instead of the fragment info of data", () => {
+  const fragment: FragmentDocument = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: { __typename: "User"; id: string; avatar: string };
+    }>,
+    { size: number }
+  > = gql`
+    query Example($size: Int) {
+      user {
+        id
+        ...UserCard(size: $size)
+      }
+    }
+
+    ${fragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    variables: { size: 96 },
+    data: { user: { __typename: "User", id: "1", avatar: "large.png" } },
+  });
+
+  client.writeQuery({
+    query,
+    variables: { size: 32 },
+    data: { user: { __typename: "User", id: "1", avatar: "small.png" } },
+  });
+
+  const largeData = client.readQuery({ query, variables: { size: 96 } });
+
+  expect(largeData).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      avatar: "large.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: { size: 96 },
+        fragments: { UserCard: { variables: { size: 96 } } },
+      },
+    },
+  });
+
+  const smallData = client.readQuery({ query, variables: { size: 32 } });
+
+  expect(smallData).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      avatar: "small.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: { size: 32 },
+        fragments: { UserCard: { variables: { size: 32 } } },
+      },
+    },
+  });
+
+  client.writeFragment({
+    fragment,
+    from: largeData!.user,
+    data: { ...smallData!.user, avatar: "larger.png" },
+  });
+
+  expect(client.extract()).toStrictEqualTyped({
+    __META: { extraRootIds: ["User:1"] },
+    ROOT_QUERY: {
+      __typename: "Query",
+      user: { __ref: "User:1" },
+    },
+    "User:1": {
+      __typename: "User",
+      id: "1",
+      'avatar({"size":96})': "larger.png",
+      'avatar({"size":32})': "small.png",
+    },
+  });
+});
+
+test("uses the fragment info of data when from has no fragment info", () => {
+  const fragment: FragmentDocument = gql`
+    fragment UserCard($size: Int) on User {
+      id
+      avatar(size: $size)
+    }
+  `;
+
+  const query: TypedDocumentNode<
+    WithFragmentInfo<{
+      user: { __typename: "User"; id: string; avatar: string };
+    }>,
+    Record<string, never>
+  > = gql`
+    query Example {
+      user {
+        id
+        ...UserCard(size: 96)
+      }
+    }
+
+    ${fragment}
+  `;
+
+  const client = new ApolloClient({
+    cache: new InMemoryCache(),
+    link: ApolloLink.empty(),
+  });
+
+  client.writeQuery({
+    query,
+    data: { user: { __typename: "User", id: "1", avatar: "large.png" } },
+  });
+
+  const data = client.readQuery({ query: query });
+
+  expect(data).toStrictEqualTyped({
+    user: {
+      __typename: "User",
+      id: "1",
+      avatar: "large.png",
+      [fragmentInfoSymbol]: {
+        operationVariables: {},
+        fragments: { UserCard: { variables: { size: 96 } } },
+      },
+    },
+  });
+
+  client.writeFragment({
+    fragment,
+    from: { __typename: "User", id: "1" },
+    data: { ...data!.user, avatar: "larger.png" },
+  });
+
+  expect(client.extract()).toStrictEqualTyped({
+    __META: { extraRootIds: ["User:1"] },
+    ROOT_QUERY: {
+      __typename: "Query",
+      user: { __ref: "User:1" },
+    },
+    "User:1": {
+      __typename: "User",
+      id: "1",
+      'avatar({"size":96})': "larger.png",
+    },
+  });
+});
+
 test("uses explicit fragmentVariables instead of the fragment info of data read from a query result", () => {
   const fragment: FragmentDocument = gql`
     fragment UserCard($size: Int) on User {

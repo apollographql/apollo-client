@@ -1,6 +1,6 @@
 {
-  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (CJS)": 53915,
-  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (production) (CJS)": 47552,
-  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\"": 40375,
-  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (production)": 33010
+  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (CJS)": 53976,
+  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (production) (CJS)": 47594,
+  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\"": 40412,
+  "import { ApolloClient, InMemoryCache, HttpLink } from \"@apollo/client\" (production)": 33029
 }

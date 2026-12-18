@@ -4,5 +4,8 @@
   "peerDependencies": {
     "@playwright/test": "*",
     "@apollo/client": "*"
+  },
+  "devDependencies": {
+    "@apollo/client": "*"
   }
 }

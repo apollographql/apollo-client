@@ -196,7 +196,7 @@ export declare namespace Cache {
     /**
      * Any variables that the GraphQL query may depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
 
     /**
      * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
@@ -241,7 +241,7 @@ export declare namespace Cache {
     /**
      * Any variables that your GraphQL fragments depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
 
     /**
      * Whether to return incomplete data rather than null.
@@ -271,7 +271,7 @@ export declare namespace Cache {
     /**
      * Any variables that the GraphQL query may depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
 
     /**
      * The root id to be used. Defaults to "ROOT_QUERY", which is the ID of the
@@ -332,7 +332,7 @@ export declare namespace Cache {
     /**
      * Any variables that your GraphQL fragments depend on.
      */
-    variables?: TVariables;
+    variables?: NoInfer<TVariables>;
     /**
      * The data to write to the store.
      */

@@ -68,7 +68,7 @@ export namespace ApolloCache {
         fragmentName?: string;
         from: ApolloCache.FromOptionValue<TData> | Array<ApolloCache.FromOptionValue<TData> | null> | null;
         optimistic?: boolean;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     export type WatchFragmentResult<TData = unknown> = true extends IsAny<TData> ? ({
         complete: true;
@@ -282,7 +282,7 @@ namespace Cache_2 {
     type ReadFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
         returnPartialData?: boolean;
         optimistic?: boolean;
     } & Cache_2.CacheIdentifierOption<TData>;
@@ -306,7 +306,7 @@ namespace Cache_2 {
         optimistic?: boolean;
         query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         returnPartialData?: boolean;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     // (undocumented)
     interface ResetOptions {
@@ -335,7 +335,7 @@ namespace Cache_2 {
     type WriteFragmentOptions<TData, TVariables extends OperationVariables> = {
         fragment: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
         fragmentName?: string;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
         data: Unmasked<TData>;
         broadcast?: boolean;
         overwrite?: boolean;
@@ -360,7 +360,7 @@ namespace Cache_2 {
         id?: string;
         overwrite?: boolean;
         query: DocumentNode_2 | TypedDocumentNode<TData, TVariables>;
-        variables?: TVariables;
+        variables?: NoInfer<TVariables>;
     }
     // (undocumented)
     namespace WriteQueryOptions {

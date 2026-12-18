@@ -1,6 +1,10 @@
 import { gql } from "@apollo/client";
-import { InMemoryCache } from "@apollo/client/cache";
-import { dateScalar } from "@apollo/client/testing/internal";
+import { InMemoryCache, MissingFieldError, Scalar } from "@apollo/client/cache";
+import {
+  bigIntScalar,
+  dateScalar,
+  jsonObjectScalar,
+} from "@apollo/client/testing/internal";
 
 test("serializes scalar variables used in field arguments", () => {
   const cache = new InMemoryCache({
@@ -207,6 +211,417 @@ test("returns parsed custom scalar fields", () => {
         __typename: "Event",
         startDate: new Date(2026, 0, 1),
       },
+    },
+  });
+});
+
+test("serializes non-JSON-serializable scalar values in missing field errors", () => {
+  const cache = new InMemoryCache({
+    scalars: { BigInt: bigIntScalar },
+    typePolicies: {
+      Product: {
+        fields: {
+          sku: { scalar: "BigInt" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: "5" },
+    },
+  });
+
+  const query = gql`
+    query Product {
+      product {
+        sku
+        name
+      }
+    }
+  `;
+
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    { __typename: "Product", sku: "5" },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { product: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      product: { __typename: "Product", sku: 5n },
+    },
+  });
+});
+
+test("serializes non-JSON-serializable scalar list values in missing field errors", () => {
+  const cache = new InMemoryCache({
+    scalars: { BigInt: bigIntScalar },
+    typePolicies: {
+      Bundle: {
+        fields: {
+          productIds: { scalar: "[BigInt]" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Bundle {
+        bundle {
+          productIds
+        }
+      }
+    `,
+    data: {
+      bundle: { __typename: "Bundle", productIds: ["5", "6"] },
+    },
+  });
+
+  const query = gql`
+    query Bundle {
+      bundle {
+        productIds
+        name
+      }
+    }
+  `;
+
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    { __typename: "Bundle", productIds: ["5", "6"] },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { bundle: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      bundle: { __typename: "Bundle", productIds: [5n, 6n] },
+    },
+  });
+});
+
+test("serializes non-JSON-serializable scalar values in nested objects in missing field errors", () => {
+  const cache = new InMemoryCache({
+    scalars: { BigInt: bigIntScalar },
+    typePolicies: {
+      Product: {
+        fields: {
+          sku: { scalar: "BigInt" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Order {
+        order {
+          product {
+            sku
+          }
+        }
+      }
+    `,
+    data: {
+      order: {
+        __typename: "Order",
+        product: { __typename: "Product", sku: "5" },
+      },
+    },
+  });
+
+  const query = gql`
+    query Order {
+      order {
+        product {
+          sku
+        }
+        quantity
+      }
+    }
+  `;
+
+  const message = `Can't find field 'quantity' on object ${JSON.stringify(
+    {
+      __typename: "Order",
+      product: { __typename: "Product", sku: "5" },
+    },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { order: { quantity: message } },
+      query,
+      {}
+    ),
+    result: {
+      order: {
+        __typename: "Order",
+        product: { __typename: "Product", sku: 5n },
+      },
+    },
+  });
+});
+
+test("serializes object scalar values in missing field errors", () => {
+  const cache = new InMemoryCache({
+    scalars: { JSONObject: jsonObjectScalar },
+    typePolicies: {
+      Product: {
+        fields: {
+          metadata: { scalar: "JSONObject" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          metadata
+        }
+      }
+    `,
+    data: {
+      product: {
+        __typename: "Product",
+        metadata: { color: "red", size: "large" },
+      },
+    },
+  });
+
+  const query = gql`
+    query Product {
+      product {
+        metadata
+        name
+      }
+    }
+  `;
+
+  // TODO: Expect the serialized `metadata` value once missing field errors
+  // serialize custom scalars
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    {
+      __typename: "Product",
+      metadata: new Map([
+        ["color", "red"],
+        ["size", "large"],
+      ]),
+    },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { product: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      product: {
+        __typename: "Product",
+        metadata: new Map([
+          ["color", "red"],
+          ["size", "large"],
+        ]),
+      },
+    },
+  });
+});
+
+test("serializes scalar values with the scalar's serialize function in missing field errors", () => {
+  const cache = new InMemoryCache({
+    scalars: { Date: dateScalar },
+    typePolicies: {
+      Event: {
+        fields: {
+          startDate: { scalar: "Date" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Event {
+        event {
+          startDate
+        }
+      }
+    `,
+    data: {
+      event: { __typename: "Event", startDate: "2026-01-01" },
+    },
+  });
+
+  const query = gql`
+    query Event {
+      event {
+        startDate
+        name
+      }
+    }
+  `;
+
+  // TODO: Expect the serialized `startDate` value once missing field errors
+  // serialize custom scalars
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    { __typename: "Event", startDate: new Date(2026, 0, 1) },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { event: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      event: { __typename: "Event", startDate: new Date(2026, 0, 1) },
+    },
+  });
+});
+
+test("does not throw when a non-JSON-serializable value without scalar config is in a missing field error", () => {
+  const cache = new InMemoryCache();
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: 5n },
+    },
+  });
+
+  const query = gql`
+    query Product {
+      product {
+        sku
+        name
+      }
+    }
+  `;
+
+  const message = `Can't find field 'name' on object ${JSON.stringify(
+    { __typename: "Product", sku: "5" },
+    null,
+    2
+  )}`;
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { product: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      product: { __typename: "Product", sku: 5n },
+    },
+  });
+});
+
+test("falls back to the typename when the object in a missing field error cannot be serialized", () => {
+  class Sku {
+    constructor(readonly value: string) {}
+
+    toJSON(): never {
+      throw new Error("Cannot serialize");
+    }
+  }
+
+  const cache = new InMemoryCache({
+    scalars: {
+      Sku: new Scalar<string, Sku>({
+        serialize: (value) => value.value,
+        parse: (value) => new Sku(value),
+        is: (value) => value instanceof Sku,
+      }),
+    },
+    typePolicies: {
+      Product: {
+        fields: {
+          sku: { scalar: "Sku" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: "5" },
+    },
+  });
+
+  const query = gql`
+    query Product {
+      product {
+        sku
+        name
+      }
+    }
+  `;
+
+  const message = "Can't find field 'name' on object of type Product";
+
+  expect(cache.diff({ query, optimistic: false })).toStrictEqualTyped({
+    complete: false,
+    missing: new MissingFieldError(
+      message,
+      { product: { name: message } },
+      query,
+      {}
+    ),
+    result: {
+      product: { __typename: "Product", sku: new Sku("5") },
     },
   });
 });

@@ -1,5 +1,60 @@
 # @apollo/client
 
+## 4.3.11
+
+### Patch Changes
+
+- [#13562](https://github.com/apollographql/apollo-client/pull/13562) [`634fe78`](https://github.com/apollographql/apollo-client/commit/634fe780fef6ef77f61683bd0cd778d1161c1f48) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Prevent the timer created in Suspense hooks (used by the `autoDisposeTimeoutMs` option) from keeping the NodeJS process open in SSR environments so that the process can be terminated if necessary.
+
+- [#13557](https://github.com/apollographql/apollo-client/pull/13557) [`ec46c24`](https://github.com/apollographql/apollo-client/commit/ec46c241c6be21bc04b7e82a9468a4a1c2422e9c) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix the return type of `refetch` returned from the React hooks to match `ObservableQuery.refetch`. It's now typed as `ObservableQuery.ResultPromise` so that the `retain` function can be called without a TypeScript error.
+
+- [#13556](https://github.com/apollographql/apollo-client/pull/13556) [`5db5f74`](https://github.com/apollographql/apollo-client/commit/5db5f7400645615b94f4c027f891696b6f220a7f) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix an error thrown when reading from the cache if a field is missing on an object that isn't normalized and that object contains values that aren't JSON-serializable, such as `bigint`. Previously, building the missing field error threw a `TypeError` that caused `cache.readQuery`, `cache.readFragment`, `cache.diff`, and queries that read from the cache to fail.
+
+  `bigint` values in the missing field error message are now converted to strings. If the object still fails to serialize, a fallback is now applied so that the cache read doesn't fail due to the missing field message.
+
+## 4.3.10
+
+### Patch Changes
+
+- [#13559](https://github.com/apollographql/apollo-client/pull/13559) [`d72c791`](https://github.com/apollographql/apollo-client/commit/d72c79138326511b02c4490ec202409142d24bb5) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Update `graphql-tag` to the latest version.
+
+## 4.3.9
+
+### Patch Changes
+
+- [#13539](https://github.com/apollographql/apollo-client/pull/13539) [`1682553`](https://github.com/apollographql/apollo-client/commit/16825538dc58175328cf886b6364e12aa3619904) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix accidental widening of `TVariables` type in some APIs that inferred `TVariables` from the `variables` option. `TVariables` is now inferred only from the `TypedDocumentNode`.
+
+  Affected APIs include:
+
+  - `client.readFragment`
+  - `client.writeFragment`
+  - `client.watchFragment`
+  - `client.readQuery`
+  - `client.writeQuery`
+  - `cache.readFragment`
+  - `cache.writeFragment`
+  - `cache.updateFragment`
+  - `cache.watchFragment`
+  - `cache.readQuery`
+  - `cache.writeQuery`
+  - `cache.updateQuery`
+
+## 4.3.8
+
+### Patch Changes
+
+- [#13470](https://github.com/apollographql/apollo-client/pull/13470) [`6bc13c8`](https://github.com/apollographql/apollo-client/commit/6bc13c88e4bf798083094c4ad0d492af83693ea1) Thanks [@phryneas](https://github.com/phryneas)! - Add a new option, `batchHybridRequests` to `BatchHttpLink`. This allows it to combine persisted and non-persisted queries in one shared batch.
+
+## 4.3.7
+
+### Patch Changes
+
+- [#13518](https://github.com/apollographql/apollo-client/pull/13518) [`b302e5a`](https://github.com/apollographql/apollo-client/commit/b302e5a3fbd1b46b09fcfee11ef0586188d8123e) Thanks [@jerelmiller](https://github.com/jerelmiller)! - Fix an issue where an `AbortError` was thrown by `useReadQuery` when a `useBackgroundQuery` query is skipped, its `useReadQuery` component unmounts, and the query is then re-enabled in the same render that `useReadQuery` mounts again.
+
+- [#13516](https://github.com/apollographql/apollo-client/pull/13516) [`d7cb685`](https://github.com/apollographql/apollo-client/commit/d7cb685c20a5ad73f21a5eb07bfc21aa4b8bd701) Thanks [@trevor-scheer](https://github.com/trevor-scheer)! - Fix a race when chaining `refetch` and `fetchMore` calls with `useSuspenseQuery` inside React transitions.
+
+  For example, an app can refresh the first page of a list with `refetch()`, then immediately load the next page with `fetchMore()` from the refetch promise's `.then` callback. A timer from the completed refetch could make `useTransition`'s `isPending` become `false` before the next page arrived, hiding the pending indicator while the list still showed only the first page. Keep the transition pending until the next page is available. This also applies when the first request is another `fetchMore()`.
+
 ## 4.3.6
 
 ### Patch Changes

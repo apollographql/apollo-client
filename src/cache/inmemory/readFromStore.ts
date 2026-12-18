@@ -534,17 +534,13 @@ export class StoreReader {
 
         if (fieldValue === void 0) {
           if (!addTypenameToDocument.added(selection)) {
-            const id =
-              isReference(objectOrReference) ? objectOrReference.__ref
-              : objectOrReference ? policies.identify(objectOrReference)[0]
-              : undefined;
-
             missing = missingMerger.merge(missing, {
-              [resultName]: `Can't find field '${selection.name.value}' on ${
-                id ?
-                  `${id} object`
-                : `object ${JSON.stringify(objectOrReference || {}, null, 2)}`
-              }`,
+              [resultName]: `Can't find field '${
+                selection.name.value
+              }' on ${missingFieldObjectDescription(
+                objectOrReference,
+                policies
+              )}`,
             });
 
             dataState = mergeDataState(dataState, "empty");
@@ -1174,4 +1170,32 @@ function mergeDataState(
   }
 
   return DATA_STATE_MERGES[current][next] || current;
+}
+
+function missingFieldObjectDescription(
+  objectOrReference: StoreObject | Reference | undefined,
+  policies: Policies
+) {
+  if (isReference(objectOrReference)) {
+    return `${objectOrReference.__ref} object`;
+  }
+
+  const id =
+    objectOrReference ? policies.identify(objectOrReference)[0] : undefined;
+
+  if (id) {
+    return `${id} object`;
+  }
+
+  try {
+    return `object ${JSON.stringify(
+      objectOrReference || {},
+      (_, value) => (typeof value === "bigint" ? value.toString() : value),
+      2
+    )}`;
+  } catch {
+    return objectOrReference?.__typename ?
+        `object of type ${objectOrReference.__typename}`
+      : "object";
+  }
 }

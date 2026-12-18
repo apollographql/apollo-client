@@ -760,7 +760,8 @@ export declare namespace ApolloClient {
   export type ReadQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.ReadQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+  > = Base.ReadQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
 
   export namespace DocumentationTypes {
     export interface ReadQueryOptions<
@@ -839,7 +840,7 @@ export declare namespace ApolloClient {
     TData,
     TVariables extends OperationVariables,
   > = Base.ReadFragmentOptions<TData, TVariables> &
-    VariablesOption<TVariables> &
+    VariablesOption<NoInfer<TVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {
@@ -897,7 +898,8 @@ export declare namespace ApolloClient {
   export type WriteQueryOptions<
     TData,
     TVariables extends OperationVariables,
-  > = Base.WriteQueryOptions<TData, TVariables> & VariablesOption<TVariables>;
+  > = Base.WriteQueryOptions<TData, TVariables> &
+    VariablesOption<NoInfer<TVariables>>;
 
   export namespace DocumentationTypes {
     export interface WriteQueryOptions<
@@ -953,7 +955,7 @@ export declare namespace ApolloClient {
     TData,
     TVariables extends OperationVariables,
   > = Base.WriteFragmentOptions<TData, TVariables> &
-    VariablesOption<TVariables> &
+    VariablesOption<NoInfer<TVariables>> &
     Cache.CacheIdentifierOption<TData>;
 
   export namespace DocumentationTypes {

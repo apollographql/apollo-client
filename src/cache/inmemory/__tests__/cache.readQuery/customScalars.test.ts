@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { InMemoryCache } from "@apollo/client/cache";
-import { dateScalar } from "@apollo/client/testing/internal";
+import { bigIntScalar, dateScalar } from "@apollo/client/testing/internal";
 
 test("serializes scalar variables used in field arguments", () => {
   const cache = new InMemoryCache({
@@ -251,4 +251,43 @@ test("returns parsed custom scalar fields", () => {
       startDate: new Date(2026, 0, 1),
     },
   });
+});
+
+test("returns null when a field is missing on an object with non-JSON-serializable scalar values", () => {
+  const cache = new InMemoryCache({
+    scalars: { BigInt: bigIntScalar },
+    typePolicies: {
+      Product: {
+        fields: {
+          sku: { scalar: "BigInt" },
+        },
+      },
+    },
+  });
+
+  cache.writeQuery({
+    query: gql`
+      query Product {
+        product {
+          sku
+        }
+      }
+    `,
+    data: {
+      product: { __typename: "Product", sku: "5" },
+    },
+  });
+
+  expect(
+    cache.readQuery({
+      query: gql`
+        query Product {
+          product {
+            sku
+            name
+          }
+        }
+      `,
+    })
+  ).toBeNull();
 });

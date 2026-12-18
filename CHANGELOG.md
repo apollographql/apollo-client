@@ -1,5 +1,11 @@
 # @apollo/client
 
+## 4.3.12
+
+### Patch Changes
+
+- [#13515](https://github.com/apollographql/apollo-client/pull/13515) [`7a8cc7a`](https://github.com/apollographql/apollo-client/commit/7a8cc7abfa10207e2b3d970a8a78fc987792f735) Thanks [@Aeternus2020](https://github.com/Aeternus2020)! - Fix an issue where `useQuery` stayed in a loading state forever when `skip` became `true` (or the options became `skipToken`) while the request was still in flight. `getCurrentResult()` now returns `loading: false` when `reobserve` switches the query to `standby` while a request is in flight.
+
 ## 4.3.11
 
 ### Patch Changes

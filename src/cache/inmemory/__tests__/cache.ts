@@ -1748,7 +1748,7 @@ describe("Cache", () => {
 
       expect(values).toEqual([]);
 
-      cache.broadcastWatches();
+      cache["broadcastWatches"]();
 
       expect(values).toEqual([2]);
 
@@ -1800,7 +1800,7 @@ describe("Cache", () => {
 
       expect(values).toEqual([]);
 
-      cache.broadcastWatches();
+      cache["broadcastWatches"]();
 
       expect(values).toEqual([2]);
 

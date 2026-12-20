@@ -162,6 +162,20 @@ export declare namespace QueryManager {
   };
 }
 
+let defaultTransformCache:
+  | AutoCleanedWeakCache<DocumentNode, TransformCacheEntry>
+  | undefined;
+
+function getDefaultTransformCache() {
+  return (defaultTransformCache ||= new AutoCleanedWeakCache<
+    DocumentNode,
+    TransformCacheEntry
+  >(
+    cacheSizes["queryManager.getDocumentInfo"] ||
+      defaultCacheSizes["queryManager.getDocumentInfo"]
+  ));
+}
+
 export class QueryManager {
   public defaultOptions: ApolloClient.DefaultOptions;
 
@@ -496,13 +510,7 @@ export class QueryManager {
     return this.documentTransform.transformDocument(document);
   }
 
-  private transformCache = new AutoCleanedWeakCache<
-    DocumentNode,
-    TransformCacheEntry
-  >(
-    cacheSizes["queryManager.getDocumentInfo"] ||
-      defaultCacheSizes["queryManager.getDocumentInfo"]
-  );
+  private transformCache = getDefaultTransformCache();
 
   public getDocumentInfo(document: DocumentNode) {
     const { transformCache } = this;

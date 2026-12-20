@@ -94,6 +94,14 @@ export declare namespace InMemoryCache {
     : {});
 }
 
+let defaultAddTypenameTransform: DocumentTransform | undefined;
+
+function getDefaultAddTypenameTransform() {
+  return (defaultAddTypenameTransform ||= new DocumentTransform(
+    addTypenameToDocument
+  ));
+}
+
 export class InMemoryCache extends ApolloCache {
   private data!: EntityStore;
   private optimisticData!: EntityStore;
@@ -103,7 +111,7 @@ export class InMemoryCache extends ApolloCache {
 
   private storeReader!: StoreReader;
   private storeWriter!: StoreWriter;
-  private addTypenameTransform = new DocumentTransform(addTypenameToDocument);
+  private addTypenameTransform = getDefaultAddTypenameTransform();
 
   private maybeBroadcastWatch!: OptimisticWrapperFunction<
     [Cache.WatchOptions<any, any>, BroadcastOptions?],

@@ -710,6 +710,7 @@ export class InMemoryCache extends ApolloCache {
       optimistic = true,
       removeOptimistic,
       onWatchUpdated,
+      broadcast = true,
     } = options;
 
     let updateResult: TUpdateResult;
@@ -730,7 +731,7 @@ export class InMemoryCache extends ApolloCache {
 
     const alreadyDirty = new Set<Cache.WatchOptions>();
 
-    if (onWatchUpdated && !this.txCount) {
+    if (broadcast && onWatchUpdated && !this.txCount) {
       // If an options.onWatchUpdated callback is provided, we want to call it
       // with only the Cache.WatchOptions objects affected by options.update,
       // but there might be dirty watchers already waiting to be broadcast that
@@ -774,7 +775,7 @@ export class InMemoryCache extends ApolloCache {
     // Note: if this.txCount > 0, then alreadyDirty.size === 0, so this code
     // takes the else branch and calls this.broadcastWatches(options), which
     // does nothing when this.txCount > 0.
-    if (onWatchUpdated && alreadyDirty.size) {
+    if (broadcast && onWatchUpdated && alreadyDirty.size) {
       this.broadcastWatches({
         ...options,
         onWatchUpdated(watch, diff) {
@@ -793,7 +794,7 @@ export class InMemoryCache extends ApolloCache {
       if (alreadyDirty.size) {
         alreadyDirty.forEach((watch) => this.maybeBroadcastWatch.dirty(watch));
       }
-    } else {
+    } else if (broadcast) {
       // If alreadyDirty is empty or we don't have an onWatchUpdated
       // function, we don't need to go to the trouble of wrapping
       // options.onWatchUpdated.

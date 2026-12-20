@@ -1721,6 +1721,92 @@ describe("Cache", () => {
       cancel();
     });
 
+    it("does not broadcast when `broadcast` is false", () => {
+      const cache = new InMemoryCache();
+      const query: TypedDocumentNode<{ value: number }> = gql`
+        query {
+          value
+        }
+      `;
+
+      cache.writeQuery({ query, data: { value: 1 } });
+
+      const values: number[] = [];
+      const cancel = cache.watch({
+        query,
+        optimistic: true,
+        callback(diff) {
+          if (diff.complete) {
+            values.push(diff.result.value);
+          }
+        },
+      });
+
+      cache.updateQuery({ query, broadcast: false }, (data) => ({
+        value: data!.value + 1,
+      }));
+
+      expect(values).toEqual([]);
+
+      cache["broadcastWatches"]();
+
+      expect(values).toEqual([2]);
+
+      cancel();
+    });
+
+    it("does not broadcast `updateFragment` when `broadcast` is false", () => {
+      const cache = new InMemoryCache();
+      const query: TypedDocumentNode<{
+        foo: { __typename: "Foo"; id: string; value: number };
+      }> = gql`
+        query {
+          foo {
+            __typename
+            id
+            value
+          }
+        }
+      `;
+      const fragment: TypedDocumentNode<{
+        __typename: "Foo";
+        value: number;
+      }> = gql`
+        fragment FooValue on Foo {
+          value
+        }
+      `;
+
+      cache.writeQuery({
+        query,
+        data: { foo: { __typename: "Foo", id: "1", value: 1 } },
+      });
+
+      const values: number[] = [];
+      const cancel = cache.watch({
+        query,
+        optimistic: true,
+        callback(diff) {
+          if (diff.complete) {
+            values.push(diff.result.foo.value);
+          }
+        },
+      });
+
+      cache.updateFragment(
+        { id: "Foo:1", fragment, broadcast: false },
+        (data) => ({ ...data!, value: data!.value + 1 })
+      );
+
+      expect(values).toEqual([]);
+
+      cache["broadcastWatches"]();
+
+      expect(values).toEqual([2]);
+
+      cancel();
+    });
+
     it("can use `from` with `updateFragment`", async () => {
       type Data = { a: number; b: number; __typename: "Foo" };
 

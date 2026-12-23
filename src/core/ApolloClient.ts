@@ -48,6 +48,7 @@ import type { ObservableQuery } from "./ObservableQuery.js";
 import { QueryManager } from "./QueryManager.js";
 import type { RefetchEventManager } from "./RefetchEventManager.js";
 import type {
+  DataValue,
   DefaultContext,
   ErrorLike,
   InternalRefetchQueriesInclude,
@@ -200,11 +201,11 @@ export declare namespace ApolloClient {
   > = {
     /** {@inheritDoc @apollo/client!MutationOptionsDocumentation#optimisticResponse:member} */
     optimisticResponse?:
-      | Unmasked<NoInfer<TData>>
+      | DataValue.Writable<Unmasked<NoInfer<TData>>>
       | ((
           vars: TVariables,
           { IGNORE }: { IGNORE: IgnoreModifier }
-        ) => Unmasked<NoInfer<TData>> | IgnoreModifier);
+        ) => DataValue.Writable<Unmasked<NoInfer<TData>>> | IgnoreModifier);
 
     /** {@inheritDoc @apollo/client!MutationOptionsDocumentation#updateQueries:member} */
     updateQueries?: MutationQueryReducersMap<TData>;
@@ -876,7 +877,7 @@ export declare namespace ApolloClient {
       /**
        * The data to write to the store.
        */
-      data: Unmasked<TData>;
+      data: DataValue.Writable<Unmasked<TData>>;
       /**
        * Whether to notify query watchers.
        * @defaultValue true
@@ -937,7 +938,7 @@ export declare namespace ApolloClient {
       /**
        * The data to write to the store.
        */
-      data: Unmasked<TData>;
+      data: DataValue.Writable<Unmasked<TData>>;
       /**
        * Whether to notify query watchers.
        * @defaultValue true

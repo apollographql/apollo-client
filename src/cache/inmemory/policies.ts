@@ -409,8 +409,11 @@ export class Policies {
   private fuzzySubtypes = new Map<string, RegExp>();
 
   // The keys of possibleTypes, which name interfaces and unions. These are
-  // never valid __typename values, so inferTypename must not return them.
+  // never valid __typename values, so they must not be inferred.
   private abstractTypes = new Set<string>();
+
+  // Every type named in fieldTypes, either as a key or as the type of a field.
+  private objectTypes = new Set<string>();
 
   public readonly cache: InMemoryCache;
 
@@ -445,6 +448,13 @@ export class Policies {
 
     if (config.typePolicies) {
       this.addTypePolicies(config.typePolicies);
+    }
+
+    if (config.fieldTypes) {
+      Object.entries(config.fieldTypes).forEach(([typename, fields]) => {
+        this.objectTypes.add(typename);
+        Object.values(fields).forEach((type) => this.objectTypes.add(type));
+      });
     }
   }
 
@@ -721,7 +731,7 @@ export class Policies {
 
   // Uses config.fieldTypes to determine the __typename of an object that was
   // written without one, based on the field that returned the object.
-  public inferTypename(
+  public inferTypenameFromField(
     parentTypename: string | undefined,
     fieldName: string
   ): string | undefined {
@@ -746,6 +756,35 @@ export class Policies {
           "Could not infer the `__typename` of an object written to the '%s' field. The object will not be normalized, and fragments with a type condition will not match it.\n\n" +
             "If the field returns an interface or union type, include `__typename` in the data. Otherwise, add the field to the `fieldTypes` option of `InMemoryCache`.",
           coordinate
+        );
+      }
+    }
+  }
+
+  // Determines the __typename of an object that was written with a fragment,
+  // but without a __typename. The type condition is only a valid __typename if
+  // config.fieldTypes names it as an object type.
+  public inferTypenameFromTypeCondition(
+    typeCondition: string
+  ): string | undefined {
+    if (!this.config.fieldTypes) return;
+
+    if (
+      this.objectTypes.has(typeCondition) &&
+      !this.abstractTypes.has(typeCondition)
+    ) {
+      return typeCondition;
+    }
+
+    if (__DEV__) {
+      if (!this.warnedForMissingFieldTypes.has(typeCondition)) {
+        this.warnedForMissingFieldTypes.add(typeCondition);
+        invariant.warn(
+          "Could not infer the `__typename` of an object written with a fragment on '%s'. The fragment will not match the object, so its fields will not be written.\n\n" +
+            "If '%s' is an interface or union type, include `__typename` in the data. Otherwise, add '%s' to the `fieldTypes` option of `InMemoryCache`.",
+          typeCondition,
+          typeCondition,
+          typeCondition
         );
       }
     }

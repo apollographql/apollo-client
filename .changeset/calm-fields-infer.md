@@ -13,4 +13,6 @@ new InMemoryCache({
 });
 ```
 
-A `__typename` that is included in the data always takes precedence. Fields that return an interface or union type can't be inferred, so objects returned by those fields still need to include their `__typename`.
+The type of an object written with `writeFragment` is inferred from the type condition of the fragment.
+
+A `__typename` that is included in the data always takes precedence. Fields that return an interface or union type can't be inferred, so objects returned by those fields still need to include their `__typename`. The same applies to data written with a fragment on an interface or union type.

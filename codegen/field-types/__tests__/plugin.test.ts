@@ -106,17 +106,36 @@ describe("without filtering by documents", () => {
     ).resolves.toStrictEqual({ RootQuery: { user: "User" } });
   });
 
-  test("outputs an empty object when no fields return an object type", async () => {
+  test("outputs an empty entry for object types that are not listed otherwise", async () => {
     await expect(
       generateConfig({
         schema: gql`
+          union SearchResult = Book | Author
+
+          type Book {
+            title: String
+            author: Author
+          }
+
+          type Author {
+            name: String
+          }
+
+          type Magazine {
+            title: String
+          }
+
           type Query {
-            greeting: String
+            search: [SearchResult!]!
           }
         `,
         config,
       })
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({
+      Book: { author: "Author" },
+      Magazine: {},
+      Query: {},
+    });
   });
 });
 
@@ -252,6 +271,40 @@ describe("filtering by documents", () => {
       Human: { home: "Planet" },
       Droid: { home: "Ship" },
     });
+  });
+
+  test("outputs an empty entry for fragments on object types that are not listed otherwise", async () => {
+    await expect(
+      generateConfig({
+        schema,
+        documents: [
+          {
+            document: gql`
+              query {
+                human(id: 1) {
+                  ...HumanFields
+                }
+                node(id: 1) {
+                  ...NodeFields
+                }
+              }
+
+              fragment HumanFields on Human {
+                id
+              }
+
+              fragment NodeFields on Node {
+                id
+              }
+
+              fragment DroidFields on Droid {
+                id
+              }
+            `,
+          },
+        ],
+      })
+    ).resolves.toStrictEqual({ Query: { human: "Human" }, Droid: {} });
   });
 
   test("ignores introspection fields", async () => {

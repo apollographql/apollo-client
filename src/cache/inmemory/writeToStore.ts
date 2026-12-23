@@ -303,12 +303,11 @@ export class StoreWriter {
       getTypenameFromResult(result, selectionSet, context.fragmentMap) ||
       (dataId && (context.store.get(dataId, "__typename") as string));
 
-    // As a last resort, use the type that the parent field is configured to
-    // return (see InMemoryCacheConfig["fieldTypes"]).
+    // As a last resort, infer the type from the parent field or fragment (see
+    // InMemoryCacheConfig["fieldTypes"]).
     const typename =
       knownTypename ||
-      (parentField &&
-        policies.inferTypename(parentTypename, parentField.name.value));
+      this.inferTypename(selectionSet, context, parentField, parentTypename);
 
     if ("string" === typeof typename) {
       incoming.__typename = typename;
@@ -533,6 +532,39 @@ export class StoreWriter {
     }
 
     return incoming;
+  }
+
+  private inferTypename(
+    { selections }: SelectionSetNode,
+    context: WriteContext,
+    parentField: FieldNode | undefined,
+    parentTypename: string | undefined
+  ): string | undefined {
+    const { policies } = this.cache;
+
+    if (parentField) {
+      return policies.inferTypenameFromField(
+        parentTypename,
+        parentField.name.value
+      );
+    }
+
+    // The outermost selection set has no parent field, but data written with
+    // writeFragment is wrapped in a selection set that only spreads the
+    // fragment. If there are other selections, the object might not match the
+    // type condition of each fragment, so the type is ambiguous.
+    if (selections.length === 1) {
+      const fragment = getFragmentFromSelection(
+        selections[0],
+        context.lookupFragment
+      );
+
+      if (fragment?.typeCondition) {
+        return policies.inferTypenameFromTypeCondition(
+          fragment.typeCondition.name.value
+        );
+      }
+    }
   }
 
   private processFieldValue(

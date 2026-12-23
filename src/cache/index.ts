@@ -27,6 +27,8 @@ export {
 
 export { InMemoryCache } from "./inmemory/inMemoryCache.js";
 
+export type { OptionalTypename } from "./inmemory/OptionalTypename.js";
+
 export type { ReactiveVar } from "./inmemory/reactiveVars.js";
 export { cacheSlot, makeVar } from "./inmemory/reactiveVars.js";
 

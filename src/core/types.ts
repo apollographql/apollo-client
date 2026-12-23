@@ -32,6 +32,7 @@ export declare namespace OverridableTypes {
     Streaming: Streaming;
     Partial: Partial;
     FromOptionValue: FromOptionValue;
+    Writable: Writable;
   }
 
   interface Complete extends HKT {
@@ -47,6 +48,11 @@ export declare namespace OverridableTypes {
   interface Partial extends HKT {
     arg1: unknown; // TData
     return: DeepPartial<this["arg1"]>;
+  }
+
+  interface Writable extends HKT {
+    arg1: unknown; // TData
+    return: this["arg1"];
   }
 
   interface FromOptionValue extends HKT {
@@ -153,6 +159,32 @@ export declare namespace DataValue {
   export type Partial<TData> = ApplyHKTImplementationWithDefault<
     TypeOverrides,
     "Partial",
+    OverridableTypes.Defaults,
+    TData
+  >;
+
+  /**
+   * Returns a representation of `TData` that is accepted when you provide data
+   * by hand, such as `writeQuery` data, an `optimisticResponse` or a mock.
+   *
+   * @defaultValue `TData` if no overrides are provided.
+   *
+   * @example
+   * You can override this type globally - this example shows how to make
+   * `__typename` optional when you use the `fieldTypes` option of
+   * `InMemoryCache`:
+   *
+   * ```ts
+   * import type { OptionalTypename } from "@apollo/client/cache";
+   *
+   * declare module "@apollo/client" {
+   *   export interface TypeOverrides extends OptionalTypename.TypeOverrides {}
+   * }
+   * ```
+   */
+  export type Writable<TData> = ApplyHKTImplementationWithDefault<
+    TypeOverrides,
+    "Writable",
     OverridableTypes.Defaults,
     TData
   >;

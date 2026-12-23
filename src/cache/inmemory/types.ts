@@ -170,11 +170,15 @@ export type InMemoryCacheConfig = ApolloReducerConfig & {
   /**
    * Maps the fields of each object type to the object type they return. When an
    * object without a `__typename` is written to the cache, the `__typename` is
-   * inferred from the field that returned the object. A `__typename` that is
+   * inferred from the field that returned the object, or from the type condition
+   * of the fragment when you use `writeFragment`. A `__typename` that is
    * included in the data always takes precedence.
    *
    * Leave out fields that return an interface or union type, because the
    * `__typename` of those objects can only be determined from the data.
+   *
+   * Use an empty object for an object type that has no fields to list and isn't
+   * returned by any of the other fields, for example `Droid: {}`.
    *
    * @example
    *

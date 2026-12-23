@@ -327,6 +327,243 @@ test("infers types below an entity written with `writeFragment`", () => {
   });
 });
 
+describe("the outermost object written with a fragment", () => {
+  const fragment = gql`
+    fragment PersonFields on Person {
+      id
+      name
+      homeworld {
+        id
+      }
+    }
+  `;
+  const nodeFragment = gql`
+    fragment NodeFields on Node {
+      id
+    }
+  `;
+  const data = { id: 1, name: "Luke", homeworld: { id: 1 } };
+  const expected = {
+    "Person:1": {
+      __typename: "Person",
+      id: 1,
+      name: "Luke",
+      homeworld: { __ref: "Planet:1" },
+    },
+    "Planet:1": { __typename: "Planet", id: 1 },
+    __META: { extraRootIds: ["Person:1"] },
+  };
+
+  test.each([
+    ["no identifier", {}],
+    ["`id`", { id: "Person:1" }],
+    ["`from`", { from: { __typename: "Person", id: 1 } }],
+  ])("infers the type from the type condition with %s", (_, options) => {
+    using _console = spyOnConsole("warn", "error");
+    const cache = new InMemoryCache(config);
+
+    const ref = cache.writeFragment({ fragment, data, ...options });
+
+    expect(ref).toStrictEqual({ __ref: "Person:1" });
+    expect(cache.extract()).toStrictEqual(expected);
+    expect(cache.readFragment({ fragment, id: "Person:1" })).toStrictEqual({
+      __typename: "Person",
+      id: 1,
+      name: "Luke",
+      homeworld: { __typename: "Planet", id: 1 },
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  test("uses the fragment selected by `fragmentName`", () => {
+    const cache = new InMemoryCache(config);
+
+    cache.writeFragment({
+      fragment: gql`
+        fragment PlanetFields on Planet {
+          id
+        }
+
+        fragment PersonFields on Person {
+          id
+          homeworld {
+            ...PlanetFields
+          }
+        }
+      `,
+      fragmentName: "PersonFields",
+      data: { id: 1, homeworld: { id: 1 } },
+    });
+
+    expect(cache.extract()).toStrictEqual({
+      "Person:1": {
+        __typename: "Person",
+        id: 1,
+        homeworld: { __ref: "Planet:1" },
+      },
+      "Planet:1": { __typename: "Planet", id: 1 },
+      __META: { extraRootIds: ["Person:1"] },
+    });
+  });
+
+  test("infers the type of data returned from `updateFragment`", () => {
+    const cache = new InMemoryCache(config);
+    cache.writeFragment({ fragment, data });
+
+    cache.updateFragment({ fragment, id: "Person:1" }, () => ({
+      ...data,
+      name: "Luke S.",
+    }));
+
+    expect(cache.extract()).toStrictEqual({
+      ...expected,
+      "Person:1": { ...expected["Person:1"], name: "Luke S." },
+    });
+  });
+
+  test("writes to the root query with a fragment on the query type", () => {
+    const cache = new InMemoryCache(config);
+
+    cache.writeFragment({
+      fragment: gql`
+        fragment QueryFields on Query {
+          person {
+            id
+          }
+        }
+      `,
+      data: { person: { id: 1 } },
+    });
+
+    expect(cache.extract()).toMatchObject({
+      ROOT_QUERY: { __typename: "Query", person: { __ref: "Person:1" } },
+      "Person:1": { __typename: "Person", id: 1 },
+    });
+  });
+
+  test("prefers the `__typename` in the data and in the cache over the type condition", () => {
+    using _ = spyOnConsole("warn");
+    const cache = new InMemoryCache(config);
+
+    cache.writeFragment({
+      fragment: nodeFragment,
+      data: { __typename: "Planet", id: 1 },
+    });
+    cache.writeFragment({
+      fragment: nodeFragment,
+      id: "Planet:1",
+      data: { id: 1 },
+    });
+
+    expect(cache.extract()).toStrictEqual({
+      "Planet:1": { __typename: "Planet", id: 1 },
+      __META: { extraRootIds: ["Planet:1"] },
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  test("warns once and never uses an abstract type condition as the `__typename`", () => {
+    using _ = spyOnConsole("warn");
+    const cache = new InMemoryCache({
+      ...config,
+      fieldTypes: { ...config.fieldTypes, Query: { node: "Node" } },
+    });
+
+    for (const id of [1, 2]) {
+      cache.writeFragment({
+        fragment: nodeFragment,
+        id: `Person:${id}`,
+        data: { id },
+      });
+    }
+
+    expect(cache.extract()).toStrictEqual({
+      "Person:1": {},
+      "Person:2": {},
+      __META: { extraRootIds: ["Person:1", "Person:2"] },
+    });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("written with a fragment on '%s'"),
+      "Node",
+      "Node",
+      "Node"
+    );
+  });
+
+  test("infers types that `fieldTypes` lists without any fields", () => {
+    using _ = spyOnConsole("warn");
+    const options = {
+      fragment: gql`
+        fragment DroidFields on Droid {
+          id
+        }
+      `,
+      id: "Droid:1",
+      data: { id: 1 },
+    };
+
+    const cache = new InMemoryCache(config);
+    cache.writeFragment(options);
+
+    expect(cache.extract()).toStrictEqual({
+      "Droid:1": {},
+      __META: { extraRootIds: ["Droid:1"] },
+    });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+
+    const cacheWithDroid = new InMemoryCache({
+      ...config,
+      fieldTypes: { ...config.fieldTypes, Droid: {} },
+    });
+    cacheWithDroid.writeFragment(options);
+
+    expect(cacheWithDroid.readFragment(options)).toStrictEqual({
+      __typename: "Droid",
+      id: 1,
+    });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not infer the type when a query spreads several fragments", () => {
+    const cache = new InMemoryCache(config);
+
+    cache.writeQuery({
+      query: gql`
+        query {
+          ... on Person {
+            id
+          }
+          ... on Planet {
+            id
+          }
+        }
+      `,
+      id: "Planet:1",
+      data: { id: 1 },
+    });
+
+    expect(cache.extract()).toStrictEqual({
+      "Planet:1": {},
+      __META: { extraRootIds: ["Planet:1"] },
+    });
+  });
+
+  test("does not infer the type when `fieldTypes` is not configured", () => {
+    using _ = spyOnConsole("warn");
+    const cache = new InMemoryCache();
+
+    cache.writeFragment({ fragment, id: "Person:1", data });
+
+    expect(cache.extract()).toStrictEqual({
+      "Person:1": {},
+      __META: { extraRootIds: ["Person:1"] },
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+});
+
 test("does not report an inferred `__typename` as a missing field", () => {
   using _ = spyOnConsole("error");
   const cache = new InMemoryCache(config);

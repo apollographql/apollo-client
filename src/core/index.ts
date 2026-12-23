@@ -87,6 +87,7 @@ export type {
   NormalizedCache,
   NormalizedCacheObject,
   OptimisticStoreItem,
+  OptionalTypename,
   PossibleTypesMap,
   ReactiveVar,
   ReadMergeModifyContext,

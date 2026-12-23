@@ -4,6 +4,7 @@ import * as React from "react";
 
 import type {
   ApolloClient,
+  DataValue,
   DefaultContext,
   DocumentNode,
   ErrorLike,
@@ -70,11 +71,11 @@ export declare namespace useMutation {
   > {
     /** {@inheritDoc @apollo/client!MutationOptionsDocumentation#optimisticResponse:member} */
     optimisticResponse?:
-      | Unmasked<NoInfer<TData>>
+      | DataValue.Writable<Unmasked<NoInfer<TData>>>
       | ((
           vars: TVariables,
           { IGNORE }: { IGNORE: IgnoreModifier }
-        ) => Unmasked<NoInfer<TData>> | IgnoreModifier);
+        ) => DataValue.Writable<Unmasked<NoInfer<TData>>> | IgnoreModifier);
 
     /** {@inheritDoc @apollo/client!MutationOptionsDocumentation#updateQueries:member} */
     updateQueries?: MutationQueryReducersMap<TData>;

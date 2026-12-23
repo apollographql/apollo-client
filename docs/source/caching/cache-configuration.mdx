@@ -91,13 +91,15 @@ For an example, see [Defining `possibleTypes` manually](../data/fragments/#defin
 </td>
 <td>
 
-Include this object to let the cache infer the `__typename` of objects that you write without one, such as the objects in a mock, an `optimisticResponse`, or a `writeQuery` call.
+Include this object to let the cache infer the `__typename` of objects that you write without one, such as the objects in a mock, an `optimisticResponse`, or a `writeQuery` or `writeFragment` call.
 
 Each key in the object is the `__typename` of an object type, and the corresponding value maps that type's fields to the `__typename` of the object type they return. A `__typename` that is included in the data always takes precedence.
 
 Fields that return an interface or union type can't be inferred. Objects returned by those fields must include their `__typename`.
 
-To generate this object from your schema, see [Field types](../development-testing/graphql-codegen#field-types).
+When you use `writeFragment`, the `__typename` of the outermost object is inferred from the type condition of the fragment, for example `Person` in `fragment PersonFields on Person`. The type needs to be listed in this object, either as a key or as the type of a field. If an object type has no fields to list, use an empty object, for example `Droid: {}`. Include the `__typename` when you write a fragment on an interface or union type.
+
+To generate this object from your schema, see [Field types](../development-testing/graphql-codegen#field-types). To make `__typename` optional in your TypeScript types, see [Making `__typename` optional in written data](../data/typescript#making-__typename-optional-in-written-data).
 
 </td>
 </tr>

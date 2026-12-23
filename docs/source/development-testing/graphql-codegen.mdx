@@ -532,7 +532,9 @@ import { fieldTypes } from "./path/to/__generated__/field-types";
 const cache = new InMemoryCache({ fieldTypes });
 ```
 
-By default, the plugin includes only the fields that your GraphQL documents use, which keeps the generated object small. Set the `filterByDocuments` option to `false` to include every field in the schema that returns an object type.
+To leave out `__typename` in data that uses your generated operation types, see [Making `__typename` optional in written data](../data/typescript#making-__typename-optional-in-written-data).
+
+By default, the plugin includes only the fields that your GraphQL documents use, which keeps the generated object small. It also includes the object types that your fragments are defined on, so that `writeFragment` can infer the type of the data you write. Set the `filterByDocuments` option to `false` to include every object type in the schema and every field that returns one.
 
 <Note>
 

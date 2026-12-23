@@ -11,6 +11,7 @@ import {
   isAbstractType,
   isIntrospectionType,
   isObjectType,
+  Kind,
   TypeInfo,
   visit,
   visitWithTypeInfo,
@@ -41,16 +42,18 @@ export const plugin: PluginFunction<FieldTypesPluginConfig, string> = async (
   const fieldTypes: FieldTypesMap = {};
 
   let usedFields: Map<string, Set<string>> | undefined;
+  let fragmentTypes: Set<string> | undefined;
 
   if (filterByDocuments) {
     usedFields = getUsedFields(schema, documents);
+    fragmentTypes = getFragmentTypes(documents);
   }
 
-  for (const type of Object.values(schema.getTypeMap())) {
-    if (!isObjectType(type) || isIntrospectionType(type)) {
-      continue;
-    }
+  const objectTypes = Object.values(schema.getTypeMap())
+    .filter(isObjectType)
+    .filter((type) => !isIntrospectionType(type));
 
+  for (const type of objectTypes) {
     const fields: Record<string, string> = {};
 
     for (const [fieldName, field] of Object.entries(type.getFields())) {
@@ -69,6 +72,22 @@ export const plugin: PluginFunction<FieldTypesPluginConfig, string> = async (
 
     if (Object.keys(fields).length > 0) {
       fieldTypes[type.name] = fields;
+    }
+  }
+
+  // `InMemoryCache` treats every type in the output as an object type, which
+  // allows it to infer the type of data written with a fragment. Add the types
+  // that aren't part of the output yet.
+  const outputTypes = new Set(
+    Object.entries(fieldTypes).flatMap(([typename, fields]) => [
+      typename,
+      ...Object.values(fields),
+    ])
+  );
+
+  for (const { name } of objectTypes) {
+    if (!outputTypes.has(name) && (!fragmentTypes || fragmentTypes.has(name))) {
+      fieldTypes[name] = {};
     }
   }
 
@@ -112,6 +131,20 @@ export const fieldTypes = ${value};
   }
 
   throw new Error(`Cannot build output for unknown extension '${ext}'.`);
+}
+
+function getFragmentTypes(documents: Types.DocumentFile[]) {
+  const fragmentTypes = new Set<string>();
+
+  for (const { document } of documents) {
+    for (const definition of document?.definitions ?? []) {
+      if (definition.kind === Kind.FRAGMENT_DEFINITION) {
+        fragmentTypes.add(definition.typeCondition.name.value);
+      }
+    }
+  }
+
+  return fragmentTypes;
 }
 
 function getUsedFields(schema: GraphQLSchema, documents: Types.DocumentFile[]) {

@@ -27,6 +27,7 @@ import type { FragmentRegistryAPI } from "./fragmentRegistry.js";
 import type { InMemoryCache } from "./inMemoryCache.js";
 import type {
   FieldMergeFunction,
+  FieldTypesMap,
   KeyFieldsFunction,
   PossibleTypesMap,
   StorageType,
@@ -166,6 +167,27 @@ export interface InputObjectsOption {
 export type InMemoryCacheConfig = ApolloReducerConfig & {
   resultCaching?: boolean;
   possibleTypes?: PossibleTypesMap;
+  /**
+   * Maps the fields of each object type to the object type they return. When an
+   * object without a `__typename` is written to the cache, the `__typename` is
+   * inferred from the field that returned the object. A `__typename` that is
+   * included in the data always takes precedence.
+   *
+   * Leave out fields that return an interface or union type, because the
+   * `__typename` of those objects can only be determined from the data.
+   *
+   * @example
+   *
+   * ```ts
+   * new InMemoryCache({
+   *   fieldTypes: {
+   *     Query: { person: "Person", people: "Person" },
+   *     Person: { homeworld: "Planet" },
+   *   },
+   * });
+   * ```
+   */
+  fieldTypes?: FieldTypesMap;
   typePolicies?: TypePolicies;
   fragments?: FragmentRegistryAPI;
   inputObjects?: InputObjectsOption;

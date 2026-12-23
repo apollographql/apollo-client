@@ -134,6 +134,7 @@ export class InMemoryCache extends ApolloCache {
       cache: this,
       dataIdFromObject: this.config.dataIdFromObject,
       possibleTypes: this.config.possibleTypes,
+      fieldTypes: this.config.fieldTypes,
       typePolicies: this.config.typePolicies,
     });
 

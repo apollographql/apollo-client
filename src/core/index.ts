@@ -76,6 +76,7 @@ export type {
   FieldMergeFunction,
   FieldPolicy,
   FieldReadFunction,
+  FieldTypesMap,
   IdGetter,
   IdGetterObj,
   InMemoryCacheConfig,

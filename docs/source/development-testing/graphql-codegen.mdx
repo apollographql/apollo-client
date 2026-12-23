@@ -487,3 +487,55 @@ function MyComponent() {
 ### Custom scalars
 
 To learn how to use GraphQL Codegen to generate custom scalars configuration, reference the [custom scalars](../data/custom-scalars#generate-scalar-configuration) guide.
+
+<MinVersion version="4.4">
+
+### Field types
+
+</MinVersion>
+
+`InMemoryCache` uses the [`fieldTypes`](../caching/cache-configuration#fieldtypes) option to infer the `__typename` of objects that you write to the cache without one. You can use the `@apollo/client-graphql-codegen/field-types` plugin to generate this option from your schema.
+
+First, install the Apollo Client GraphQL Codegen package:
+
+```sh showLineNumbers=false
+npm install -D @apollo/client-graphql-codegen
+```
+
+Then, add the `field-types` plugin to your `codegen.ts` configuration:
+
+```ts title="codegen.ts"
+import type { CodegenConfig } from "@graphql-codegen/cli";
+import type { FieldTypesPluginConfig } from "@apollo/client-graphql-codegen/field-types";
+
+const config: CodegenConfig = {
+  // ... your existing configuration
+  generates: {
+    // ... your existing generates
+    "./src/__generated__/field-types.ts": {
+      plugins: ["@apollo/client-graphql-codegen/field-types"],
+      config: {
+        // Optional. See the `filterByDocuments` option below.
+      } satisfies FieldTypesPluginConfig,
+    },
+  },
+};
+
+export default config;
+```
+
+Finally, import the generated `fieldTypes` object and pass it to `InMemoryCache`:
+
+```ts
+import { fieldTypes } from "./path/to/__generated__/field-types";
+
+const cache = new InMemoryCache({ fieldTypes });
+```
+
+By default, the plugin includes only the fields that your GraphQL documents use, which keeps the generated object small. Set the `filterByDocuments` option to `false` to include every field in the schema that returns an object type.
+
+<Note>
+
+The plugin leaves out fields that return an interface or union type because the schema can't determine which object type they return. Include the `__typename` when you write objects for those fields.
+
+</Note>

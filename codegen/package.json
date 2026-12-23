@@ -23,6 +23,7 @@
   "homepage": "https://www.apollographql.com/docs/react/",
   "exports": {
     "./custom-scalars": "./dist/custom-scalars/index.js",
+    "./field-types": "./dist/field-types/index.js",
     "./local-state": "./dist/local-state/index.js"
   },
   "files": [

@@ -3,7 +3,7 @@ import type { DeepPartial } from "@apollo/client/utilities";
 
 import type { ApolloClient } from "./ApolloClient.js";
 import type { ObservableQuery } from "./ObservableQuery.js";
-import type { OperationVariables } from "./types.js";
+import type { DataValue, OperationVariables } from "./types.js";
 
 /**
  * fetchPolicy determines where the client may return a result from. The options are:
@@ -85,7 +85,7 @@ export interface UpdateQueryMapFn<
      */
     unsafePreviousData: DeepPartial<Unmasked<TData>>,
     options: UpdateQueryOptions<TData, TVariables>
-  ): Unmasked<TData> | void;
+  ): DataValue.Writable<Unmasked<TData>> | void;
 }
 
 export type SubscribeToMoreUpdateQueryFn<
@@ -103,7 +103,7 @@ export type SubscribeToMoreUpdateQueryFn<
     options: UpdateQueryOptions<TData, TVariables> & {
       subscriptionData: { data: Unmasked<TSubscriptionData> };
     }
-  ): Unmasked<TData> | void;
+  ): DataValue.Writable<Unmasked<TData>> | void;
 };
 
 export interface SubscribeToMoreFunction<

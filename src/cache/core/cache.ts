@@ -1006,8 +1006,10 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.UpdateQueryOptions<TData, TVariables>,
-    update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
-  ): Unmasked<TData> | null {
+    update: (
+      data: Unmasked<TData> | null
+    ) => DataValue.Writable<Unmasked<TData>> | null | void
+  ): DataValue.Writable<Unmasked<TData>> | null {
     return this.batch({
       update(cache) {
         const value = cache.readQuery<TData, TVariables>(options);
@@ -1024,8 +1026,10 @@ export abstract class ApolloCache {
     TVariables extends OperationVariables = OperationVariables,
   >(
     options: Cache.UpdateFragmentOptions<TData, TVariables>,
-    update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
-  ): Unmasked<TData> | null {
+    update: (
+      data: Unmasked<TData> | null
+    ) => DataValue.Writable<Unmasked<TData>> | null | void
+  ): DataValue.Writable<Unmasked<TData>> | null {
     return this.batch({
       update(cache) {
         const value = cache.readFragment<TData, TVariables>(options);

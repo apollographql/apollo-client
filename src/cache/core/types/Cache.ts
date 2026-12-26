@@ -74,7 +74,7 @@ export declare namespace Cache {
     variables?: TVariables;
 
     dataId?: string;
-    result: Unmasked<TData>;
+    result: DataValue.Writable<Unmasked<TData>>;
 
     /**
      * Whether to notify query watchers.
@@ -283,7 +283,7 @@ export declare namespace Cache {
     /**
      * The data to write to the store.
      */
-    data: Unmasked<TData>;
+    data: DataValue.Writable<Unmasked<TData>>;
     /**
      * Whether to notify query watchers.
      * @defaultValue true
@@ -336,7 +336,7 @@ export declare namespace Cache {
     /**
      * The data to write to the store.
      */
-    data: Unmasked<TData>;
+    data: DataValue.Writable<Unmasked<TData>>;
     /**
      * Whether to notify query watchers.
      * @defaultValue true

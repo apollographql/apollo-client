@@ -119,6 +119,12 @@
     },
     {
       "path": "./fromOptionValue/override/tsconfig.json"
+    },
+    {
+      "path": "./writable/defaults/tsconfig.json"
+    },
+    {
+      "path": "./writable/override/tsconfig.json"
     }
   ],
   "include": [],

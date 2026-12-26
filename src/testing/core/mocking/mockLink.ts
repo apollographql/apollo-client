@@ -2,7 +2,11 @@ import { equal } from "@wry/equality";
 import { Kind, visit } from "graphql";
 import { asapScheduler, Observable, observeOn, throwError } from "rxjs";
 
-import type { DocumentNode, OperationVariables } from "@apollo/client";
+import type {
+  DataValue,
+  DocumentNode,
+  OperationVariables,
+} from "@apollo/client";
 import { ApolloLink } from "@apollo/client/link";
 import type { Unmasked } from "@apollo/client/masking";
 import { addTypenameToDocument, print } from "@apollo/client/utilities";
@@ -61,8 +65,11 @@ export declare namespace MockLink {
     request: MockedRequest<TVariables>;
     maxUsageCount?: number;
     result?:
-      | ApolloLink.Result<Unmasked<TData>>
-      | ResultFunction<ApolloLink.Result<Unmasked<TData>>, TVariables>;
+      | ApolloLink.Result<DataValue.Writable<Unmasked<TData>>>
+      | ResultFunction<
+          ApolloLink.Result<DataValue.Writable<Unmasked<TData>>>,
+          TVariables
+        >;
     error?: Error;
     delay?: number | MockLink.DelayFunction;
   }

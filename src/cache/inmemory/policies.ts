@@ -364,6 +364,12 @@ export type PossibleTypesMap = {
   [supertype: string]: string[];
 };
 
+export type FieldTypesMap = {
+  [__typename: string]: {
+    [fieldName: string]: string;
+  };
+};
+
 type InternalFieldPolicy = {
   typename: string;
   keyFn?: KeyArgsFunction;
@@ -374,6 +380,7 @@ type InternalFieldPolicy = {
 
 export class Policies {
   private warnedForMissingPossibleTypes = new Trie(true);
+  private warnedForMissingFieldTypes = new Set<string>();
 
   private typePolicies: {
     [__typename: string]: {
@@ -401,6 +408,13 @@ export class Policies {
   // means no fuzzy subtype checking will happen in fragmentMatches.
   private fuzzySubtypes = new Map<string, RegExp>();
 
+  // The keys of possibleTypes, which name interfaces and unions. These are
+  // never valid __typename values, so they must not be inferred.
+  private abstractTypes = new Set<string>();
+
+  // Every type named in fieldTypes, either as a key or as the type of a field.
+  private objectTypes = new Set<string>();
+
   public readonly cache: InMemoryCache;
 
   public readonly rootIdsByTypename: Record<string, string> = {};
@@ -413,6 +427,7 @@ export class Policies {
       cache: InMemoryCache;
       dataIdFromObject?: KeyFieldsFunction;
       possibleTypes?: PossibleTypesMap;
+      fieldTypes?: FieldTypesMap;
       typePolicies?: TypePolicies;
     }
   ) {
@@ -433,6 +448,13 @@ export class Policies {
 
     if (config.typePolicies) {
       this.addTypePolicies(config.typePolicies);
+    }
+
+    if (config.fieldTypes) {
+      Object.entries(config.fieldTypes).forEach(([typename, fields]) => {
+        this.objectTypes.add(typename);
+        Object.values(fields).forEach((type) => this.objectTypes.add(type));
+      });
     }
   }
 
@@ -694,6 +716,7 @@ export class Policies {
       // their supertype set is empty, so we can return false immediately
       // from policies.fragmentMatches for unknown supertypes.
       this.getSupertypeSet(supertype, true);
+      this.abstractTypes.add(supertype);
 
       possibleTypes[supertype].forEach((subtype) => {
         this.getSupertypeSet(subtype, true)!.add(supertype);
@@ -704,6 +727,67 @@ export class Policies {
         }
       });
     });
+  }
+
+  // Uses config.fieldTypes to determine the __typename of an object that was
+  // written without one, based on the field that returned the object.
+  public inferTypenameFromField(
+    parentTypename: string | undefined,
+    fieldName: string
+  ): string | undefined {
+    const { fieldTypes } = this.config;
+
+    // Without the parent type there is nothing to look up. Don't warn in that
+    // case, because the parent is the object that needs a __typename.
+    if (!fieldTypes || !parentTypename) return;
+
+    const fields = fieldTypes[parentTypename];
+
+    if (fields && hasOwn.call(fields, fieldName)) {
+      const typename = fields[fieldName];
+      if (!this.abstractTypes.has(typename)) return typename;
+    }
+
+    if (__DEV__) {
+      const coordinate = `${parentTypename}.${fieldName}`;
+      if (!this.warnedForMissingFieldTypes.has(coordinate)) {
+        this.warnedForMissingFieldTypes.add(coordinate);
+        invariant.warn(
+          "Could not infer the `__typename` of an object written to the '%s' field. The object will not be normalized, and fragments with a type condition will not match it.\n\n" +
+            "If the field returns an interface or union type, include `__typename` in the data. Otherwise, add the field to the `fieldTypes` option of `InMemoryCache`.",
+          coordinate
+        );
+      }
+    }
+  }
+
+  // Determines the __typename of an object that was written with a fragment,
+  // but without a __typename. The type condition is only a valid __typename if
+  // config.fieldTypes names it as an object type.
+  public inferTypenameFromTypeCondition(
+    typeCondition: string
+  ): string | undefined {
+    if (!this.config.fieldTypes) return;
+
+    if (
+      this.objectTypes.has(typeCondition) &&
+      !this.abstractTypes.has(typeCondition)
+    ) {
+      return typeCondition;
+    }
+
+    if (__DEV__) {
+      if (!this.warnedForMissingFieldTypes.has(typeCondition)) {
+        this.warnedForMissingFieldTypes.add(typeCondition);
+        invariant.warn(
+          "Could not infer the `__typename` of an object written with a fragment on '%s'. The fragment will not match the object, so its fields will not be written.\n\n" +
+            "If '%s' is an interface or union type, include `__typename` in the data. Otherwise, add '%s' to the `fieldTypes` option of `InMemoryCache`.",
+          typeCondition,
+          typeCondition,
+          typeCondition
+        );
+      }
+    }
   }
 
   private getTypePolicy(typename: string): Policies["typePolicies"][string] {

@@ -134,6 +134,10 @@ interface ProcessSelectionSetOptions {
   context: WriteContext;
   mergeTree: MergeTree;
   path: Array<string | number>;
+  // The field that returned this result, and the type that field belongs to.
+  // Both are omitted for the outermost selection set.
+  parentField?: FieldNode;
+  parentTypename?: string;
 }
 
 export class StoreWriter {
@@ -282,6 +286,8 @@ export class StoreWriter {
     // to its callers without explicitly returning that information.
     mergeTree,
     path: currentPath,
+    parentField,
+    parentTypename,
   }: ProcessSelectionSetOptions): StoreObject | Reference {
     const { policies } = this.cache;
 
@@ -292,10 +298,16 @@ export class StoreWriter {
     // If typename was not passed in, infer it. Note that typename is
     // always passed in for tricky-to-infer cases such as "Query" for
     // ROOT_QUERY.
-    const typename: string | undefined =
+    const knownTypename: string | undefined =
       (dataId && policies.rootTypenamesById[dataId]) ||
       getTypenameFromResult(result, selectionSet, context.fragmentMap) ||
       (dataId && (context.store.get(dataId, "__typename") as string));
+
+    // As a last resort, infer the type from the parent field or fragment (see
+    // InMemoryCacheConfig["fieldTypes"]).
+    const typename =
+      knownTypename ||
+      this.inferTypename(selectionSet, context, parentField, parentTypename);
 
     if ("string" === typeof typename) {
       incoming.__typename = typename;
@@ -378,7 +390,8 @@ export class StoreWriter {
             getContextFlavor(context, false, context.deferred)
           : context,
           childTree,
-          path
+          path,
+          typename
         );
 
         // To determine if this field holds a child object with a merge function
@@ -432,6 +445,9 @@ export class StoreWriter {
         !context.clientOnly &&
         !context.deferred &&
         !addTypenameToDocument.added(field) &&
+        // An inferred __typename is written to the store, so it is not missing
+        // even if the query explicitly selects it.
+        !(field.name.value === "__typename" && typename && !knownTypename) &&
         // If the field has a read function, it may be a synthetic field or
         // provide a default value, so its absence from the written data should
         // not be cause for alarm.
@@ -518,12 +534,46 @@ export class StoreWriter {
     return incoming;
   }
 
+  private inferTypename(
+    { selections }: SelectionSetNode,
+    context: WriteContext,
+    parentField: FieldNode | undefined,
+    parentTypename: string | undefined
+  ): string | undefined {
+    const { policies } = this.cache;
+
+    if (parentField) {
+      return policies.inferTypenameFromField(
+        parentTypename,
+        parentField.name.value
+      );
+    }
+
+    // The outermost selection set has no parent field, but data written with
+    // writeFragment is wrapped in a selection set that only spreads the
+    // fragment. If there are other selections, the object might not match the
+    // type condition of each fragment, so the type is ambiguous.
+    if (selections.length === 1) {
+      const fragment = getFragmentFromSelection(
+        selections[0],
+        context.lookupFragment
+      );
+
+      if (fragment?.typeCondition) {
+        return policies.inferTypenameFromTypeCondition(
+          fragment.typeCondition.name.value
+        );
+      }
+    }
+  }
+
   private processFieldValue(
     value: any,
     field: FieldNode,
     context: WriteContext,
     mergeTree: MergeTree,
-    path: Array<string | number>
+    path: Array<string | number>,
+    parentTypename: string | undefined
   ): StoreValue {
     if (!field.selectionSet || value === null) {
       // In development, we need to clone scalar values so that they can be
@@ -539,7 +589,8 @@ export class StoreWriter {
           field,
           context,
           getChildMergeTree(mergeTree, i),
-          [...path, i]
+          [...path, i],
+          parentTypename
         );
         maybeRecycleChildMergeTree(mergeTree, i);
         return value;
@@ -552,6 +603,8 @@ export class StoreWriter {
       context,
       mergeTree,
       path,
+      parentField: field,
+      parentTypename,
     });
   }
 

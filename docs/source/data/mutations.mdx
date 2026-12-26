@@ -200,6 +200,41 @@ The `useMutation` hook supports `onCompleted` and `onError` options if you need 
 
 Learn more about result object in [Result](#result).
 
+### Sharing mutation status between components
+
+Each `useMutation` call keeps its own result state. If two components call `useMutation` with the same mutation, running it in one doesn't change `loading` in the other.
+
+To share the status, call `useMutation` once in a common parent, then pass the mutate function and `loading` to children with props or [React context](https://react.dev/learn/passing-data-deeply-with-context):
+
+```jsx
+const AddTodoContext = createContext(null);
+
+function AddTodoProvider({ children }) {
+  const [addTodo, { loading }] = useMutation(ADD_TODO);
+
+  return (
+    <AddTodoContext.Provider value={{ addTodo, loading }}>
+      {children}
+    </AddTodoContext.Provider>
+  );
+}
+
+function AddTodoButton() {
+  const { addTodo, loading } = useContext(AddTodoContext);
+
+  return (
+    <button
+      disabled={loading}
+      onClick={() => addTodo({ variables: { type: "Buy milk" } })}
+    >
+      Add todo
+    </button>
+  );
+}
+```
+
+Every `AddTodoButton` inside the same `AddTodoProvider` is disabled while the mutation is in flight.
+
 ### Resetting mutation status
 
 The mutation result object returned by `useMutation` includes a [`reset` function](#mutationresult-interface-reset):

@@ -2528,3 +2528,219 @@ describe("EntityStore", () => {
     expect(cache.extract()).toEqual(snapshot);
   });
 });
+
+describe("memory for removed entities", () => {
+  const query = gql`
+    query {
+      comment {
+        id
+        body
+      }
+    }
+  `;
+  const { selectionSet } = query.definitions[0] as { selectionSet: object };
+
+  function writeComment(cache: ApolloCache) {
+    cache.writeQuery({
+      query,
+      data: { comment: { __typename: "Comment", id: 1, body: "hello" } },
+    });
+  }
+
+  function makeCacheKey(
+    cache: InMemoryCache,
+    store: "data" | "optimisticData",
+    id: string
+  ) {
+    return cache["storeReader"]["executeSelectionSet"].makeCacheKey(
+      selectionSet as any,
+      makeReference(id),
+      { store: cache[store], varString: "{}" } as any
+    );
+  }
+
+  it.each(["data", "optimisticData"] as const)(
+    "frees the cache key in cache.%s after cache.evict",
+    async (store) => {
+      const cache = new InMemoryCache();
+      writeComment(cache);
+      const key = new WeakRef(makeCacheKey(cache, store, "Comment:1")!);
+      await expect(key).not.toBeGarbageCollected();
+
+      cache.evict({ id: "Comment:1" });
+
+      await expect(key).toBeGarbageCollected();
+    }
+  );
+
+  it("frees the cache key of an entity from a discarded optimistic layer", async () => {
+    const cache = new InMemoryCache();
+    cache.recordOptimisticTransaction(writeComment, "layer");
+    const key = new WeakRef(
+      makeCacheKey(cache, "optimisticData", "Comment:1")!
+    );
+    await expect(key).not.toBeGarbageCollected();
+
+    cache.removeOptimistic("layer");
+
+    await expect(key).toBeGarbageCollected();
+  });
+
+  it("frees the field storage after cache.gc", async () => {
+    const storages: WeakRef<object>[] = [];
+    const cache = new InMemoryCache({
+      typePolicies: {
+        Comment: {
+          fields: {
+            body(body, { storage }) {
+              storages.push(new WeakRef(storage));
+              return body;
+            },
+          },
+        },
+      },
+    });
+    writeComment(cache);
+    cache.readQuery({ query });
+    await expect(storages[0]).not.toBeGarbageCollected();
+
+    cache.evict({ id: "ROOT_QUERY", fieldName: "comment" });
+    expect(cache.gc()).toEqual(["Comment:1"]);
+
+    await expect(storages[0]).toBeGarbageCollected();
+  });
+
+  it("frees the field storage of an entity from a discarded optimistic layer without result caching", async () => {
+    const storages: WeakRef<object>[] = [];
+    const cache = new InMemoryCache({
+      resultCaching: false,
+      typePolicies: {
+        Comment: {
+          fields: {
+            body(body, { storage }) {
+              storages.push(new WeakRef(storage));
+              return body;
+            },
+          },
+        },
+      },
+    });
+    cache.recordOptimisticTransaction(writeComment, "layer");
+    cache.readQuery({ query, optimistic: true });
+    await expect(storages[0]).not.toBeGarbageCollected();
+
+    cache.removeOptimistic("layer");
+
+    await expect(storages[0]).toBeGarbageCollected();
+  });
+
+  it("does not make a cache key for a dangling reference", () => {
+    const cache = new InMemoryCache();
+
+    expect(makeCacheKey(cache, "data", "Comment:404")).toBeUndefined();
+  });
+
+  it("keeps reads of a root ID memoized after an optimistic delete of it", () => {
+    const cache = new InMemoryCache();
+    writeComment(cache);
+
+    cache.modify({
+      id: "ROOT_QUERY",
+      optimistic: true,
+      fields: (_, { DELETE }) => DELETE,
+    });
+
+    expect(makeCacheKey(cache, "optimisticData", "ROOT_QUERY")).toBeDefined();
+  });
+
+  it("keeps the storage of an entity that the Root still has when a layer above its optimistic deletion is discarded", () => {
+    const cache = new InMemoryCache();
+    writeComment(cache);
+    const storage = cache["data"].getStorage("Comment:1");
+    cache.recordOptimisticTransaction(
+      (cache) =>
+        cache.modify({ id: "Comment:1", fields: (_, { DELETE }) => DELETE }),
+      "deletion"
+    );
+    cache.recordOptimisticTransaction(writeComment, "layer");
+
+    cache.removeOptimistic("layer");
+
+    expect(cache["data"].getStorage("Comment:1")).toBe(storage);
+  });
+
+  it("keeps the storage of an entity in a parent layer when a layer deletes it", () => {
+    const cache = new InMemoryCache();
+    cache.recordOptimisticTransaction(writeComment, "parent");
+    const storage = cache["optimisticData"].getStorage("Comment:1");
+
+    cache.recordOptimisticTransaction(
+      (cache) =>
+        cache.modify({ id: "Comment:1", fields: (_, { DELETE }) => DELETE }),
+      "deletion"
+    );
+
+    expect(cache["optimisticData"].getStorage("Comment:1")).toBe(storage);
+  });
+
+  it("keeps the storage of an entity that a lower layer still has when a layer above its optimistic deletion is discarded", () => {
+    const cache = new InMemoryCache();
+    cache.recordOptimisticTransaction(writeComment, "below");
+    const storage = cache["optimisticData"].getStorage("Comment:1");
+    cache.recordOptimisticTransaction(
+      (cache) =>
+        cache.modify({ id: "Comment:1", fields: (_, { DELETE }) => DELETE }),
+      "deletion"
+    );
+    cache.recordOptimisticTransaction(writeComment, "layer");
+
+    cache.removeOptimistic("layer");
+    cache.removeOptimistic("deletion");
+
+    expect(cache["optimisticData"].getStorage("Comment:1")).toBe(storage);
+  });
+
+  it("returns the storage object of the entity for a dataId alone", () => {
+    const cache = new InMemoryCache();
+    writeComment(cache);
+    const root = cache["data"] as InstanceType<typeof EntityStore.Root>;
+
+    expect(root.getStorage("Comment:1")).toBe(
+      root.storageTrie.peek("Comment:1")
+    );
+  });
+
+  it("keeps the field storage of a StoreObject under the object itself", () => {
+    const cache = new InMemoryCache();
+    const root = cache["data"] as InstanceType<typeof EntityStore.Root>;
+    const object = { __typename: "Comment" };
+
+    expect(root.getStorage(object, "body")).toBe(
+      root.storageTrie.peek(object, "body")
+    );
+  });
+
+  it("keeps the field storage of ROOT_QUERY after all its fields are evicted", () => {
+    const storages = new Set<object>();
+    const cache = new InMemoryCache({
+      typePolicies: {
+        Query: {
+          fields: {
+            comment(comment, { storage }) {
+              storages.add(storage);
+              return comment;
+            },
+          },
+        },
+      },
+    });
+    writeComment(cache);
+    cache.readQuery({ query });
+
+    cache.evict({ id: "ROOT_QUERY" });
+    writeComment(cache);
+    cache.readQuery({ query });
+
+    expect(storages.size).toBe(1);
+  });
+});

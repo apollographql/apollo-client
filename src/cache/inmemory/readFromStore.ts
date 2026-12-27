@@ -54,6 +54,7 @@ import type { MissingTree } from "../core/types/common.js";
 import { MissingFieldError } from "../core/types/common.js";
 
 import {
+  makeEntityCacheKey,
   maybeDependOnExistenceOfEntity,
   supportsResultCaching,
 } from "./entityStore.js";
@@ -224,11 +225,18 @@ export class StoreReader {
         // array returned by keyArgs.
         makeCacheKey(selectionSet, parent, context) {
           if (supportsResultCaching(context.store)) {
-            return context.store.makeCacheKey(
-              selectionSet,
-              isReference(parent) ? parent.__ref : parent,
-              context.varString
-            );
+            return isReference(parent) ?
+                makeEntityCacheKey(
+                  context.store,
+                  selectionSet,
+                  parent.__ref,
+                  context.varString
+                )
+              : context.store.makeCacheKey(
+                  selectionSet,
+                  parent,
+                  context.varString
+                );
           }
         },
       }

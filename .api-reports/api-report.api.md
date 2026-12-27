@@ -2972,7 +2972,7 @@ class Root extends EntityStore {
     // (undocumented)
     addLayer(layerId: string, replay: (layer: EntityStore) => any): Layer;
     // (undocumented)
-    getStorage(): StorageType;
+    getStorage(idOrObj: string | StoreObject, ...storeFieldNames: (string | number)[]): StorageType;
     // (undocumented)
     removeLayer(): Root;
     // (undocumented)

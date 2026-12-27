@@ -343,6 +343,7 @@ export abstract class EntityStore implements NormalizedCache {
             delete this.data[dataId];
           }
           this.group.dirty(dataId, "__exists");
+          forgetEntity(this, dataId);
         }
 
         return true;
@@ -819,6 +820,45 @@ export function maybeDependOnExistenceOfEntity(
   }
 }
 
+// Keys the entity by its storage object, which the Trie can hold weakly.
+// A dangling reference gets no key, because nothing would remove that object.
+export function makeEntityCacheKey(
+  store: EntityStore,
+  selectionSet: SelectionSetNode,
+  dataId: string,
+  varString: string | undefined
+): object | undefined {
+  if (!store["lookup"](dataId) && !store.policies.rootTypenamesById[dataId]) {
+    return;
+  }
+
+  let root = store;
+  while (root instanceof Layer) root = root.parent;
+
+  return store.group.keyMaker.lookupArray([
+    selectionSet,
+    (root as Root).storageTrie.lookupArray([dataId]),
+    varString,
+  ]);
+}
+
+// Must be called after store has deleted the whole entity
+function forgetEntity(store: EntityStore, dataId: string) {
+  // Keep the storage object while a store below still has the entity. A
+  // lookup stops at a Layer that deleted the entity, so we check the data of
+  // each store below
+  let below = store;
+  while (below instanceof Layer) {
+    below = below.parent;
+    if (below["data"][dataId]) return;
+  }
+
+  // The lookup is true for a root ID, which keeps its storage object
+  if (below instanceof Root && !below["lookup"](dataId)) {
+    below.storageTrie.remove(dataId);
+  }
+}
+
 class Root extends EntityStore {
   constructor({
     policies,
@@ -848,8 +888,15 @@ class Root extends EntityStore {
   }
 
   public readonly storageTrie = new Trie<StorageType>();
-  public getStorage(): StorageType {
-    return this.storageTrie.lookupArray(arguments);
+  public getStorage(
+    idOrObj: string | StoreObject,
+    ...storeFieldNames: (string | number)[]
+  ): StorageType {
+    const key =
+      typeof idOrObj === "string" && storeFieldNames.length ?
+        this.storageTrie.lookup(idOrObj)
+      : idOrObj;
+    return this.storageTrie.lookup(key, ...storeFieldNames);
   }
 }
 EntityStore.Root = Root;
@@ -876,22 +923,23 @@ class Layer extends EntityStore {
     const parent = this.parent.removeLayer(layerId);
 
     if (layerId === this.id) {
-      if (this.group.caching) {
-        // Dirty every ID we're removing. Technically we might be able to avoid
-        // dirtying fields that have values in higher layers, but we don't have
-        // easy access to higher layers here, and we're about to recreate those
-        // layers anyway (see parent.addLayer below).
-        Object.keys(this.data).forEach((dataId) => {
-          const ownStoreObject = this.data[dataId];
-          const parentStoreObject = parent["lookup"](dataId);
-          if (!parentStoreObject) {
-            // The StoreObject identified by dataId was defined in this layer
-            // but will be undefined in the parent layer, so we can delete the
-            // whole entity using this.delete(dataId). Since we're about to
-            // throw this layer away, the only goal of this deletion is to dirty
-            // the removed fields.
-            this.delete(dataId);
-          } else if (!ownStoreObject) {
+      // Dirty every ID we're removing. Technically we might be able to avoid
+      // dirtying fields that have values in higher layers, but we don't have
+      // easy access to higher layers here, and we're about to recreate those
+      // layers anyway (see parent.addLayer below).
+      Object.keys(this.data).forEach((dataId) => {
+        const ownStoreObject = this.data[dataId];
+        const parentStoreObject = parent["lookup"](dataId);
+        if (!parentStoreObject) {
+          // The StoreObject identified by dataId was defined in this layer
+          // but will be undefined in the parent layer, so we can delete the
+          // whole entity using this.delete(dataId). Since we're about to
+          // throw this layer away, the goals of this deletion are to dirty
+          // the removed fields and to forget the storage of the entity, which
+          // is necessary also without result caching
+          this.delete(dataId);
+        } else if (this.group.caching) {
+          if (!ownStoreObject) {
             // This layer had an entry for dataId but it was undefined, which
             // means the entity was deleted in this layer, and it's about to
             // become undeleted when we remove this layer, so we need to dirty
@@ -915,8 +963,8 @@ class Layer extends EntityStore {
               }
             });
           }
-        });
-      }
+        }
+      });
 
       return parent;
     }

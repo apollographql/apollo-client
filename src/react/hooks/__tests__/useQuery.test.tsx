@@ -339,7 +339,7 @@ describe("useQuery Hook", () => {
     });
 
     it("updates variables when rerendering with new variables while a request is in flight", async () => {
-      const { query, mocks } = setupVariablesCase();
+      const { query, mocks } = setupVariablesCase({ delay: 100 });
 
       using _disabledAct = disableActEnvironment();
       const { takeSnapshot, rerender } = await renderHookToSnapshotStream(

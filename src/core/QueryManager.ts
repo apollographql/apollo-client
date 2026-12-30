@@ -51,6 +51,7 @@ import type { ExtensionsWithStreamInfo } from "@apollo/client/utilities/internal
 import {
   AutoCleanedWeakCache,
   checkDocument,
+  cloneDeep,
   coerceScalarFieldsToParsed,
   extensionsSymbol,
   filterMap,
@@ -160,6 +161,27 @@ export declare namespace QueryManager {
   > = ObservableQuery.Result<TData, TStates> & {
     [extensionsSymbol]?: ExtensionsWithStreamInfo;
   };
+}
+
+let defaultTransformCache:
+  | AutoCleanedWeakCache<DocumentNode, TransformCacheEntry>
+  | undefined;
+let defaultTransformCacheSize: number | undefined;
+
+function getDefaultTransformCache() {
+  const cacheSize =
+    cacheSizes["queryManager.getDocumentInfo"] ||
+    defaultCacheSizes["queryManager.getDocumentInfo"];
+
+  if (!defaultTransformCache || defaultTransformCacheSize !== cacheSize) {
+    defaultTransformCache = new AutoCleanedWeakCache<
+      DocumentNode,
+      TransformCacheEntry
+    >(cacheSize);
+    defaultTransformCacheSize = cacheSize;
+  }
+
+  return defaultTransformCache;
 }
 
 export class QueryManager {
@@ -496,13 +518,7 @@ export class QueryManager {
     return this.documentTransform.transformDocument(document);
   }
 
-  private transformCache = new AutoCleanedWeakCache<
-    DocumentNode,
-    TransformCacheEntry
-  >(
-    cacheSizes["queryManager.getDocumentInfo"] ||
-      defaultCacheSizes["queryManager.getDocumentInfo"]
-  );
+  private transformCache = getDefaultTransformCache();
 
   public getDocumentInfo(document: DocumentNode) {
     const { transformCache } = this;
@@ -565,7 +581,7 @@ export class QueryManager {
     document: DocumentNode,
     variables?: TVariables
   ): TVariables {
-    const defaultVars = this.getDocumentInfo(document).defaultVars;
+    const defaultVars = cloneDeep(this.getDocumentInfo(document).defaultVars);
     const varsWithDefaults = Object.entries(variables ?? {}).map(
       ([key, value]) => [key, value === undefined ? defaultVars[key] : value]
     );

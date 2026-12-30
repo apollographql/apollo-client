@@ -170,7 +170,6 @@ export class InMemoryCache extends ApolloCache {
   private resetResultCache() {
     const { fragments } = this.config;
 
-    this.addTypenameTransform.resetCache();
     fragments?.resetCaches();
 
     // The StoreWriter is mostly stateless and so doesn't really need to be

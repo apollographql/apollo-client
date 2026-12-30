@@ -224,11 +224,17 @@ export class StoreReader {
         // array returned by keyArgs.
         makeCacheKey(selectionSet, parent, context) {
           if (supportsResultCaching(context.store)) {
-            return context.store.makeCacheKey(
-              selectionSet,
-              isReference(parent) ? parent.__ref : parent,
-              context.varString
-            );
+            return isReference(parent) ?
+                context.store.group.makeEntityCacheKey(
+                  parent.__ref,
+                  selectionSet,
+                  context.varString
+                )
+              : context.store.makeCacheKey(
+                  selectionSet,
+                  parent,
+                  context.varString
+                );
           }
         },
       }

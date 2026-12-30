@@ -341,6 +341,7 @@ export abstract class EntityStore implements NormalizedCache {
             this.data[dataId] = void 0;
           } else {
             delete this.data[dataId];
+            if (this instanceof Root) this.forgetEntity(dataId);
           }
           this.group.dirty(dataId, "__exists");
         }
@@ -748,16 +749,35 @@ class CacheGroup {
   // specific to this CacheGroup.
   public keyMaker!: Trie<object>;
 
+  // Cache keys for entity reads, nested by entity ID so that every key for an
+  // entity can be removed when the entity is removed from the store.
+  private entityKeyMaker!: Trie<Trie<object>>;
+
+  // Groups that also depend on this group's keys (see depend). Dirtying a key
+  // in this group dirties it in these groups too, so they don't keep keys this
+  // group has already dirtied.
+  private children = new Set<CacheGroup>();
+
   constructor(
     public readonly caching: boolean,
     private parent: CacheGroup | null = null
   ) {
     this.resetCaching();
+    if (parent) parent.children.add(this);
   }
 
   public resetCaching() {
     this.d = this.caching ? dep<string>() : null;
     this.keyMaker = new Trie();
+    this.entityKeyMaker = new Trie(true, () => new Trie());
+  }
+
+  public makeEntityCacheKey(dataId: string, ...args: any[]): object {
+    return this.entityKeyMaker.lookup(dataId).lookupArray(args);
+  }
+
+  public forgetEntity(dataId: string) {
+    this.entityKeyMaker.remove(dataId);
   }
 
   public depend(dataId: string, storeFieldName: string) {
@@ -792,6 +812,7 @@ class CacheGroup {
         storeFieldName === "__exists" ? "forget" : "setDirty"
       );
     }
+    this.children.forEach((child) => child.dirty(dataId, storeFieldName));
   }
 }
 
@@ -847,9 +868,23 @@ class Root extends EntityStore {
     return this;
   }
 
-  public readonly storageTrie = new Trie<StorageType>();
-  public getStorage(): StorageType {
-    return this.storageTrie.lookupArray(arguments);
+  // Nested by entity ID so that all storage for an entity can be removed when
+  // the entity is removed from the store.
+  public readonly storageTrie = new Trie<Trie<StorageType>>(
+    true,
+    () => new Trie()
+  );
+  public getStorage(
+    idOrObj: string | StoreObject,
+    ...storeFieldNames: (string | number)[]
+  ): StorageType {
+    return this.storageTrie.lookup(idOrObj).lookupArray(storeFieldNames);
+  }
+
+  public forgetEntity(dataId: string) {
+    this.group.forgetEntity(dataId);
+    this.stump.group.forgetEntity(dataId);
+    this.storageTrie.remove(dataId);
   }
 }
 EntityStore.Root = Root;

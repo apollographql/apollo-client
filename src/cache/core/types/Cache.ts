@@ -159,6 +159,13 @@ export declare namespace Cache {
     optimistic?: string | boolean;
 
     /**
+     * Whether to notify query watchers after the batch completes.
+     *
+     * @defaultValue true
+     */
+    broadcast?: boolean;
+
+    /**
      * If provided, removes the optimistic layer with this ID after the batch completes.
      *
      * This is useful for atomically applying server data while removing a pending optimistic update, triggering at most one broadcast for both operations.

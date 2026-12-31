@@ -1009,6 +1009,7 @@ export abstract class ApolloCache {
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null {
     return this.batch({
+      broadcast: options.broadcast,
       update(cache) {
         const value = cache.readQuery<TData, TVariables>(options);
         const data = update(value);
@@ -1027,6 +1028,7 @@ export abstract class ApolloCache {
     update: (data: Unmasked<TData> | null) => Unmasked<TData> | null | void
   ): Unmasked<TData> | null {
     return this.batch({
+      broadcast: options.broadcast,
       update(cache) {
         const value = cache.readFragment<TData, TVariables>(options);
         const data = update(value);
